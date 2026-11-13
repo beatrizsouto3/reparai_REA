@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>OFICINA TECH: O SIMULADOR DO TÉCNICO - 1994 Arcade</title>
+<!-- Google Fonts: VT323 & Press Start 2P for authentic 80s/90s arcade typography -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=VT323&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS v3 CDN -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- BEGIN: Custom Styles -->
+<style data-purpose="retro-fonts">
+    .font-pixel {
+      font-family: 'Press Start 2P', monospace;
+    }
+    .font-vt {
+      font-family: 'VT323', monospace;
+    }
+  </style>
+<style data-purpose="crt-effects">
+    /* Scanlines effect overlay */
+    .scanlines-overlay {
+      background: linear-gradient(
+        to bottom,
+        rgba(255,255,255,0),
+        rgba(255,255,255,0) 50%,
+        rgba(0, 0, 0, 0.4) 50%,
+        rgba(0, 0, 0, 0.4)
+      );
+      background-size: 100% 4px;
+      pointer-events: none;
+    }
+
+    /* Screen vignette & phosphor glow */
+    .crt-vignette {
+      box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.9),
+                  inset 0 0 40px rgba(255, 170, 0, 0.15);
+      pointer-events: none;
+    }
+
+    /* Subtle CRT flicker animation */
+    @keyframes crt-flicker {
+      0% { opacity: 0.99; }
+      50% { opacity: 1; }
+      52% { opacity: 0.98; }
+      54% { opacity: 1; }
+      80% { opacity: 0.99; }
+      100% { opacity: 1; }
+    }
+
+    .crt-screen-inner {
+      animation: crt-flicker 0.12s infinite;
+    }
+
+    /* Subtle screen curvature distortion representation */
+    .crt-monitor-curvature {
+      border-radius: 42px / 36px;
+    }
+
+    /* Text Glows */
+    .amber-glow {
+      text-shadow: 0 0 6px #ff9e1f, 0 0 14px rgba(245, 158, 11, 0.7);
+    }
+    .amber-title-glow {
+      text-shadow: 3px 3px 0 #78350f, 
+                   -2px -2px 0 #451a03, 
+                   2px -2px 0 #451a03, 
+                   -2px 2px 0 #451a03, 
+                   0 0 18px rgba(245, 158, 11, 0.8),
+                   0 0 35px rgba(217, 119, 6, 0.5);
+    }
+    .neon-cyan-glow {
+      text-shadow: 0 0 6px #38bdf8, 0 0 12px rgba(56, 189, 248, 0.6);
+    }
+  </style>
+<style data-purpose="arcade-animations">
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .animate-blink {
+      animation: blink 0.85s infinite;
+    }
+
+    @keyframes slow-pulse {
+      0%, 100% { transform: scale(1); filter: brightness(1); }
+      50% { transform: scale(1.012); filter: brightness(1.15); }
+    }
+    .pulse-title {
+      animation: slow-pulse 3s ease-in-out infinite;
+    }
+  </style>
+<!-- END: Custom Styles -->
+</head>
+<body class="bg-stone-950 text-amber-100 min-h-screen flex items-center justify-center p-2 sm:p-4 select-none overflow-x-hidden font-pixel">
+<!-- BEGIN: MainContainer -->
+<!-- External Arcade / Heavy Plastic CRT Housing -->
+<main class="relative w-full max-w-5xl rounded-3xl p-4 sm:p-7 sm:pb-9 bg-gradient-to-b from-[#2e2621] via-[#1c1815] to-[#120f0d] border-[7px] sm:border-[10px] border-[#3d322c] shadow-[0_20px_60px_rgba(0,0,0,0.95),inset_0_4px_10px_rgba(255,255,255,0.1),inset_0_-8px_16px_rgba(0,0,0,0.8)]" data-purpose="arcade-bezel-chassis">
+<!-- Top Bezel Arcade Badges -->
+<header class="flex justify-between items-center px-4 pb-3 text-[10px] sm:text-xs text-stone-500 font-vt tracking-wider uppercase">
+<div class="flex items-center space-x-2">
+<span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981]"></span>
+<span>OFICINA-TECH WORKSTATION CRT-20</span>
+</div>
+<div class="tracking-widest text-amber-500/80 font-pixel text-[8px] sm:text-[9px]">
+        SISTEMA OPERACIONAL RETRO v1.94
+      </div>
+</header>
+<!-- BEGIN: CRT Glass Display Area -->
+<!-- Curved Monitor Screen Container -->
+<div class="relative overflow-hidden crt-monitor-curvature border-4 sm:border-8 border-stone-900 bg-stone-950 shadow-[inset_0_0_40px_rgba(0,0,0,0.9)] aspect-[4/3] max-h-[85vh] w-full" data-purpose="crt-monitor-glass" id="arcade-screen">
+<!-- Background Pixel Art Image Layers (Workshop Backdrop) -->
+<div class="absolute inset-0 z-0">
+<img alt="Oficina Tech Oficina Pixel Art Cenário" class="w-full h-full object-cover object-center filter brightness-[0.72] contrast-[1.25] saturate-[1.2]" data-purpose="workshop-pixel-art-background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDPOkNoJVBccRGcZHOXHJxlVvKsJz7KU0oJAKzmfAYPZwfv5zTRS5kWBy_IWxkLBrUFYCGyZBy0qQcHrZOcq-3sre8ZH1eCQNvbEZYnA4fWd3zvg2PxXpSHeXsFMiE3WgfNlDzYnB-fFD4GZlBi5adR-W4YwTIwmatniDwYe9eKUz18alD0yn3So-aOx4Yh6gPQyJoEt5YSz8kSh-CtYZ1-WUOEfSZKdbhzsDLHBqI"/>
+<!-- Deep Amber / Violet CRT Color Wash Gradient -->
+<div class="absolute inset-0 bg-gradient-to-t from-[#150a04]/90 via-[#260f1e]/40 to-[#0d071a]/75 mix-blend-multiply pointer-events-none"></div>
+</div>
+<!-- CRT Overlay: Scanlines, Vignette, Glass Curvature Highlights -->
+<div class="absolute inset-0 scanlines-overlay z-20 pointer-events-none"></div>
+<div class="absolute inset-0 crt-vignette z-30 pointer-events-none"></div>
+<!-- Top Screen Glass Specular Reflection simulation -->
+<div class="absolute -top-12 -left-12 w-2/3 h-1/2 bg-gradient-to-br from-white/10 to-transparent rounded-full transform -rotate-12 pointer-events-none z-30 blur-[2px]"></div>
+<!-- BEGIN: CRT Content Screen (Interactive Game Canvas) -->
+<div class="relative z-10 w-full h-full p-4 sm:p-7 flex flex-col justify-between crt-screen-inner text-amber-300">
+<!-- Top Arcade HUD Status Bar -->
+<!-- Based on Arcade layout from https://lh3.googleusercontent.com/aida-public/AB6AXuBGR9gUWsb35azMpXbvjx5jTDQ6T8MalhI11xH4jjKP6X7InEWHSzn_oqCQLzsUDIqrO5QiXl6sIDrUwKn65TtaegZmOZ60-H_MRAhddehwGXmtjYOqqztO_LBbRbH5p8GgzTfxm39fwryPCVbD2LZRtFywY4WYHrtpzchmymkinVEI1OTyAtKfGK4SKJR-0n_djgy9w300q3E0xcqJujmFNwdSa6mmFJNKKA8_cphS9bEsJ4ldhoMi -->
+<div class="flex justify-between items-center text-[9px] sm:text-xs tracking-wider z-20" data-purpose="arcade-scoreboard">
+<div class="flex flex-col text-left">
+<span class="text-amber-400/80">1UP</span>
+<span class="text-amber-200 neon-amber-glow font-vt text-lg sm:text-2xl leading-none">000000</span>
+</div>
+<div class="flex flex-col text-center">
+<span class="text-yellow-400 amber-glow">HI-SCORE</span>
+<span class="text-amber-100 amber-glow font-vt text-lg sm:text-2xl leading-none" id="hiscore-val">0012571</span>
+</div>
+<div class="flex flex-col text-right">
+<span class="text-amber-400/80">CRÉDITO</span>
+<span class="text-amber-200 font-vt text-lg sm:text-2xl leading-none" id="credit-count">012</span>
+</div>
+</div>
+<!-- Center: Game Banner & Main Logo Header -->
+<div class="my-auto text-center flex flex-col items-center justify-center space-y-3 sm:space-y-4" data-purpose="title-block">
+<!-- Arcade Pixel Title Plaque -->
+<div class="pulse-title px-4 py-2 sm:px-8 sm:py-4 bg-stone-950/80 border-2 sm:border-4 border-amber-600/90 rounded-md shadow-[0_0_20px_rgba(217,119,6,0.6)] backdrop-blur-sm max-w-full">
+<h1 class="text-lg sm:text-3xl md:text-4xl uppercase text-amber-400 font-pixel tracking-tighter amber-title-glow leading-tight">
+              OFICINA TECH:
+            </h1>
+<p class="text-[9px] sm:text-xs md:text-sm text-yellow-200 font-pixel tracking-widest mt-1 sm:mt-2 text-stone-200">
+              O SIMULADOR DO TÉCNICO
+            </p>
+</div>
+<div class="text-[8px] sm:text-[10px] text-amber-300/80 tracking-widest uppercase bg-stone-900/60 px-3 py-1 rounded border border-amber-800/50">
+            ★ AVENTURA DE MANUTENÇÃO &amp; HARDWARE RETRO ★
+          </div>
+<!-- BEGIN: Interactive Game Menu -->
+<!-- Selectable Menu with '> ' pointer cursor -->
+<nav aria-label="Menu Principal do Jogo" class="mt-2 sm:mt-4 w-full max-w-md" data-purpose="arcade-main-menu">
+<ul class="space-y-2 sm:space-y-2.5 text-center text-[9px] sm:text-xs md:text-sm" id="menu-list">
+<li class="menu-item group cursor-pointer transition-all duration-100 text-amber-300 hover:text-yellow-200" data-index="0" data-msg="Iniciando a jornada na bancada...">
+<span class="pointer-arrow inline-block w-4 text-amber-400 font-bold">&gt;</span>
+<span class="menu-text tracking-wide group-hover:underline decoration-amber-400 underline-offset-4">COMEÇAR JORNADA (MODO HISTÓRIA)</span>
+</li>
+<li class="menu-item group cursor-pointer transition-all duration-100 text-amber-400/70 hover:text-yellow-200" data-index="1" data-msg="Carregando guia de periféricos e peças...">
+<span class="pointer-arrow inline-block w-4 text-transparent font-bold">&gt;</span>
+<span class="menu-text tracking-wide group-hover:underline decoration-amber-400 underline-offset-4">COMO JOGAR (GUIA DO APRENDIZ)</span>
+</li>
+<li class="menu-item group cursor-pointer transition-all duration-100 text-amber-400/70 hover:text-yellow-200" data-index="2" data-msg="Acessando diretrizes BNCC EF05CO05...">
+<span class="pointer-arrow inline-block w-4 text-transparent font-bold">&gt;</span>
+<span class="menu-text tracking-wide group-hover:underline decoration-amber-400 underline-offset-4">MANUAL DO TÉCNICO (BNCC EF05CO05)</span>
+</li>
+<li class="menu-item group cursor-pointer transition-all duration-100 text-amber-400/70 hover:text-yellow-200" data-index="3" data-msg="Recurso Educacional Aberto - Licença Livre CC-BY">
+<span class="pointer-arrow inline-block w-4 text-transparent font-bold">&gt;</span>
+<span class="menu-text tracking-wide group-hover:underline decoration-amber-400 underline-offset-4">CRÉDITOS &amp; REA ABERTO</span>
+</li>
+</ul>
+</nav>
+<!-- END: Interactive Game Menu -->
+<!-- Dynamic Dialogue / Feedback Box -->
+<div class="h-6 text-[9px] sm:text-xs text-amber-200 font-vt tracking-wide transition-opacity duration-200" data-purpose="arcade-feedback-ticker" id="status-terminal">
+            SELECIONE UMA OPÇÃO COM O MOUSE OU [↑ / ↓]
+          </div>
+</div>
+<!-- Bottom: Blinking Arcade Prompt -->
+<div class="text-center z-20 pb-1" data-purpose="insert-coin-prompt">
+<p class="text-[9px] sm:text-xs text-amber-300 font-pixel tracking-wider animate-blink uppercase cursor-pointer hover:text-yellow-100" id="action-prompt">
+            APERTE [ENTER] OU CLIQUE NA TELA PARA JOGAR
+          </p>
+</div>
+</div>
+<!-- END: CRT Content Screen -->
+</div>
+<!-- END: CRT Glass Display Area -->
+<!-- BEGIN: CRT Lower Bezel Controls & Badges -->
+<footer class="mt-3 sm:mt-5 flex flex-col sm:flex-row items-center justify-between px-2 sm:px-4 text-[9px] sm:text-xs text-stone-400 border-t border-stone-800 pt-3 gap-3" data-purpose="monitor-bezel-branding">
+<!-- Vintage TV Label -->
+<div class="flex items-center space-x-2">
+<span class="px-2 py-0.5 bg-stone-900 border border-stone-700 text-amber-500 font-bold tracking-widest text-[8px] rounded">
+          MONITOR CRT-1994 COLOR
+        </span>
+<span class="text-stone-500 font-vt text-sm sm:text-base">50/60Hz HIGH RESOLUTION</span>
+</div>
+<!-- Physical CRT adjustment dials aesthetic representation -->
+<div class="flex items-center space-x-3 text-stone-500 font-mono text-[8px]" data-purpose="crt-dials">
+<div class="flex items-center space-x-1">
+<span class="w-3 h-3 rounded-full bg-stone-800 border border-stone-600 block shadow-inner"></span>
+<span>BRIGHT</span>
+</div>
+<div class="flex items-center space-x-1">
+<span class="w-3 h-3 rounded-full bg-stone-800 border border-stone-600 block shadow-inner"></span>
+<span>CONTRAST</span>
+</div>
+<div class="flex items-center space-x-1">
+<span class="w-3 h-3 rounded-full bg-stone-800 border border-stone-600 block shadow-inner"></span>
+<span>V-HOLD</span>
+</div>
+</div>
+<!-- Educational Attribution -->
+<div class="text-[8px] sm:text-[9px] tracking-tight text-amber-500/80 font-vt text-center sm:text-right">
+        RECURSO EDUCACIONAL ABERTO (REA) • 5º ANO ENSINO FUNDAMENTAL
+      </div>
+</footer>
+<!-- END: CRT Lower Bezel Controls & Badges -->
+</main>
+<!-- END: MainContainer -->
+<!-- BEGIN: Interactive Logic Script -->
+<script data-purpose="arcade-navigation">
+    // Interactive Retro Sound Simulation & Arrow Selection Keyboard / Mouse Control
+    document.addEventListener('DOMContentLoaded', () => {
+      const menuItems = document.querySelectorAll('.menu-item');
+      const terminal = document.getElementById('status-terminal');
+      const creditDisplay = document.getElementById('credit-count');
+      const actionPrompt = document.getElementById('action-prompt');
+      let currentIndex = 0;
+      let credits = 12;
+
+      // Audio Context for authentic 8-bit blip sound without external dependencies
+      const audioCtx = (window.AudioContext || window.webkitAudioContext) ? new (window.AudioContext || window.webkitAudioContext)() : null;
+
+      function playBeep(freq = 440, type = 'square', duration = 0.08) {
+        if (!audioCtx) return;
+        try {
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (e) {
+          // Audio fallback for restricted browser policies
+        }
+      }
+
+      function updateSelection(newIndex) {
+        currentIndex = (newIndex + menuItems.length) % menuItems.length;
+
+        menuItems.forEach((item, index) => {
+          const arrow = item.querySelector('.pointer-arrow');
+          if (index === currentIndex) {
+            arrow.classList.remove('text-transparent');
+            arrow.classList.add('text-amber-400');
+            item.classList.remove('text-amber-400/70');
+            item.classList.add('text-amber-300', 'amber-glow');
+            terminal.textContent = item.getAttribute('data-msg') || '';
+          } else {
+            arrow.classList.add('text-transparent');
+            arrow.classList.remove('text-amber-400');
+            item.classList.remove('text-amber-300', 'amber-glow');
+            item.classList.add('text-amber-400/70');
+          }
+        });
+        playBeep(520, 'square', 0.04);
+      }
+
+      // Mouse Hover Support
+      menuItems.forEach((item, index) => {
+        item.addEventListener('mouseenter', () => {
+          updateSelection(index);
+        });
+
+        item.addEventListener('click', () => {
+          triggerAction();
+        });
+      });
+
+      function triggerAction() {
+        playBeep(880, 'triangle', 0.18);
+        const selectedText = menuItems[currentIndex].querySelector('.menu-text').textContent;
+        terminal.textContent = `>>> EXECUTANDO: ${selectedText} <<<`;
+        terminal.classList.add('text-yellow-100');
+
+        // Visual flash confirmation
+        actionPrompt.textContent = "CARREGANDO DADOS DA MEMÓRIA ROM...";
+        actionPrompt.classList.remove('animate-blink');
+
+        setTimeout(() => {
+          actionPrompt.textContent = "APERTE [ENTER] OU CLIQUE NA TELA PARA JOGAR";
+          actionPrompt.classList.add('animate-blink');
+          terminal.classList.remove('text-yellow-100');
+        }, 1800);
+      }
+
+      // Keyboard Controls (Up, Down, Enter, Space)
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+          e.preventDefault();
+          updateSelection(currentIndex - 1);
+        } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+          e.preventDefault();
+          updateSelection(currentIndex + 1);
+        } else if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          triggerAction();
+        } else if (e.key === 'c' || e.key === 'C') {
+          // Insert coin Easter Egg
+          credits++;
+          creditDisplay.textContent = String(credits).padStart(3, '0');
+          playBeep(1200, 'square', 0.15);
+          terminal.textContent = "CRÉDITO INSERIDO! OBRIGADO POR JOGAR!";
+        }
+      });
+
+      // Quick screen click trigger
+      actionPrompt.addEventListener('click', () => {
+        triggerAction();
+      });
+    });
+  </script>
+<!-- END: Interactive Logic Script -->
+</body></html>
