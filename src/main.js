@@ -1,0 +1,90 @@
+// Ponto de entrada do jogo.
+//
+// Como funciona:
+//   - `app.estado` guarda o progresso (ver src/logica/estado.js).
+//   - Cada tela é uma função em src/telas/ que recebe `app` e devolve um elemento.
+//   - Depois de qualquer ação, chame `app.atualizar()`: salva e redesenha.
+//   - `app.ui` guarda coisas temporárias da tela (ex.: mensagem de feedback)
+//     e é limpo sempre que se troca de tela.
+//
+// Para criar uma tela nova: crie src/telas/minhaTela.js, importe aqui e
+// registre em TELAS. Depois é só chamar app.ir('minhaTela').
+
+import { criarEstadoInicial } from './logica/estado.js';
+import { salvarProgresso, carregarProgresso, apagarProgresso } from './armazenamento.js';
+import { mostrarAviso } from './ui/aviso.js';
+import { fecharModal } from './ui/modal.js';
+import { desenharCabecalho } from './ui/cabecalho.js';
+import { abrirManual } from './telas/manual.js';
+
+import { telaInicio } from './telas/inicio.js';
+import { telaTutorial } from './telas/tutorial.js';
+import { telaOficina } from './telas/oficina.js';
+import { telaCelular } from './telas/celular.js';
+import { telaBancada } from './telas/bancada.js';
+import { telaEstoque } from './telas/estoque.js';
+import { telaLoja } from './telas/loja.js';
+import { telaConquistas } from './telas/conquistas.js';
+import { telaCreditos } from './telas/creditos.js';
+
+const TELAS = {
+  inicio: telaInicio,
+  tutorial: telaTutorial,
+  oficina: telaOficina,
+  celular: telaCelular,
+  bancada: telaBancada,
+  estoque: telaEstoque,
+  loja: telaLoja,
+  conquistas: telaConquistas,
+  creditos: telaCreditos,
+};
+
+const app = {
+  estado: carregarProgresso() ?? criarEstadoInicial(),
+  tela: 'inicio',
+  ui: {},
+
+  ir(tela) {
+    if (!TELAS[tela]) throw new Error(`Tela desconhecida: ${tela}`);
+    this.tela = tela;
+    this.ui = {};
+    fecharModal();
+    this.desenhar();
+    window.scrollTo(0, 0);
+  },
+
+  atualizar() {
+    salvarProgresso(this.estado);
+    this.desenhar();
+  },
+
+  desenhar() {
+    const cabecalho = document.getElementById('cabecalho');
+    cabecalho.replaceChildren(this.tela === 'inicio' ? '' : desenharCabecalho(this));
+    document.getElementById('tela').replaceChildren(TELAS[this.tela](this));
+  },
+
+  abrirManual(componenteId) {
+    this.estado.estatisticas.consultasManual += 1;
+    salvarProgresso(this.estado);
+    abrirManual(componenteId);
+  },
+
+  avisar(texto) {
+    mostrarAviso(texto);
+  },
+
+  temProgresso() {
+    return carregarProgresso() !== null;
+  },
+
+  reiniciar() {
+    apagarProgresso();
+    this.estado = criarEstadoInicial();
+    this.ir('inicio');
+  },
+};
+
+// Deixa o `app` acessível no console do navegador para depurar: window.reparai
+window.reparai = app;
+app.desenhar();

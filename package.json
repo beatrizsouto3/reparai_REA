@@ -1,0 +1,15 @@
+{
+  "name": "reparai",
+  "version": "0.1.0",
+  "description": "Reparaí — jogo educativo (REA) de assistência técnica de computadores para o 5º ano (BNCC EF05CO05).",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/servidor.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "SEE LICENSE IN README.md"
+}

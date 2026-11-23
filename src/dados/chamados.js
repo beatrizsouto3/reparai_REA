@@ -1,0 +1,276 @@
+// Banco de chamados (pedidos de clientes) — seções 4.2, 8 e 12.1.
+// As pessoas são FICTÍCIAS. Não use nomes de alunos ou pessoas reais.
+//
+// Para criar um chamado novo, copie um bloco e ajuste os campos:
+//   id           identificador único (ex.: 'C010')
+//   cliente      nome fictício
+//   origem       chave de ORIGENS (como a pessoa conheceu a oficina)
+//   mensagem     o que a pessoa escreveu no celular
+//   nivelMinimo  nível do técnico para o pedido aparecer
+//   pagamento    TechCoins recebidos ao concluir
+//   componente   id da peça envolvida (src/dados/componentes.js)
+//   acao         'substituir' (troca a peça), 'instalar' (adiciona peça)
+//                ou 'ajustar' (resolve sem gastar peça)
+//   testes       testes da bancada. Marque `decisivo: true` no teste que
+//                confirma o problema: o diagnóstico só vale depois dele.
+//   explicacao   resumo mostrado ao final (retoma a função da peça)
+//   repetivel    true = pode ser feito várias vezes (só dá TechCoins)
+//   tutorial     true = usado apenas no atendimento guiado do tutorial
+//   dicas        (opcional) mensagens do guia em cada etapa da bancada
+
+export const ORIGENS = {
+  passou_na_oficina: 'Passou em frente à oficina',
+  mora_no_bairro: 'Mora no bairro',
+  indicacao: 'Recebeu uma indicação',
+  cliente_recorrente: 'Já foi atendido aqui',
+  comercio_local: 'Tem um comércio no bairro',
+};
+
+export const CHAMADOS = [
+  // ---------- Tutorial (módulo C) ----------
+  {
+    id: 'T001',
+    cliente: 'Marina',
+    origem: 'passou_na_oficina',
+    mensagem: 'Oi! Meu monitor caiu e a tela quebrou. O computador liga normalmente.',
+    nivelMinimo: 1,
+    pagamento: 0,
+    componente: 'monitor',
+    acao: 'substituir',
+    tutorial: true,
+    testes: [
+      {
+        id: 'olhar_monitor',
+        nome: 'Olhar a tela do monitor',
+        resultado: 'A tela está rachada. A luz do computador acende normalmente.',
+        decisivo: true,
+      },
+    ],
+    explicacao: 'O monitor é um dispositivo de SAÍDA: ele mostra imagens, textos e vídeos.',
+    dicas: {
+      testes: 'Primeiro, faça um teste. Clique em "Olhar a tela do monitor".',
+      diagnostico: 'O teste mostrou a tela rachada. Qual peça está com problema?',
+      categoria: 'O monitor mostra coisas para a gente. Ele é de qual família?',
+      solucao: 'Agora escolha a peça do estoque para trocar. Esta é por conta da casa!',
+    },
+  },
+
+  // ---------- Nível 1: peças visíveis, relatos diretos ----------
+  {
+    id: 'C001',
+    cliente: 'Clara',
+    origem: 'passou_na_oficina',
+    mensagem: 'Oi! Meu teclado está com algumas teclas sem funcionar. Você pode verificar?',
+    nivelMinimo: 1,
+    pagamento: 45,
+    componente: 'teclado',
+    acao: 'substituir',
+    testes: [
+      { id: 'cabo_teclado', nome: 'Verificar o cabo do teclado', resultado: 'O cabo está bem encaixado.' },
+      {
+        id: 'teste_teclas',
+        nome: 'Testar as teclas',
+        resultado: 'As teclas A, S e D não respondem no teste. O teclado está com defeito.',
+        decisivo: true,
+      },
+    ],
+    explicacao: 'O teclado é um dispositivo de ENTRADA: ele envia letras e comandos para o computador.',
+  },
+  {
+    id: 'C002',
+    cliente: 'Seu Antônio',
+    origem: 'mora_no_bairro',
+    mensagem: 'Meu mouse não responde. A setinha não mexe de jeito nenhum!',
+    nivelMinimo: 1,
+    pagamento: 35,
+    componente: 'mouse',
+    acao: 'substituir',
+    testes: [
+      { id: 'porta_usb', nome: 'Testar a porta com outro mouse', resultado: 'Com outro mouse, a porta funciona.' },
+      {
+        id: 'teste_mouse',
+        nome: 'Testar o mouse do cliente',
+        resultado: 'O mouse não envia nenhum movimento. Ele está com defeito.',
+        decisivo: true,
+      },
+    ],
+    explicacao: 'O mouse é um dispositivo de ENTRADA: ele permite apontar e clicar.',
+  },
+  {
+    id: 'C003',
+    cliente: 'Luana',
+    origem: 'indicacao',
+    mensagem: 'Uma amiga me passou seu contato. Derrubei meu monitor e a tela rachou toda!',
+    nivelMinimo: 1,
+    pagamento: 80,
+    componente: 'monitor',
+    acao: 'substituir',
+    testes: [
+      {
+        id: 'olhar_monitor',
+        nome: 'Olhar a tela do monitor',
+        resultado: 'A tela está rachada e não mostra imagem. O computador liga.',
+        decisivo: true,
+      },
+    ],
+    explicacao: 'O monitor é um dispositivo de SAÍDA: ele mostra imagens, textos e vídeos.',
+  },
+
+  // ---------- Nível 2: relacionar sintoma e função ----------
+  {
+    id: 'C004',
+    cliente: 'Dona Célia',
+    origem: 'mora_no_bairro',
+    mensagem: 'Meu computador está sem som quando tento ver vídeos. Você consegue descobrir o problema?',
+    nivelMinimo: 2,
+    pagamento: 65,
+    componente: 'caixas_som',
+    acao: 'substituir',
+    testes: [
+      { id: 'volume', nome: 'Verificar o volume', resultado: 'O volume está alto e não está no mudo.' },
+      { id: 'saida_audio', nome: 'Ver a saída de áudio escolhida', resultado: 'A saída escolhida é a das caixas de som. Está certo.' },
+      {
+        id: 'som_teste',
+        nome: 'Tocar um som de teste',
+        resultado: 'O computador envia o som, mas as caixas não tocam nada. As caixas estão com defeito.',
+        decisivo: true,
+      },
+    ],
+    explicacao: 'As caixas de som são dispositivos de SAÍDA: elas tocam os sons do computador.',
+  },
+  {
+    id: 'C005',
+    cliente: 'João',
+    origem: 'comercio_local',
+    mensagem: 'Tenho uma papelaria. Preciso de mais espaço no computador para guardar os arquivos da loja.',
+    nivelMinimo: 2,
+    pagamento: 100,
+    componente: 'ssd',
+    acao: 'instalar',
+    testes: [
+      { id: 'liga', nome: 'Ligar o computador', resultado: 'O computador liga e funciona normalmente.' },
+      {
+        id: 'espaco',
+        nome: 'Ver o espaço livre',
+        resultado: 'O armazenamento está quase cheio. Falta espaço para guardar arquivos.',
+        decisivo: true,
+      },
+    ],
+    explicacao: 'O SSD é um dispositivo de ARMAZENAMENTO: ele guarda arquivos mesmo com o computador desligado.',
+  },
+  {
+    id: 'C006',
+    cliente: 'Bia',
+    origem: 'cliente_recorrente',
+    mensagem: 'Oi de novo! Agora, nas chamadas de vídeo, ninguém escuta o que eu falo.',
+    nivelMinimo: 2,
+    pagamento: 50,
+    componente: 'microfone',
+    acao: 'substituir',
+    testes: [
+      { id: 'mudo', nome: 'Ver se o microfone está no mudo', resultado: 'O microfone não está no mudo.' },
+      {
+        id: 'gravar',
+        nome: 'Gravar um áudio de teste',
+        resultado: 'A gravação fica em silêncio. O microfone está com defeito.',
+        decisivo: true,
+      },
+    ],
+    explicacao: 'O microfone é um dispositivo de ENTRADA: ele capta a voz e envia para o computador.',
+  },
+
+  // ---------- Nível 3: investigar antes de trocar ----------
+  {
+    id: 'C007',
+    cliente: 'Rafael',
+    origem: 'indicacao',
+    mensagem: 'Me passaram seu contato. Uso meu computador para trabalhar e não aparece imagem no monitor.',
+    nivelMinimo: 3,
+    pagamento: 125,
+    componente: 'monitor',
+    acao: 'substituir',
+    testes: [
+      { id: 'liga', nome: 'Ver se o computador liga', resultado: 'O computador liga e faz o barulho normal.' },
+      { id: 'cabo_video', nome: 'Verificar o cabo de vídeo', resultado: 'O cabo está bem encaixado nos dois lados.' },
+      {
+        id: 'outro_pc',
+        nome: 'Ligar o monitor em outro computador',
+        resultado: 'Mesmo em outro computador, o monitor continua sem imagem. O problema está no monitor.',
+        decisivo: true,
+      },
+    ],
+    explicacao: '"Sem imagem" pode ter várias causas. Os testes mostraram que o monitor, um dispositivo de SAÍDA, estava com defeito.',
+  },
+  {
+    id: 'C008',
+    cliente: 'Seu Jorge',
+    origem: 'comercio_local',
+    mensagem: 'O computador da minha padaria não encontra mais os meus arquivos!',
+    nivelMinimo: 3,
+    pagamento: 110,
+    componente: 'ssd',
+    acao: 'substituir',
+    testes: [
+      { id: 'liga', nome: 'Ver se o computador liga', resultado: 'O computador liga, mas avisa que não achou onde guardar arquivos.' },
+      {
+        id: 'reconhece',
+        nome: 'Ver se o armazenamento é reconhecido',
+        resultado: 'O SSD não aparece no sistema. Ele está com defeito.',
+        decisivo: true,
+      },
+    ],
+    explicacao: 'O SSD é de ARMAZENAMENTO. A troca deixa o computador funcionando, mas não traz os arquivos antigos de volta sozinha.',
+  },
+  {
+    id: 'C009',
+    cliente: 'Paula',
+    origem: 'indicacao',
+    mensagem: 'Meu computador fica muito lento quando abro vários programas ao mesmo tempo.',
+    nivelMinimo: 3,
+    pagamento: 120,
+    componente: 'ram',
+    acao: 'instalar',
+    testes: [
+      { id: 'espaco', nome: 'Ver o espaço livre no SSD', resultado: 'Há bastante espaço livre. O armazenamento não é o problema.' },
+      { id: 'teste_cpu', nome: 'Fazer o teste do processador', resultado: 'O processador passou no teste. Está funcionando bem.' },
+      {
+        id: 'uso_memoria',
+        nome: 'Ver o uso da memória',
+        resultado: 'A memória RAM fica cheia com poucos programas abertos. Falta memória temporária.',
+        decisivo: true,
+      },
+    ],
+    explicacao: 'A memória RAM guarda por pouco tempo o que os programas abertos usam. Mais RAM ajuda com vários programas ao mesmo tempo.',
+  },
+
+  // ---------- Chamado de recuperação (evita travar sem dinheiro) ----------
+  {
+    id: 'R001',
+    cliente: 'Dona Rosa',
+    origem: 'mora_no_bairro',
+    mensagem: 'Meu mouse parou de funcionar de repente! Pode dar uma olhada?',
+    nivelMinimo: 1,
+    pagamento: 10,
+    componente: 'mouse',
+    acao: 'ajustar',
+    repetivel: true,
+    testes: [
+      {
+        id: 'cabo_mouse',
+        nome: 'Verificar o cabo do mouse',
+        resultado: 'O cabo do mouse estava solto da porta!',
+        decisivo: true,
+      },
+      { id: 'teste_mouse', nome: 'Testar o mouse', resultado: 'Com o cabo no lugar, o mouse funciona. Ele não tem defeito.' },
+    ],
+    explicacao: 'Nem todo conserto precisa de peça nova! O mouse (ENTRADA) só estava desconectado.',
+  },
+];
+
+export const CHAMADOS_POR_ID = Object.fromEntries(CHAMADOS.map((c) => [c.id, c]));
+
+export function buscarChamado(id) {
+  const chamado = CHAMADOS_POR_ID[id];
+  if (!chamado) throw new Error(`Chamado desconhecido: ${id}`);
+  return chamado;
+}
