@@ -7,6 +7,7 @@ import { COMPONENTES, buscarComponente } from '../dados/componentes.js';
 import { LISTA_CATEGORIAS } from '../dados/categorias.js';
 import { buscarChamado, ORIGENS } from '../dados/chamados.js';
 import { nivelAtual } from '../logica/progressao.js';
+import { perspectivaTecnico } from '../ui/perspectiva.js';
 import {
   fazerTeste,
   testeFoiFeito,
@@ -168,17 +169,25 @@ export function telaBancada(app) {
   if (!estado.atendimento) {
     return h(
       'section',
-      {},
-      titulo('🛠️ Bancada'),
+      { class: 'tela-bancada' },
+      titulo('🛠️ Minha bancada'),
+      perspectivaTecnico('A bancada está livre', 'Ainda não comecei um reparo. Vou ao celular escolher um pedido antes de usar as ferramentas.', 'perspectiva-bancada'),
       h('div', { class: 'cartao' }, h('p', {}, 'A bancada está vazia. Aceite um pedido no celular para começar um conserto.'), botao('📱 Abrir o celular', () => app.ir('celular'))),
     );
   }
 
   const chamado = buscarChamado(estado.atendimento.chamadoId);
   const etapa = estado.atendimento.etapa;
+  const narrativaPorEtapa = {
+    testes: 'Estou examinando o equipamento. Cada teste acrescenta uma pista; só escolho a peça depois de confirmar o problema.',
+    categoria: 'Já identifiquei a peça envolvida. Agora relaciono o que ela faz à família correta.',
+    solucao: 'Com o diagnóstico feito, escolho se preciso trocar, instalar ou apenas ajustar uma peça.',
+    concluido: 'Terminei o atendimento. Releio a explicação para lembrar a função da peça que investiguei.',
+  };
+  const contexto = perspectivaTecnico('Estou na bancada de reparo', narrativaPorEtapa[etapa], 'perspectiva-bancada');
 
   if (etapa === 'concluido') {
-    return h('section', {}, titulo('🛠️ Bancada'), indicadorDePassos(etapa), etapaConcluido(app, chamado));
+    return h('section', { class: 'tela-bancada' }, titulo('🛠️ Minha bancada'), contexto, indicadorDePassos(etapa), etapaConcluido(app, chamado));
   }
 
   const conteudo = { testes: etapaTestes, categoria: etapaCategoria, solucao: etapaSolucao }[etapa](app, chamado);
@@ -188,8 +197,9 @@ export function telaBancada(app) {
 
   return h(
     'section',
-    {},
-    titulo('🛠️ Bancada'),
+    { class: 'tela-bancada' },
+    titulo('🛠️ Minha bancada'),
+    contexto,
     h(
       'div',
       { class: 'cartao pedido' },

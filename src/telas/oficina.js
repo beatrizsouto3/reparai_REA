@@ -7,6 +7,7 @@ import { CATEGORIAS } from '../dados/categorias.js';
 import { chamadosNoCelular, todosConcluidos } from '../logica/chamados.js';
 import { progressoNivel, nivelAtual, faixaReputacao, limiteChamados } from '../logica/progressao.js';
 import { buscarChamado } from '../dados/chamados.js';
+import { perspectivaTecnico } from '../ui/perspectiva.js';
 
 function dicaDoDia() {
   // Muda a cada dia, passando por todas as peças.
@@ -30,27 +31,42 @@ export function telaOficina(app) {
   const chamados = chamadosNoCelular(estado);
   const nivel = progressoNivel(estado.xp);
   const atendimento = estado.atendimento ? buscarChamado(estado.atendimento.chamadoId) : null;
+  const pecasNoEstoque = Object.values(estado.estoque).reduce((total, quantidade) => total + quantidade, 0);
 
   return h(
     'section',
-    {},
-    titulo('Sua oficina', 'Escolha para onde ir.'),
+    { class: 'tela-oficina' },
+    titulo('Minha oficina', 'Escolha o próximo passo do meu atendimento.'),
     todosConcluidos(estado) &&
       h('div', { class: 'cartao destaque sucesso' }, '🎉 Você atendeu todos os clientes desta versão do jogo! Veja seu progresso em 🏅 Progresso.'),
     h(
       'div',
-      { class: 'grade-oficina' },
-      bloco('📱', 'Celular', `${chamados.length} pedido(s) esperando`, () => app.ir('celular')),
-      bloco('🛠️', 'Bancada', atendimento ? `Atendendo: ${atendimento.cliente}` : 'Nenhum conserto agora', () => app.ir('bancada')),
-      bloco('📦', 'Estoque', 'Ver as peças do armário', () => app.ir('estoque')),
-      bloco('🛒', 'Loja', 'Comprar peças novas', () => app.ir('loja')),
-      bloco('📖', 'Manual', 'Consultar as peças', () => app.abrirManual()),
-      bloco('🏅', 'Progresso', 'Conquistas e resumo', () => app.ir('conquistas')),
+      { class: 'vista-oficina' },
+      perspectivaTecnico(
+        'Estou na minha oficina',
+        `À minha frente estão os pontos de trabalho. Meu celular tem ${chamados.length} pedido(s) na fila; ${atendimento ? `estou atendendo ${atendimento.cliente}` : 'posso escolher um chamado para começar'}.`,
+        'perspectiva-oficina',
+      ),
+      h('div', { class: 'grade-oficina mesa-oficina' },
+        bloco('📱', 'Meu celular', `${chamados.length} pedido(s) na fila`, () => app.ir('celular')),
+        bloco('🛠️', 'Minha bancada', atendimento ? `Atendendo: ${atendimento.cliente}` : 'Nenhum conserto em andamento', () => app.ir('bancada')),
+        bloco('📦', 'Meu estoque', `${pecasNoEstoque} peça(s) disponíveis`, () => app.ir('estoque')),
+        bloco('🛒', 'Loja', 'Repor peças da oficina', () => app.ir('loja')),
+        bloco('📖', 'Manual', 'Consultar uma peça sem perder pontos', () => app.abrirManual()),
+        bloco('🏅', 'Meu progresso', 'Conquistas e resumo de aprendizagem', () => app.ir('conquistas')),
+      ),
+    ),
+    h(
+      'div',
+      { class: 'resumo-oficina', 'aria-label': 'Resumo da oficina' },
+      h('div', { class: 'resumo-oficina-item' }, h('strong', {}, String(chamados.length)), h('span', {}, 'pedidos na fila')),
+      h('div', { class: 'resumo-oficina-item' }, h('strong', {}, String(estado.concluidos.length)), h('span', {}, 'clientes atendidos')),
+      h('div', { class: 'resumo-oficina-item' }, h('strong', {}, String(pecasNoEstoque)), h('span', {}, 'peças disponíveis')),
     ),
     h(
       'div',
       { class: 'cartao' },
-      h('h2', {}, 'Como a oficina cresce'),
+      h('h2', {}, 'Como minha oficina cresce'),
       h(
         'ul',
         {},

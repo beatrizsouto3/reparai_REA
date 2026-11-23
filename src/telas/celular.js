@@ -4,6 +4,7 @@ import { h } from '../ui/h.js';
 import { botao, avatarCliente, titulo } from '../ui/componentes.js';
 import { ORIGENS, buscarChamado } from '../dados/chamados.js';
 import { chamadosNoCelular, aceitarChamado, adiarChamado, ehViavel } from '../logica/chamados.js';
+import { perspectivaTecnico } from '../ui/perspectiva.js';
 
 function cartaoChamado(app, chamado) {
   const { estado } = app;
@@ -55,8 +56,13 @@ export function telaCelular(app) {
 
   return h(
     'section',
-    {},
-    titulo('📱 Celular da oficina', 'Leia os pedidos. Aceite um que você consegue resolver ou adie para depois.'),
+    { class: 'tela-celular' },
+    titulo('📱 Meu celular', 'Leio os pedidos e decido qual atendimento assumir.'),
+    perspectivaTecnico(
+      'O celular vibra na minha mão',
+      'Antes de aceitar, comparo o sintoma com os testes disponíveis e confiro se tenho a peça no estoque. Posso adiar um pedido para voltar a ele depois.',
+      'perspectiva-celular',
+    ),
     h(
       'div',
       { class: 'celular' },
