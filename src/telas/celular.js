@@ -1,10 +1,9 @@
 // Celular: lista de chamados para aceitar ou adiar (seção 8).
 
 import { h } from '../ui/h.js';
-import { botao, avatarCliente, titulo } from '../ui/componentes.js';
+import { botao, avatarCliente } from '../ui/componentes.js';
 import { ORIGENS, buscarChamado } from '../dados/chamados.js';
 import { chamadosNoCelular, aceitarChamado, adiarChamado, ehViavel } from '../logica/chamados.js';
-import { perspectivaTecnico } from '../ui/perspectiva.js';
 
 function cartaoChamado(app, chamado) {
   const { estado } = app;
@@ -53,30 +52,40 @@ export function telaCelular(app) {
   const { estado } = app;
   const chamados = chamadosNoCelular(estado);
   const emAtendimento = estado.atendimento ? buscarChamado(estado.atendimento.chamadoId) : null;
+  const selecionado = chamados.find((c) => c.id === app.ui.chamadoSelecionado) ?? chamados[0];
 
   return h(
     'section',
-    { class: 'tela-celular' },
-    titulo('📱 Meu celular', 'Leio os pedidos e decido qual atendimento assumir.'),
-    perspectivaTecnico(
-      'O celular vibra na minha mão',
-      'Antes de aceitar, comparo o sintoma com os testes disponíveis e confiro se tenho a peça no estoque. Posso adiar um pedido para voltar a ele depois.',
-      'perspectiva-celular',
-    ),
+    { class: 'tela-celular cena-interna' },
     h(
       'div',
       { class: 'celular' },
-      h('div', { class: 'celular-topo' }, `Mensagens · ${chamados.length} pedido(s)`),
+      h('div', { class: 'celular-status', 'aria-hidden': 'true' }, new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date()), h('span', {}, '●●●  ▰')),
+      h('div', { class: 'celular-topo' },
+        h('strong', {}, 'Pedidos da oficina'),
+        h('small', {}, `${chamados.length} conversa(s)`),
+      ),
+      chamados.length > 1 && h('div', { class: 'conversas-abas', 'aria-label': 'Escolher conversa' },
+        chamados.map((c) => h('button', {
+          type: 'button',
+          class: `conversa-aba${c.id === selecionado.id ? ' ativa' : ''}`,
+          'aria-pressed': c.id === selecionado.id,
+          onClick: () => { app.ui.chamadoSelecionado = c.id; app.desenhar(); },
+        }, c.cliente)),
+      ),
       emAtendimento &&
         h(
           'div',
-          { class: 'cartao destaque' },
+          { class: 'cartao destaque celular-atendimento' },
           `🛠️ Você está atendendo ${emAtendimento.cliente}. `,
           botao('Ir para a bancada', () => app.ir('bancada')),
         ),
-      chamados.length === 0
-        ? h('p', { class: 'apagado' }, 'Nenhum pedido novo agora. Suba de nível para receber mais clientes!')
-        : chamados.map((c) => cartaoChamado(app, c)),
+      h('div', { class: 'celular-conversa' },
+        selecionado
+          ? cartaoChamado(app, selecionado)
+          : h('p', { class: 'apagado' }, 'Nenhum pedido novo agora. Suba de nível para receber mais clientes!'),
+      ),
+      h('div', { class: 'celular-rodape' }, 'Escolha aceitar ou adiar o pedido acima.'),
     ),
   );
 }
