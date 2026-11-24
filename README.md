@@ -61,6 +61,7 @@ Errar nunca tira moedas, XP ou reputação — só mostra uma dica.
 | TechCoins, XP, níveis 1–5, reputação, limite de chamados | ✅ |
 | Conquistas e resumo de aprendizagem | ✅ 5 conquistas |
 | Salvamento local no navegador | ✅ |
+| Interface com perspectiva do técnico na oficina, no celular e na bancada | ✅ primeira versão |
 | Desafio final de montagem de PC | ⏳ próximo passo |
 | Arte final, mascote desenhado, sons | ⏳ equipe de design |
 | Diagnóstico inicial e verificação final (seção 20) | ⏳ |
@@ -99,6 +100,10 @@ src/
 A ideia principal: **dados** (o quê) ficam separados das **regras** (como funciona), que ficam
 separadas das **telas** (como aparece). A equipe pedagógica mexe em `src/dados/`, a equipe técnica
 em `src/logica/` e `src/telas/`, e a equipe de design em `styles/` e `assets/`.
+
+Na oficina, os pontos de trabalho aparecem como objetos sobre a bancada. As telas do celular e da
+bancada narram o que o técnico está fazendo, e a oficina mostra a fila de chamados, os atendimentos
+concluídos e as peças disponíveis.
 
 Quer contribuir? Leia o [CONTRIBUTING.md](CONTRIBUTING.md) — tem o passo a passo para
 criar uma peça, um chamado ou uma tela nova.

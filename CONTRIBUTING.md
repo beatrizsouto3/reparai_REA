@@ -148,10 +148,10 @@ reparai.reiniciar()       // começar do zero
 - [ ] Diagnóstico inicial e verificação final de aprendizagem (seção 20).
 - [ ] Mais chamados e personagens (níveis 4 e 5).
 - [ ] Ilustrações e mascote da equipe de design no lugar dos emojis.
-- [ ] Visual em "primeira pessoa": o jogador vê a bancada da oficina como se estivesse nela
-      (mãos segurando o celular, peças em cima da mesa) e, ao usar o computador, a tela passa
-      a ser o monitor do PC. Dá para fazer só trocando as telas em `src/telas/` e o `styles/`,
-      sem mexer nas regras de `src/logica/`.
+- [ ] Completar a perspectiva em "primeira pessoa": a oficina já apresenta os pontos de trabalho
+      sobre a bancada e as telas do celular e da bancada narram a ação do técnico. Ainda faltam
+      mãos segurando o celular, mais elementos sobre a mesa e a tela do computador como monitor.
+      Dá para continuar essa melhoria em `src/telas/` e `styles/`, sem mexer nas regras de `src/logica/`.
 - [ ] Narração/áudio opcional.
 - [ ] `GUIA_DOCENTE.md` para professores.
 - [ ] Definir licenças e criar os arquivos `LICENSE`.
