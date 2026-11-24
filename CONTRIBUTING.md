@@ -154,4 +154,4 @@ reparai.reiniciar()       // começar do zero
       Dá para continuar essa melhoria em `src/telas/` e `styles/`, sem mexer nas regras de `src/logica/`.
 - [ ] Narração/áudio opcional.
 - [ ] `GUIA_DOCENTE.md` para professores.
-- [ ] Definir licenças e criar os arquivos `LICENSE`.
+- [x] Publicar a licença MIT do código-fonte e a CC BY-NC-SA 4.0 dos conteúdos autorais.

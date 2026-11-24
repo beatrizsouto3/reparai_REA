@@ -110,10 +110,8 @@ criar uma peça, um chamado ou uma tela nova.
 
 ## Licenças
 
-A definir pelo grupo (seção 21 do documento de concepção). Sugestão inicial:
+Os conteúdos educacionais autorais do Reparaí (textos, manual e ilustrações) são disponibilizados sob [Creative Commons Atribuição-NãoComercial-CompartilhaIgual 4.0 Internacional (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br). É permitido compartilhar e adaptar esses conteúdos para fins não comerciais, com crédito à equipe e distribuição das adaptações sob a mesma licença.
 
-- **Código-fonte**: MIT.
-- **Conteúdo educacional** (textos, manual, ilustrações autorais): Creative Commons CC BY 4.0.
-- **Recursos de terceiros**: mantêm suas licenças originais, registradas em [CREDITS.md](CREDITS.md).
+Todo o código-fonte está disponível para estudo, modificação e (re)distribuição sob a [licença MIT](LICENSE), mantendo o aviso de autoria e licença. A MIT também permite uso comercial do código; isso não altera a restrição não comercial dos conteúdos sob CC BY-NC-SA 4.0. Recursos de terceiros mantêm suas próprias condições de uso, registradas em [CREDITS.md](CREDITS.md).
 
-Antes de publicar, o grupo deve criar os arquivos `LICENSE` correspondentes.
+As cenas visuais originais usadas pelo jogo estão em `assets/cenarios/`; suas cópias de referência ficam em [`telas_sistemas/`](telas_sistemas/). As imagens externas de `/infos` não integram essa pasta.
