@@ -41,7 +41,7 @@ function cartaoItem(app, item) {
 
   return h(
     'div',
-    { class: `cartao item${item.liberado ? '' : ' vazio'}` },
+    { class: `cartao item item-loja${item.liberado ? '' : ' vazio'}` },
     iconePeca(item.id, 64),
     h('strong', {}, item.nome),
     seloCategoria(item.categoria),
@@ -56,9 +56,15 @@ function cartaoItem(app, item) {
 export function telaLoja(app) {
   return h(
     'section',
-    {},
-    titulo('🛒 Loja de peças', `Seu saldo: ${app.estado.saldo} TechCoins. Os preços são de mentirinha, só do jogo.`),
-    caixaFeedback(app.ui.feedback),
-    h('div', { class: 'grade-cartoes' }, itensDaLoja(app.estado).map((item) => cartaoItem(app, item))),
+    { class: 'tela-loja cena-interna' },
+    h('div', { class: 'loja-app' },
+      h('div', { class: 'loja-cabecalho' },
+        titulo('Loja de peças', 'Escolha a peça de que sua oficina precisa.'),
+        h('div', { class: 'loja-saldo' }, h('small', {}, 'SEU SALDO'), h('strong', {}, `🪙 ${app.estado.saldo} TechCoins`)),
+      ),
+      caixaFeedback(app.ui.feedback),
+      h('div', { class: 'grade-cartoes vitrine-loja' }, itensDaLoja(app.estado).map((item) => cartaoItem(app, item))),
+      h('p', { class: 'loja-aviso' }, 'As moedas e os preços fazem parte do jogo.'),
+    ),
   );
 }

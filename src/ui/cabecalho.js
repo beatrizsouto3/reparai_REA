@@ -25,7 +25,7 @@ export function desenharCabecalho(app) {
       'div',
       { class: 'cabecalho' },
       h('div', { class: 'marca' }, 'Reparaí', h('small', {}, ' · Tutorial')),
-      h('nav', { class: 'nav' }, manual),
+      h('nav', { class: 'nav', 'aria-label': 'Navegação do jogo' }, manual),
     );
   }
 
@@ -57,7 +57,7 @@ export function desenharCabecalho(app) {
     ),
     h(
       'nav',
-      { class: 'nav' },
+      { class: 'nav', 'aria-label': 'Navegação do jogo' },
       botaoNav(app, 'oficina', '🏠', 'Oficina'),
       botaoNav(app, 'celular', '📱', 'Celular', qtdChamados ? h('span', { class: 'contador' }, qtdChamados) : null),
       botaoNav(app, 'bancada', '🛠️', 'Bancada', estado.atendimento ? h('span', { class: 'contador' }, '1') : null),

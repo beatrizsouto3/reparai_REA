@@ -221,6 +221,9 @@ export function telaBancada(app) {
     indicadorDePassos(etapa),
     dica && falaDoBit(dica),
     caixaFeedback(app.ui.feedback),
-    h('div', { class: 'cartao' }, conteudo),
+    h('div', { class: 'area-reparo' },
+      h('span', { class: 'area-reparo-legenda', 'aria-hidden': 'true' }, 'ÁREA DE DIAGNÓSTICO'),
+      h('div', { class: 'cartao painel-reparo' }, conteudo),
+    ),
   );
 }

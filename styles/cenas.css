@@ -1,0 +1,295 @@
+/* Apresentação em tela cheia. As regras do jogo continuam nos módulos de lógica. */
+html, body { min-height: 100%; }
+body {
+  background: #17211c url('../assets/cenarios/oficina-v2.png') center / cover fixed no-repeat;
+}
+.conteudo {
+  max-width: none;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+}
+.inicio {
+  width: 100%;
+  max-width: none;
+  min-height: 100dvh;
+  margin: 0;
+  padding: max(12vh, 4rem) clamp(1rem, 8vw, 8rem) 5rem;
+  border-radius: 0;
+  background-size: cover;
+  background-position: center;
+  box-shadow: none;
+}
+.inicio > p { max-width: 500px; }
+#tela > section:not(.inicio):not(.tela-oficina):not(.cena-interna) {
+  min-height: 100dvh;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 5.7rem clamp(0.8rem, 3vw, 2rem) calc(6rem + env(safe-area-inset-bottom));
+  background: #10201abb;
+  color: #f8f8f2;
+}
+#tela > section:not(.inicio):not(.tela-oficina):not(.cena-interna) > .titulo-tela p,
+#tela > section:not(.inicio):not(.tela-oficina):not(.cena-interna) > .perspectiva-tecnico .perspectiva-narrativa { color: #e4e9de; }
+#tela > section:not(.inicio):not(.tela-oficina):not(.cena-interna) .cartao { color: var(--texto); }
+#tela > section:not(.inicio):not(.tela-oficina):not(.cena-interna) .etapas li { color: var(--texto); }
+#tela > section:not(.inicio):not(.tela-oficina):not(.cena-interna) .etapas li.atual { color: #fff; }
+#cabecalho { position: static; }
+.cabecalho {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: none;
+}
+.linha-status,
+.cabecalho > .marca {
+  position: absolute;
+  top: 0.8rem;
+  left: 0.8rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  max-width: calc(100vw - 1.6rem);
+  padding: 0.45rem 0.7rem;
+  border: 1px solid #f0eadc70;
+  border-radius: 8px;
+  background: #101b17e0;
+  box-shadow: 0 3px 14px #0006;
+  color: #f8f5eb;
+  pointer-events: auto;
+}
+.cabecalho > .marca { font-size: 1rem; }
+.linha-status .marca { color: #f8f5eb; font-size: 1.05rem; }
+.linha-status .status { font-size: 0.85rem; }
+.status-xp { min-width: 150px; }
+.status-xp small { font-size: 0.68rem; }
+.barra { height: 5px; background: #64766b; }
+.nav {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 68px;
+  padding: 0.55rem 0.7rem calc(0.55rem + env(safe-area-inset-bottom));
+  overflow-x: auto;
+  border-top: 1px solid #e7e1cb59;
+  background: #101a18ed;
+  box-shadow: 0 -5px 22px #0006;
+  pointer-events: auto;
+}
+.nav-btn {
+  flex: 0 0 auto;
+  min-height: 46px;
+  padding: 0.38rem 0.8rem;
+  border: 1px solid #748b7b;
+  border-radius: 7px;
+  background: #293d34;
+  color: #f7f6ec;
+  font-size: 0.88rem;
+}
+.nav-btn.ativo { border-color: #d6d9b7; background: #dfe9d8; color: #1d392a; }
+.nav-btn:hover { background: #41634c; color: #fff; }
+.nav-btn.ativo:hover { background: #dfe9d8; color: #1d392a; }
+
+/* Oficina: a cena ocupa a janela; as ações ficam sobre ela. */
+.tela-oficina {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+}
+.tela-oficina > .titulo-tela,
+.tela-oficina > .resumo-oficina,
+.tela-oficina > .informacoes-oficina,
+.tela-oficina > .destaque { position: absolute; z-index: 2; }
+.tela-oficina > .titulo-tela {
+  top: 5.1rem;
+  left: clamp(0.8rem, 3vw, 2.5rem);
+  max-width: 420px;
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  border-radius: 6px;
+  background: #101b17c9;
+  color: #fff;
+}
+.tela-oficina > .titulo-tela p { color: #e5e9df; }
+.tela-oficina > .vista-oficina {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  margin: 0;
+  border-radius: 0;
+  background-position: center center;
+  box-shadow: none;
+}
+.tela-oficina .cena-instrucao { top: 5.6rem; }
+.tela-oficina .ponto-estoque { top: 24%; left: 22%; }
+.tela-oficina .ponto-progresso { top: 49%; left: 13%; }
+.tela-oficina .ponto-loja { top: 51%; left: 82%; }
+.tela-oficina .ponto-celular { top: 80%; left: 23%; }
+.tela-oficina .ponto-bancada { top: 76%; left: 50%; }
+.tela-oficina .ponto-manual { top: 80%; left: 78%; }
+.tela-oficina > .resumo-oficina {
+  top: 5rem;
+  right: clamp(0.8rem, 3vw, 2.5rem);
+  display: flex;
+  width: auto;
+  max-width: 390px;
+  margin: 0;
+  gap: 0.35rem;
+}
+.tela-oficina .resumo-oficina-item {
+  display: block;
+  padding: 0.45rem 0.6rem;
+  border-color: #f3f2e266;
+  border-radius: 6px;
+  background: #101b17c9;
+  color: #fff;
+  text-align: center;
+}
+.tela-oficina .resumo-oficina-item strong { color: #fff; font-size: 1rem; }
+.tela-oficina .resumo-oficina-item span { display: block; color: #e5e9df; font-size: 0.68rem; line-height: 1.1; }
+.informacoes-oficina {
+  right: 1rem;
+  bottom: calc(78px + env(safe-area-inset-bottom));
+  width: min(340px, calc(100vw - 2rem));
+  border: 1px solid #eae7d769;
+  border-radius: 6px;
+  background: #14211cdb;
+  color: #fff;
+}
+.informacoes-oficina summary { padding: 0.55rem 0.8rem; cursor: pointer; font-size: 0.85rem; }
+.informacoes-conteudo { max-height: 46vh; padding: 0 0.8rem 0.6rem; overflow-y: auto; font-size: 0.82rem; }
+.informacoes-conteudo h2 { font-size: 1rem; }
+.informacoes-conteudo ul { padding-left: 1.2rem; }
+.informacoes-conteudo .bit-balao { color: var(--texto); }
+.tela-oficina > .destaque { top: 12rem; left: 1rem; width: min(450px, calc(100vw - 2rem)); }
+
+/* Salas internas conservam a cena atrás dos painéis funcionais. */
+.cena-interna {
+  min-height: 100dvh;
+  padding: 5.8rem clamp(0.8rem, 4vw, 3rem) calc(6.2rem + env(safe-area-inset-bottom));
+  background: linear-gradient(#10191555, #10191593), url('../assets/cenarios/oficina-v2.png') center / cover fixed no-repeat;
+}
+.tela-bancada > .perspectiva-tecnico { color: #f8f8f2; }
+.tela-estoque {
+  background: linear-gradient(90deg, #241c1370, #241c1355), url('../assets/cenarios/estoque.png') center / cover fixed no-repeat;
+}
+.cena-interna > .titulo-tela { max-width: 750px; margin: 0 0 1rem; color: #fff; text-shadow: 0 2px 7px #0009; }
+.cena-interna > .titulo-tela p { color: #f0eee4; }
+
+/* Estoque: painel de inventário com as prateleiras visíveis ao lado. */
+.tela-estoque > .titulo-tela,
+.lista-estoque,
+.estoque-acoes { width: min(740px, 100%); margin-left: auto; }
+.lista-estoque { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }
+.item-estoque {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  text-align: left;
+  gap: 0.7rem;
+  min-height: 118px;
+  margin: 0;
+  padding: 0.7rem;
+  border: 1px solid #e4dbca;
+  border-radius: 8px;
+  background: #fffdf4ef;
+  box-shadow: 0 7px 18px #15120e63;
+}
+.item-estoque .icone-peca { flex: 0 0 auto; }
+.item-estoque-dados { flex: 1; min-width: 0; }
+.item-estoque-dados strong { display: block; line-height: 1.2; }
+.item-estoque-dados .selo { font-size: 0.7rem; }
+.item-estoque-dados .quantidade { margin: 0.2rem 0 0; font-size: 0.82rem; }
+.item-estoque .btn-link { flex: 0 0 auto; font-size: 0.75rem; text-align: left; }
+.item-estoque.vazio { opacity: 1; background: #e6e2d8f2; }
+.estoque-acoes { justify-content: flex-end; margin-top: 1rem; }
+
+/* Loja: uma vitrine simples, semelhante a um aplicativo de compras. */
+.loja-app {
+  width: min(1020px, 100%);
+  margin: 0 auto;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid #e6e7e0;
+  border-radius: 18px;
+  background: #f7f8f5f5;
+  box-shadow: 0 16px 40px #0a1611a8;
+}
+.loja-cabecalho { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; border-bottom: 1px solid #d9e1d8; padding-bottom: 0.8rem; }
+.loja-cabecalho .titulo-tela { margin: 0; }
+.loja-cabecalho .titulo-tela h1 { color: #245e3c; }
+.loja-saldo { display: flex; flex-direction: column; padding: 0.55rem 0.8rem; border-radius: 8px; background: #e2eee1; color: #20472f; }
+.loja-saldo small { font-size: 0.7rem; letter-spacing: 0.06em; }
+.vitrine-loja { grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 0.7rem; margin-top: 1rem; }
+.item-loja { min-height: 300px; margin: 0; border: 1px solid #dce3da; border-radius: 10px; background: #fff; box-shadow: 0 3px 10px #142b1c12; }
+.item-loja .preco { margin-top: auto; color: #25803f; font-size: 1.15rem; }
+.item-loja .btn { font-size: 0.85rem; }
+.item-loja .linha-botoes { justify-content: center; }
+.item-loja .btn-link { min-height: 32px; }
+.loja-aviso { margin: 1rem 0 0; color: #59665c; font-size: 0.78rem; text-align: center; }
+
+/* Celular: pedidos como conversas selecionáveis, com as ações existentes. */
+.tela-celular { display: flex; align-items: flex-start; justify-content: center; }
+.celular {
+  display: flex;
+  flex-direction: column;
+  width: min(450px, 100%);
+  height: min(730px, calc(100dvh - 7rem));
+  min-height: 520px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 8px solid #232827;
+  border-radius: 34px;
+  background: #f5f8fb;
+  box-shadow: 0 20px 45px #000a;
+}
+.celular-status { display: flex; justify-content: space-between; padding: 0.45rem 1rem 0.2rem; background: #fff; color: #24313e; font-size: 0.75rem; font-weight: 700; }
+.celular-topo { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.65rem 1rem; border-bottom: 1px solid #d7e3f1; background: #fff; text-align: left; }
+.celular-topo strong { font-size: 1rem; }
+.celular-topo small { color: #586a79; white-space: nowrap; }
+.conversas-abas { display: flex; gap: 0.35rem; padding: 0.55rem; overflow-x: auto; background: #fff; }
+.conversa-aba { flex: 0 0 auto; min-height: 36px; padding: 0.25rem 0.65rem; border: 1px solid #cbd9e9; border-radius: 999px; background: #fff; color: #31516b; font: inherit; font-size: 0.8rem; cursor: pointer; }
+.conversa-aba.ativa { border-color: #6b9ec9; background: #dcecff; color: #1a4668; font-weight: 700; }
+.celular-conversa { flex: 1; min-height: 0; padding: 0.8rem; overflow-y: auto; }
+.celular-conversa .chamado { margin: 0; padding: 0; background: transparent; }
+.celular-conversa .chamado-cliente { padding: 0.2rem 0 0.7rem; border-bottom: 1px solid #d7e3f1; }
+.celular-conversa .balao { max-width: 88%; margin: 1rem 0; border-radius: 14px 14px 14px 3px; background: #d7e9ff; color: #21374d; }
+.celular-conversa .chamado-acoes { justify-content: flex-end; margin-top: 1rem; }
+.celular-conversa .chamado-acoes .btn { min-height: 42px; font-size: 0.82rem; }
+.celular-atendimento { margin: 0.5rem 0.8rem 0; font-size: 0.8rem; }
+.celular-atendimento .btn { min-height: 36px; font-size: 0.75rem; }
+.celular-rodape { padding: 0.65rem 0.8rem; border-top: 1px solid #c9dced; background: #e8f2fc; color: #426179; font-size: 0.75rem; text-align: center; }
+
+@media (max-width: 740px) {
+  .linha-status { top: 0.45rem; left: 0.45rem; gap: 0.2rem 0.6rem; max-width: calc(100vw - 0.9rem); font-size: 0.78rem; }
+  .linha-status .marca { font-size: 0.9rem; }
+  .linha-status .status { font-size: 0.75rem; }
+  .linha-status .status-xp { min-width: 115px; }
+  .nav { justify-content: flex-start; min-height: 62px; }
+  .nav-btn { min-height: 42px; padding: 0.3rem 0.6rem; font-size: 0.8rem; }
+  .tela-oficina > .titulo-tela { top: 5rem; max-width: calc(100vw - 1.5rem); }
+  .tela-oficina > .resumo-oficina { top: 12.8rem; right: auto; left: 0.8rem; max-width: calc(100vw - 1.6rem); }
+  .tela-oficina > .vista-oficina { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; align-content: end; padding: 0.8rem 0.8rem 10rem; background-size: cover; }
+  .tela-oficina .cena-instrucao { display: none; }
+  .tela-oficina .ponto-oficina,
+  .tela-oficina .ponto-oficina:hover,
+  .tela-oficina .ponto-oficina:focus-visible { position: relative; top: auto; left: auto; width: 100%; min-height: 44px; transform: none; }
+  .informacoes-oficina { right: 0.8rem; bottom: 4.6rem; }
+  .cena-interna { padding: 5.5rem 0.8rem 5.2rem; }
+  .lista-estoque { grid-template-columns: 1fr; }
+  .item-estoque { min-height: 100px; }
+  .celular { height: calc(100dvh - 10.7rem); min-height: 430px; }
+  .loja-app { border-radius: 10px; }
+}
