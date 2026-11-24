@@ -34,6 +34,28 @@ body {
 #tela > section:not(.inicio):not(.tela-oficina):not(.cena-interna) .cartao { color: var(--texto); }
 #tela > section:not(.inicio):not(.tela-oficina):not(.cena-interna) .etapas li { color: var(--texto); }
 #tela > section:not(.inicio):not(.tela-oficina):not(.cena-interna) .etapas li.atual { color: #fff; }
+/* Superfícies claras precisam de texto escuro mesmo dentro das cenas escuras. */
+.cartao,
+.cartao-peca,
+.familia,
+.bit-balao,
+.feedback,
+.celular,
+.modal,
+.loja-app,
+.item-estoque { color: var(--texto); }
+.item.vazio { opacity: 1; background: #e7e9e4; }
+.familia-btn:disabled {
+  opacity: 1;
+  background: #e2e8e2 !important;
+  color: var(--texto);
+  border-color: #a3afa6;
+}
+.rodape-acoes .btn:disabled {
+  opacity: 1;
+  background: #bcc8bf;
+  color: var(--texto);
+}
 #cabecalho { position: static; }
 .cabecalho {
   position: fixed;
