@@ -1,7 +1,7 @@
 /* Apresentação em tela cheia. As regras do jogo continuam nos módulos de lógica. */
 html, body { min-height: 100%; }
 body {
-  background: #17211c url('../assets/cenarios/oficina-v2.png') center / cover fixed no-repeat;
+  background: #17211c url('../assets/cenarios/oficina-v2.jpg') center / cover fixed no-repeat;
 }
 .conteudo {
   max-width: none;
@@ -201,11 +201,11 @@ body {
 .cena-interna {
   min-height: 100dvh;
   padding: 5.8rem clamp(0.8rem, 4vw, 3rem) calc(6.2rem + env(safe-area-inset-bottom));
-  background: linear-gradient(#10191555, #10191593), url('../assets/cenarios/oficina-v2.png') center / cover fixed no-repeat;
+  background: linear-gradient(#10191555, #10191593), url('../assets/cenarios/oficina-v2.jpg') center / cover fixed no-repeat;
 }
 .tela-bancada > .perspectiva-tecnico { color: #f8f8f2; }
 .tela-estoque {
-  background: linear-gradient(90deg, #241c1370, #241c1355), url('../assets/cenarios/estoque.png') center / cover fixed no-repeat;
+  background: linear-gradient(90deg, #241c1370, #241c1355), url('../assets/cenarios/estoque.jpg') center / cover fixed no-repeat;
 }
 .cena-interna > .titulo-tela { max-width: 750px; margin: 0 0 1rem; color: #fff; text-shadow: 0 2px 7px #0009; }
 .cena-interna > .titulo-tela p { color: #f0eee4; }

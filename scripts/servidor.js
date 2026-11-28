@@ -17,6 +17,8 @@ const TIPOS = {
   '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
   '.png': 'image/png',
   '.json': 'application/json; charset=utf-8',
   '.ico': 'image/x-icon',
@@ -34,7 +36,10 @@ const servidor = createServer(async (req, res) => {
   }
   try {
     const conteudo = await readFile(arquivo);
-    res.writeHead(200, { 'Content-Type': TIPOS[extname(arquivo)] ?? 'application/octet-stream' });
+    res.writeHead(200, {
+      'Content-Type': TIPOS[extname(arquivo)] ?? 'application/octet-stream',
+      'Cache-Control': 'no-store',
+    });
     res.end(conteudo);
   } catch {
     res.writeHead(404).end('Não encontrado');

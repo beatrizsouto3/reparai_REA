@@ -58,7 +58,11 @@ function moduloA(app) {
   const vistos = estado.tutorial.vistos.length;
 
   return [
-    falaDoBit('Olá! Eu sou o Bit e vou te ajudar na oficina. Antes de atender clientes, vamos conhecer as peças de um computador. Clique em cada uma!'),
+    falaDoBit('Oi! Sou o Bit, seu parceiro de oficina. Toque nas peças para descobrir o que cada uma faz. Vamos nessa?'),
+    h('div', { class: 'tutorial-progresso', 'aria-label': `Peças descobertas: ${vistos} de ${total}` },
+      h('strong', {}, `🔍 Peças descobertas: ${vistos}/${total}`),
+      h('progress', { max: total, value: vistos }, `${vistos} de ${total}`),
+    ),
     h('h2', {}, '🖥️ Em cima da mesa'),
     h('div', { class: 'grade-pecas' }, NA_MESA.map(cartao)),
     h('h2', {}, '📦 Dentro do gabinete (a caixa do computador)'),
@@ -139,7 +143,11 @@ function moduloB(app) {
   );
 
   return [
-    falaDoBit('Agora um desafio! Primeiro clique em uma peça. Depois clique na família dela: entrada, saída, processamento, armazenamento ou memória temporária.'),
+    falaDoBit('Desafio novo! Escolha uma peça e descubra a qual grupo ela pertence. Se errar, tente de novo: aqui a gente aprende brincando!'),
+    h('div', { class: 'tutorial-progresso', 'aria-label': `Peças classificadas: ${COMPONENTES.length - faltam.length} de ${COMPONENTES.length}` },
+      h('strong', {}, `🧩 Peças classificadas: ${COMPONENTES.length - faltam.length}/${COMPONENTES.length}`),
+      h('progress', { max: COMPONENTES.length, value: COMPONENTES.length - faltam.length }, `${COMPONENTES.length - faltam.length} de ${COMPONENTES.length}`),
+    ),
     faltam.length > 0 ? pecas : h('p', { class: 'cartao destaque' }, '🎉 Você classificou todas as peças!'),
     caixaFeedback(app.ui.feedback),
     familias,
@@ -196,5 +204,5 @@ function moduloC(app) {
 export function telaTutorial(app) {
   const etapa = app.estado.tutorial.etapa;
   const conteudo = { A: moduloA, B: moduloB, C: moduloC }[etapa](app);
-  return h('section', {}, titulo('Treinamento da oficina'), etapas(etapa), conteudo);
+  return h('section', { class: 'tela-tutorial' }, titulo('⭐ Primeira missão: conhecer a oficina'), etapas(etapa), conteudo);
 }

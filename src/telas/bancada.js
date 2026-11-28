@@ -21,9 +21,9 @@ import {
 } from '../logica/atendimento.js';
 
 const PASSOS = [
-  { etapa: 'testes', nome: '1. Testar e descobrir a peça' },
-  { etapa: 'categoria', nome: '2. Família da peça' },
-  { etapa: 'solucao', nome: '3. Fazer o reparo' },
+  { etapa: 'testes', nome: '1. Encontrar pistas' },
+  { etapa: 'categoria', nome: '2. Conhecer a peça' },
+  { etapa: 'solucao', nome: '3. Consertar' },
 ];
 
 function indicadorDePassos(etapaAtual) {
@@ -76,10 +76,10 @@ function etapaTestes(app, chamado) {
   );
 
   return [
-    h('h2', {}, 'Testes da bancada'),
-    h('p', { class: 'apagado' }, 'Clique nos testes e leia os resultados. Eles são as pistas!'),
+    h('h2', {}, '🔎 Caça às pistas'),
+    h('p', { class: 'apagado' }, 'Faça os testes. Leia cada resultado para descobrir o que aconteceu!'),
     testes,
-    h('h2', {}, 'Qual peça está envolvida no problema?'),
+    h('h2', {}, 'Qual peça você acha que deu problema?'),
     pecas,
   ];
 }
@@ -87,7 +87,7 @@ function etapaTestes(app, chamado) {
 function etapaCategoria(app, chamado) {
   const componente = buscarComponente(chamado.componente);
   return [
-    h('h2', {}, 'De qual família é esta peça?'),
+    h('h2', {}, 'A qual grupo esta peça pertence?'),
     h('div', { class: 'peca-grande' }, iconePeca(componente.id, 96), h('strong', {}, componente.nome)),
     h(
       'div',
@@ -107,8 +107,8 @@ function etapaSolucao(app) {
   const { estado } = app;
   const opcoes = opcoesDeSolucao(estado);
   return [
-    h('h2', {}, 'O que fazer para consertar?'),
-    h('p', { class: 'apagado' }, 'Escolha uma peça do estoque para trocar/instalar, ou ajuste sem gastar peça.'),
+    h('h2', {}, '🛠️ Hora de consertar!'),
+    h('p', { class: 'apagado' }, 'Escolha uma peça do estoque ou tente ajustar a que já está no aparelho.'),
     h(
       'div',
       { class: 'grade-pecas' },
@@ -179,10 +179,10 @@ export function telaBancada(app) {
   const chamado = buscarChamado(estado.atendimento.chamadoId);
   const etapa = estado.atendimento.etapa;
   const narrativaPorEtapa = {
-    testes: 'Estou examinando o equipamento. Cada teste acrescenta uma pista; só escolho a peça depois de confirmar o problema.',
-    categoria: 'Já identifiquei a peça envolvida. Agora relaciono o que ela faz à família correta.',
-    solucao: 'Com o diagnóstico feito, escolho se preciso trocar, instalar ou apenas ajustar uma peça.',
-    concluido: 'Terminei o atendimento. Releio a explicação para lembrar a função da peça que investiguei.',
+    testes: 'Cada teste revela uma pista. Vou juntar as pistas antes de escolher a peça!',
+    categoria: 'Encontrei a peça! Agora vou descobrir a qual grupo ela pertence.',
+    solucao: 'Já sei qual é o problema. Agora posso escolher como consertar.',
+    concluido: 'Consegui! Vou ler a explicação para lembrar o que essa peça faz.',
   };
   const contexto = perspectivaTecnico('Estou na bancada de reparo', narrativaPorEtapa[etapa], 'perspectiva-bancada');
 

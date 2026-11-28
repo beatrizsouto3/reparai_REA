@@ -1,7 +1,7 @@
 // Tela principal (hub) da oficina.
 
 import { h } from '../ui/h.js';
-import { titulo, falaDoBit } from '../ui/componentes.js';
+import { botao, falaDoBit } from '../ui/componentes.js';
 import { COMPONENTES } from '../dados/componentes.js';
 import { CATEGORIAS } from '../dados/categorias.js';
 import { chamadosNoCelular, todosConcluidos } from '../logica/chamados.js';
@@ -15,12 +15,13 @@ function dicaDoDia() {
   return `${c.nome} é de ${CATEGORIAS[c.categoria].nome}: ${c.funcao}`;
 }
 
-function ponto(nome, detalhe, aoClicar, objeto) {
+function ponto(icone, nome, detalhe, aoClicar, objeto, destaque = false) {
   return h(
     'button',
-    { type: 'button', class: `ponto-oficina ponto-${objeto}`, onClick: aoClicar },
-    h('strong', {}, nome),
-    h('small', {}, detalhe),
+    { type: 'button', class: `destino-oficina destino-${objeto}${destaque ? ' destino-destaque' : ''}`, onClick: aoClicar },
+    h('span', { class: 'destino-icone', 'aria-hidden': 'true' }, icone),
+    h('span', { class: 'destino-texto' }, h('strong', {}, nome), h('small', {}, detalhe)),
+    h('span', { class: 'destino-seta', 'aria-hidden': 'true' }, '→'),
   );
 }
 
@@ -30,35 +31,50 @@ export function telaOficina(app) {
   const nivel = progressoNivel(estado.xp);
   const atendimento = estado.atendimento ? buscarChamado(estado.atendimento.chamadoId) : null;
   const pecasNoEstoque = Object.values(estado.estoque).reduce((total, quantidade) => total + quantidade, 0);
+  const proximaTela = atendimento ? 'bancada' : chamados.length ? 'celular' : 'loja';
+  const proximaAcao = atendimento ? `Continuar o conserto de ${atendimento.cliente}` : chamados.length ? 'Escolher um pedido no celular' : 'Visitar a loja de peças';
+  const chamada = atendimento
+    ? `O computador de ${atendimento.cliente} está esperando na bancada. Vamos terminar a missão?`
+    : chamados.length
+      ? `Há ${chamados.length} ${chamados.length === 1 ? 'pedido novo' : 'pedidos novos'} no celular. Escolha um para investigar!`
+      : 'Sua oficina está em dia! Explore a loja e prepare as peças para o próximo cliente.';
 
   return h(
     'section',
     { class: 'tela-oficina' },
-    titulo('Minha oficina', 'Escolha um lugar para continuar o atendimento.'),
+    h('header', { class: 'oficina-cabecalho' },
+      h('span', { class: 'oficina-selo' }, '🏠 SEU QUARTEL GENERAL'),
+      h('h1', {}, 'Minha oficina'),
+      h('p', {}, 'Cada cliente traz um novo mistério para resolver.'),
+    ),
     todosConcluidos(estado) &&
       h('div', { class: 'cartao destaque sucesso' }, '🎉 Você atendeu todos os clientes desta versão do jogo! Veja seu progresso em 🏅 Progresso.'),
-    h(
-      'div',
-      { class: 'vista-oficina' },
-      h('span', { class: 'cena-instrucao' }, 'Toque nos objetos para explorar'),
-      ponto('Estoque', `${pecasNoEstoque} peças`, () => app.ir('estoque'), 'estoque'),
-      ponto('Progresso', `${estado.concluidos.length} atendidos`, () => app.ir('conquistas'), 'progresso'),
-      ponto('Loja', 'Comprar peças', () => app.ir('loja'), 'loja'),
-      ponto('Celular', `${chamados.length} pedidos`, () => app.ir('celular'), 'celular'),
-      ponto('Bancada', atendimento ? `Atendendo ${atendimento.cliente}` : 'Iniciar reparo', () => app.ir('bancada'), 'bancada'),
-      ponto('Manual', 'Consultar peças', () => app.abrirManual(), 'manual'),
+    h('div', { class: 'oficina-hero' },
+      h('div', { class: 'oficina-missao' },
+        h('span', { class: 'missao-etiqueta' }, '⭐ PRÓXIMA MISSÃO'),
+        h('h2', {}, atendimento ? 'Hora do conserto!' : chamados.length ? 'O celular tocou!' : 'Prepare sua oficina!'),
+        h('p', {}, chamada),
+        botao(`${proximaAcao} →`, () => app.ir(proximaTela), { tipo: 'sucesso' }),
+      ),
     ),
-    h(
-      'div',
-      { class: 'resumo-oficina', 'aria-label': 'Resumo da oficina' },
-      h('div', { class: 'resumo-oficina-item' }, h('strong', {}, String(chamados.length)), h('span', {}, 'pedidos na fila')),
-      h('div', { class: 'resumo-oficina-item' }, h('strong', {}, String(estado.concluidos.length)), h('span', {}, 'clientes atendidos')),
-      h('div', { class: 'resumo-oficina-item' }, h('strong', {}, String(pecasNoEstoque)), h('span', {}, 'peças disponíveis')),
+    h('div', { class: 'oficina-numeros', 'aria-label': 'Resumo da oficina' },
+      h('div', {}, h('span', { 'aria-hidden': 'true' }, '📱'), h('strong', {}, String(chamados.length)), h('small', {}, 'pedidos')), 
+      h('div', {}, h('span', { 'aria-hidden': 'true' }, '🏅'), h('strong', {}, String(estado.concluidos.length)), h('small', {}, 'consertos')),
+      h('div', {}, h('span', { 'aria-hidden': 'true' }, '📦'), h('strong', {}, String(pecasNoEstoque)), h('small', {}, 'peças')),
     ),
-    h('details', { class: 'informacoes-oficina' },
-      h('summary', {}, 'Dica e evolução da oficina'),
+    h('h2', { class: 'oficina-secao-titulo' }, 'Explore a oficina'),
+    h('div', { class: 'oficina-destinos' },
+      ponto('📱', 'Celular', `${chamados.length} ${chamados.length === 1 ? 'pedido' : 'pedidos'} para ver`, () => app.ir('celular'), 'celular', !atendimento),
+      ponto('🛠️', 'Bancada', atendimento ? `Conserto de ${atendimento.cliente}` : 'Investigar e consertar', () => app.ir('bancada'), 'bancada', !!atendimento),
+      ponto('📦', 'Estoque', `${pecasNoEstoque} peças disponíveis`, () => app.ir('estoque'), 'estoque'),
+      ponto('🛒', 'Loja', 'Comprar peças novas', () => app.ir('loja'), 'loja'),
+      ponto('📖', 'Manual', 'Aprender sobre as peças', () => app.abrirManual(), 'manual'),
+      ponto('🏅', 'Conquistas', `${estado.concluidos.length} clientes ajudados`, () => app.ir('conquistas'), 'progresso'),
+    ),
+    h('details', { class: 'oficina-ajuda' },
+      h('summary', {}, '💡 Dica do Bit e evolução da oficina'),
       h('div', { class: 'informacoes-conteudo' },
-        h('h2', {}, 'Como minha oficina cresce'),
+        h('h2', {}, 'Como minha oficina cresce?'),
         h('ul', {},
           h('li', {}, nivel.proximo ? `Faltam ${nivel.faltam} XP para o nível ${nivel.proximo.nivel} (${nivel.proximo.titulo}).` : 'Você chegou ao nível máximo!'),
           h('li', {}, `Pedidos ao mesmo tempo no celular: ${limiteChamados(estado)} (seu nível permite ${nivelAtual(estado.xp).chamados} e sua reputação permite ${faixaReputacao(estado.reputacao).chamados}).`),

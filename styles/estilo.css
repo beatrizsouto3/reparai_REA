@@ -947,7 +947,7 @@ button:focus-visible {
   aspect-ratio: 16 / 9;
   border: 0;
   border-radius: 10px;
-  background: #213c35 url('../assets/cenarios/oficina-v2.png') center / cover no-repeat;
+  background: #213c35 url('../assets/cenarios/oficina-v2.jpg') center / cover no-repeat;
   box-shadow: 0 14px 30px #17231e40;
 }
 .cena-instrucao {
@@ -1009,7 +1009,7 @@ button:focus-visible {
   padding: clamp(3rem, 7vw, 6rem) clamp(0.7rem, 5vw, 3rem);
   border: 0;
   border-radius: 10px;
-  background: #225365 url('../assets/cenarios/bancada.png') center top / cover no-repeat;
+  background: #225365 url('../assets/cenarios/bancada.jpg') center 58% / cover no-repeat;
   box-shadow: 0 14px 30px #17231e40;
 }
 .area-reparo-legenda {
@@ -1039,7 +1039,7 @@ button:focus-visible {
   min-height: 580px;
   border: 0;
   border-radius: 10px;
-  background: linear-gradient(90deg, #0b1711e0 0%, #0b1711c2 62%, #0b17114d 100%), url('../assets/cenarios/oficina.png') center / cover no-repeat;
+  background: linear-gradient(90deg, #0b1711e0 0%, #0b1711c2 62%, #0b17114d 100%), url('../assets/cenarios/oficina.jpg') center / cover no-repeat;
   box-shadow: 0 14px 30px #17231e40;
   text-align: left;
 }

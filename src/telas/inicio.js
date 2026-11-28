@@ -24,21 +24,30 @@ export function telaInicio(app) {
   return h(
     'section',
     { class: 'inicio' },
-    h('div', { class: 'inicio-logo', 'aria-hidden': 'true' }, '🛠️'),
-    h('h1', { class: 'inicio-titulo' }, 'Reparaí'),
-    h('p', { class: 'inicio-sub' }, 'Aprender tecnologia, um conserto de cada vez.'),
-    h('p', {}, 'Você é dono de uma pequena assistência técnica de computadores. Ajude os clientes do bairro, descubra o que está com defeito e faça sua oficina crescer!'),
-    h(
-      'div',
-      { class: 'inicio-botoes' },
-      botao(comecou ? '▶ Continuar' : '▶ Jogar', jogar, { tipo: 'sucesso' }),
-      botao('❓ Como jogar', () => abrirModal('Como jogar', comoJogar()), { tipo: 'secundario' }),
-      botao('📜 Créditos e licença', () => app.ir('creditos'), { tipo: 'secundario' }),
-      comecou &&
-        botao('↺ Começar do zero', () => {
-          if (confirm('Apagar todo o progresso salvo neste navegador?')) app.reiniciar();
-        }, { tipo: 'link' }),
+    h('div', { class: 'inicio-painel' },
+      h('span', { class: 'inicio-selo' }, '✨ UMA OFICINA CHEIA DE MISSÕES'),
+      h('div', { class: 'inicio-marca' },
+        h('div', { class: 'inicio-logo', 'aria-hidden': 'true' }, '🤖'),
+        h('h1', { class: 'inicio-titulo' }, 'Reparaí'),
+      ),
+      h('p', { class: 'inicio-sub' }, 'Aprender tecnologia, um conserto de cada vez!'),
+      h('p', { class: 'inicio-convite' }, 'Os computadores do bairro precisam da sua ajuda. Investigue as pistas, descubra a peça com problema e faça o conserto!'),
+      h('div', { class: 'inicio-botoes' },
+        botao(comecou ? '▶ Continuar minha aventura' : '▶ Começar a jogar', jogar, { tipo: 'sucesso' }),
+        botao('❓ Como jogar', () => abrirModal('Como jogar', comoJogar()), { tipo: 'secundario' }),
+      ),
+      h('div', { class: 'inicio-passos', 'aria-label': 'Como funciona o jogo' },
+        h('span', {}, '📱 ', h('strong', {}, '1. Receba'), ' um pedido'),
+        h('span', {}, '🔎 ', h('strong', {}, '2. Descubra'), ' a pista'),
+        h('span', {}, '🛠️ ', h('strong', {}, '3. Conserte'), ' e ganhe XP'),
+      ),
     ),
-    h('p', { class: 'apagado pequeno' }, 'Recurso Educacional Aberto · 5º ano · BNCC Computação EF05CO05'),
+    h('div', { class: 'inicio-rodape' },
+      h('p', {}, 'Um jogo para aprender brincando · 5º ano'),
+      botao('Créditos e licença', () => app.ir('creditos'), { tipo: 'link' }),
+      comecou && botao('↺ Começar do zero', () => {
+        if (confirm('Apagar todo o progresso salvo neste navegador?')) app.reiniciar();
+      }, { tipo: 'link' }),
+    ),
   );
 }

@@ -1,12 +1,10 @@
 # Telas do sistema
 
-Esta pasta guarda cópias das quatro cenas originais criadas para o Reparaí. Os arquivos usados pelo jogo ficam em `assets/cenarios/`.
+As quatro fotografias Creative Commons usadas pelo jogo ficam em [`assets/cenarios/`](../assets/cenarios/). As fontes, licenças e atribuições estão em [`CREDITS.md`](../CREDITS.md).
 
 | Arquivo | Uso no jogo |
 | --- | --- |
-| `oficina.png` | Tela inicial |
-| `oficina-v2.png` | Oficina e fundo das telas internas |
-| `bancada.png` | Bancada de diagnóstico |
-| `estoque.png` | Sala de estoque |
-
-As imagens de `/infos` serviram apenas como referências visuais. Suas licenças de redistribuição não foram verificadas; por isso, não há cópias delas aqui.
+| `assets/cenarios/oficina.jpg` | Tela inicial |
+| `assets/cenarios/oficina-v2.jpg` | Oficina e fundo das telas internas |
+| `assets/cenarios/bancada.jpg` | Bancada de diagnóstico |
+| `assets/cenarios/estoque.jpg` | Sala de estoque |
