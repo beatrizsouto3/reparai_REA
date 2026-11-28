@@ -30,11 +30,34 @@ export function botao(texto, aoClicar, { tipo = 'primario', desativado = false, 
 
 // Balão do Bit, o ajudante da oficina.
 export function falaDoBit(...texto) {
+  const mensagem = texto.join('');
+  const textoAnimado = h('span', { 'aria-hidden': 'true' });
+  const balao = h(
+    'div',
+    { class: 'bit-balao' },
+    h('strong', {}, 'Bit: '),
+    textoAnimado,
+    h('span', { class: 'texto-acessivel' }, mensagem),
+  );
+
+  if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    textoAnimado.textContent = mensagem;
+  } else {
+    const letras = Array.from(mensagem);
+    let indice = 0;
+    const digitar = () => {
+      if (!textoAnimado.isConnected || indice >= letras.length) return;
+      textoAnimado.textContent += letras[indice++];
+      if (indice < letras.length) window.setTimeout(digitar, 15);
+    };
+    window.setTimeout(digitar, 15);
+  }
+
   return h(
     'div',
     { class: 'fala-bit' },
     h('div', { class: 'bit-avatar', 'aria-hidden': 'true' }, '🤖'),
-    h('div', { class: 'bit-balao' }, h('strong', {}, 'Bit: '), ...texto),
+    balao,
   );
 }
 
