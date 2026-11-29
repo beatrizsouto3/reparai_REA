@@ -8,7 +8,7 @@ let aberto = null;
 
 export function abrirModal(tituloTexto, conteudo) {
   fecharModal();
-  const fechar = h('button', { class: 'btn btn-secundario', type: 'button', onClick: fecharModal }, 'Voltar ao que eu estava fazendo');
+  const fechar = h('button', { class: 'btn btn-secundario', type: 'button', onClick: fecharModal }, 'Fechar e voltar');
   const janela = h(
     'div',
     { class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': tituloTexto },

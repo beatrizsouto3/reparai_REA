@@ -48,7 +48,7 @@ penalidades, recusa do cliente, salvamento e progressão até o nível máximo.
 
 Na bancada, a primeira resposta incorreta em uma etapa custa até 5 TechCoins e permite tentar de novo. A segunda custa até 10 TechCoins e o cliente encerra o atendimento, sem pagamento nem XP. O saldo nunca fica negativo. Outro cliente aparece com um novo pedido. No tutorial de classificar peças, os dois primeiros erros por peça têm os mesmos custos; depois a função da peça é destacada para revisão. Consultar o manual é gratuito. O XP de um pedido é concedido apenas quando o reparo termina com sucesso.
 
-## O que já tem nesta primeira versão (v0.1)
+## O que a versão demonstrativa já tem
 
 | Parte | Situação |
 | --- | --- |
@@ -62,25 +62,26 @@ Na bancada, a primeira resposta incorreta em uma etapa custa até 5 TechCoins e 
 | Conquistas e resumo de aprendizagem | ✅ 5 conquistas |
 | Salvamento local no navegador | ✅ |
 | Interface com perspectiva do técnico na oficina, no celular e na bancada | ✅ primeira versão |
-| Desafio final de montagem de PC | ⏳ melhoria futura |
-| Arte final, mascote desenhado, sons | ⏳ equipe de design |
-| Diagnóstico inicial e verificação final (seção 20) | ⏳ |
 
-## Decisões para a versão demonstrativa e melhorias futuras
+## Planejamento e melhorias futuras
 
-A versão demonstrativa gera clientes e alterna casos pedagógicos escritos pela equipe até o jogador alcançar 700 XP (nível 5). Os nomes não se repetem durante essa progressão; os tipos de problema podem voltar em outra ordem e com outro cliente.
+A demo gera clientes e alterna casos pedagógicos escritos pela equipe até o jogador alcançar 700 XP (nível 5). Os tipos de problema podem voltar em outra ordem e com outro cliente. A tabela abaixo é a referência para decidir o que entra nesta versão e o que fica para depois.
 
-| Tema | Decisão para a demo | Melhoria futura | Prioridade |
+| Item | Decisão de escopo | Situação | Prioridade |
 | --- | --- | --- | --- |
-| Erros e desafio | Primeiro erro da etapa: até 5 TechCoins. Segundo: até 10 TechCoins e encerramento do pedido. Um novo cliente aparece; não há XP pelo atendimento recusado. | Testar com crianças se a penalidade motiva sem gerar frustração e ajustar os valores. | Alta |
-| Acesso e progresso | Abrir direto no navegador, sem login. O progresso fica no armazenamento local deste navegador e pode ser apagado pelo jogador. | Só discutir perfis ou sincronização se houver necessidade pedagógica concreta e avaliação de privacidade. | Baixa |
-| Tempo de jogo | Não usar cronômetro nem prazo para concluir pedidos; cada criança avança no seu ritmo. | Dar controle para mostrar de uma vez as falas animadas do Bit e manter avisos importantes visíveis até serem lidos. Testar leitura, teclado e leitor de tela. | Alta |
-| Linguagem | Usar **segunda pessoa** nas instruções e nos retornos ao jogador ("você", "faça"). Reservar **primeira pessoa** para falas de personagens, mensagens dos clientes e narração identificada como pensamento do técnico. | Revisar as telas para remover mudanças de voz dentro do mesmo bloco de texto e validar a clareza com o público-alvo. | Média |
-| Verificação da aprendizagem | Tutorial, manual e atendimentos compõem a experiência atual. | Criar diagnóstico inicial e verificação final curtos, sem nota punitiva, para observar o que foi aprendido. | Média |
-| Conteúdo extra | Novos clientes usam casos variados de troca, instalação e ajuste. | Ampliar o banco de casos, sobretudo nos níveis 4 e 5; desafio de montagem de PC. | Baixa |
-| Apresentação e apoio | Manter a interface atual para a demo. | Arte final e mascote; áudio/narração opcional; completar a perspectiva visual do técnico; guia docente. | Baixa |
+| Erros e consequência | Primeiro erro: até 5 TechCoins; segundo na mesma etapa: até 10 e cliente encerra o pedido. XP só na conclusão. | Feito na demo | — |
+| Clientes e progressão | Sortear clientes e alternar casos até o nível 5; novos pedidos substituem os recusados. | Feito na demo | — |
+| Acesso | Entrar direto no navegador, sem login; salvar progresso localmente. | Feito na demo | — |
+| Tempo | Não usar cronômetro, prazo ou penalidade por demora. | Feito na demo | — |
+| Linguagem | Títulos, instruções e narração dirigidos ao jogador em segunda pessoa. Primeira pessoa apenas nas falas do Bit e nas mensagens dos clientes. | Feito na demo | — |
+| Experiência de leitura | Permitir mostrar a fala do Bit de uma vez e manter avisos importantes visíveis; verificar uso com teclado e leitor de tela. | Avaliar para a demo | Alta |
+| Balanceamento | Observar se a perda de TechCoins motiva sem causar frustração e ajustar valores com crianças da faixa etária. | Validação da demo | Alta |
+| Avaliação de aprendizagem | Diagnóstico inicial e verificação final curtos, sem nota punitiva. | Depois da demo | Média |
+| Conteúdo e desafio extra | Mais modelos de problemas, personagens e desafio de montagem de PC. | Depois da demo | Baixa |
+| Arte e apoio | Arte final, mascote, perspectiva visual mais completa, narração opcional e guia docente. | Depois da demo | Baixa |
+| Contas e sincronização | Considerar apenas se houver necessidade de usar o progresso em vários dispositivos; avaliar privacidade antes de projetar. | Fora da demo | Baixa |
 
-O progresso local não acompanha a criança em outro navegador ou dispositivo e pode desaparecer se os dados do navegador forem apagados. A hora mostrada no celular faz parte do cenário; não há contagem regressiva nem penalidade por demora.
+O progresso local não acompanha a criança em outro navegador ou dispositivo e pode desaparecer se os dados do navegador forem apagados. A hora mostrada no celular faz parte do cenário. As falas do Bit aparecem letra por letra e os avisos breves somem após 4 segundos; isso não limita o tempo para jogar.
 
 ## Estrutura do projeto
 

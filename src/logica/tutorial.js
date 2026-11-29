@@ -38,7 +38,7 @@ export function classificar(estado, componenteId, categoriaId) {
   return {
     correto: false,
     mensagem: erros >= 2
-      ? `Vamos revisar: ${componente.nome} ${componente.funcao} ${desconto ? `Perdeu ${desconto} TechCoins. ` : ''}Leia a função antes de tentar outra família.`
+      ? `Revise a função: ${componente.nome} ${componente.funcao} ${desconto ? `Perdeu ${desconto} TechCoins. ` : ''}Leia a função antes de tentar outra família.`
       : `Ainda não. ${componente.nome}: ${componente.funcao} ${desconto ? `Perdeu ${desconto} TechCoins. ` : ''}Tente outra família.`,
   };
 }
