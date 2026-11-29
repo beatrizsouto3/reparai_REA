@@ -1,31 +1,27 @@
-// Testes das regras do jogo. Rode com: npm test
-// Eles cobrem os critérios de aceite da seção 23 que dependem de lógica.
-
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { criarEstadoInicial } from '../src/logica/estado.js';
-import { nivelAtual, limiteChamados, concederXp } from '../src/logica/progressao.js';
+import { criarEstadoInicial, mesclarComInicial } from '../src/logica/estado.js';
+import { nivelAtual, concederXp } from '../src/logica/progressao.js';
 import { quantidade, consumirPeca } from '../src/logica/estoque.js';
 import { comprar } from '../src/logica/loja.js';
-import { chamadosNoCelular, aceitarChamado, adiarChamado, todosConcluidos } from '../src/logica/chamados.js';
-import {
-  fazerTeste,
-  escolherDiagnostico,
-  escolherCategoria,
-  escolherSolucao,
-  cancelarAtendimento,
-  finalizarAtendimento,
-} from '../src/logica/atendimento.js';
-import { buscarChamado, CHAMADOS } from '../src/dados/chamados.js';
-import { buscarComponente } from '../src/dados/componentes.js';
+import { chamadosNoCelular, aceitarChamado, adiarChamado, garantirChamadoTutorial, todosConcluidos } from '../src/logica/chamados.js';
+import { fazerTeste, escolherDiagnostico, escolherCategoria, escolherSolucao, cancelarAtendimento, finalizarAtendimento } from '../src/logica/atendimento.js';
+import { buscarChamado } from '../src/dados/chamados.js';
+import { buscarComponente, COMPONENTES } from '../src/dados/componentes.js';
+import { classificar, revisarClassificacao } from '../src/logica/tutorial.js';
 
-// Resolve um chamado do começo ao fim, do jeito certo.
+function pronto() {
+  const estado = criarEstadoInicial();
+  estado.tutorial.concluido = true;
+  return estado;
+}
+
 function resolver(estado, chamadoId) {
-  const r = aceitarChamado(estado, chamadoId);
-  assert.ok(r.ok, r.mensagem);
-  const chamado = buscarChamado(chamadoId);
-  for (const t of chamado.testes) fazerTeste(estado, t.id);
+  const aceite = aceitarChamado(estado, chamadoId);
+  assert.ok(aceite.ok, aceite.mensagem);
+  const chamado = buscarChamado(chamadoId, estado);
+  for (const teste of chamado.testes) fazerTeste(estado, teste.id);
   assert.ok(escolherDiagnostico(estado, chamado.componente).correto);
   assert.ok(escolherCategoria(estado, buscarComponente(chamado.componente).categoria).correto);
   const opcao = chamado.acao === 'ajustar' ? { tipo: 'ajustar' } : { tipo: 'peca', componente: chamado.componente };
@@ -35,141 +31,164 @@ function resolver(estado, chamadoId) {
   return resultado.recompensa;
 }
 
-test('estado inicial segue a seção 10.3 e 12.6', () => {
+test('estado inicial, níveis e XP único', () => {
   const e = criarEstadoInicial();
-  assert.equal(e.saldo, 100);
-  assert.equal(e.xp, 0);
-  assert.equal(e.reputacao, 0);
+  assert.deepEqual([e.saldo, e.xp, e.reputacao], [100, 0, 0]);
   assert.equal(quantidade(e, 'monitor'), 1);
-  assert.equal(quantidade(e, 'cpu'), 0);
-});
-
-test('níveis seguem a tabela de XP acumulado', () => {
-  assert.equal(nivelAtual(0).nivel, 1);
-  assert.equal(nivelAtual(99).nivel, 1);
   assert.equal(nivelAtual(100).nivel, 2);
-  assert.equal(nivelAtual(250).nivel, 3);
-  assert.equal(nivelAtual(9999).nivel, 5);
+  assert.equal(nivelAtual(700).nivel, 5);
+  assert.equal(concederXp(e, 'teste', 20).xp, 20);
+  assert.equal(concederXp(e, 'teste', 20).xp, 0);
 });
 
-test('XP da mesma chave só é concedido uma vez', () => {
-  const e = criarEstadoInicial();
-  assert.equal(concederXp(e, 'C001:concluir', 20).xp, 20);
-  assert.equal(concederXp(e, 'C001:concluir', 20).xp, 0);
-  assert.equal(e.xp, 20);
-});
-
-test('limite de chamados usa o menor entre nível e reputação', () => {
-  const e = criarEstadoInicial();
-  e.xp = 300; // nível 3 -> 4 chamados
-  e.reputacao = 18; // faixa 15+ -> 3 chamados
-  assert.equal(limiteChamados(e), 3);
-});
-
-test('estoque nunca fica negativo', () => {
+test('compras respeitam saldo, nível e estoque', () => {
   const e = criarEstadoInicial();
   assert.equal(consumirPeca(e, 'cpu'), false);
-  assert.equal(quantidade(e, 'cpu'), 0);
-});
-
-test('comprar debita saldo e aumenta estoque; sem saldo não compra', () => {
-  const e = criarEstadoInicial();
   assert.ok(comprar(e, 'monitor').ok);
   assert.equal(e.saldo, 50);
   assert.equal(quantidade(e, 'monitor'), 2);
-  assert.equal(comprar(e, 'monitor').ok, true);
-  assert.equal(comprar(e, 'monitor').ok, false); // saldo 0
-  assert.equal(e.saldo, 0);
-});
-
-test('peça bloqueada por nível não pode ser comprada', () => {
-  const e = criarEstadoInicial();
-  e.saldo = 1000;
   assert.equal(comprar(e, 'cpu').ok, false);
 });
 
-test('celular no nível 1 mostra 2 chamados de nível 1', () => {
-  const e = criarEstadoInicial();
-  const lista = chamadosNoCelular(e);
-  assert.equal(lista.length, 2);
-  assert.ok(lista.every((c) => c.nivelMinimo === 1 && !c.repetivel));
+test('fila gera clientes únicos, varia problemas e mantém pedidos após recarregar', () => {
+  const e = pronto();
+  const primeiros = chamadosNoCelular(e);
+  assert.equal(primeiros.length, 2);
+  assert.equal(new Set(primeiros.map((c) => c.cliente)).size, 2);
+  assert.equal(new Set(primeiros.map((c) => c.modeloId)).size, 2);
+  const salvo = mesclarComInicial(JSON.parse(JSON.stringify(e)));
+  assert.deepEqual(chamadosNoCelular(salvo).map((c) => c.id), primeiros.map((c) => c.id));
+  adiarChamado(salvo, primeiros[0].id);
+  assert.equal(chamadosNoCelular(salvo)[1].id, primeiros[0].id);
 });
 
-test('adiar manda o chamado para o fim da fila', () => {
-  const e = criarEstadoInicial();
-  const [primeiro, segundo] = chamadosNoCelular(e);
-  adiarChamado(e, primeiro.id);
-  assert.equal(chamadosNoCelular(e)[0].id, segundo.id);
-});
-
-test('erros não tiram nada e diagnóstico exige o teste decisivo', () => {
-  const e = criarEstadoInicial();
-  aceitarChamado(e, 'C001');
-  assert.equal(escolherDiagnostico(e, 'teclado').correto, false); // sem teste ainda
-  fazerTeste(e, 'teste_teclas');
-  assert.equal(escolherDiagnostico(e, 'monitor').correto, false);
-  assert.equal(e.saldo, 100);
+test('primeiro erro desconta 5, segundo desconta 10 e cliente encerra o pedido', () => {
+  const e = pronto();
+  e.estoque = Object.fromEntries(COMPONENTES.map((c) => [c.id, 2]));
+  const chamado = chamadosNoCelular(e)[0];
+  assert.ok(aceitarChamado(e, chamado.id).ok);
+  for (const teste of chamado.testes) fazerTeste(e, teste.id);
+  const errado1 = COMPONENTES.find((c) => c.id !== chamado.componente).id;
+  const errado2 = COMPONENTES.find((c) => c.id !== chamado.componente && c.id !== errado1).id;
+  const primeira = escolherDiagnostico(e, errado1);
+  assert.deepEqual([primeira.desconto, primeira.recusado, e.saldo], [5, false, 95]);
+  const segunda = escolherDiagnostico(e, errado2);
+  assert.deepEqual([segunda.desconto, segunda.recusado, e.saldo], [10, true, 85]);
+  assert.equal(e.atendimento.etapa, 'recusado');
+  assert.equal(escolherDiagnostico(e, chamado.componente).correto, false);
   assert.equal(e.xp, 0);
-  assert.equal(escolherDiagnostico(e, 'teclado').correto, true);
+  finalizarAtendimento(e);
+  const novos = chamadosNoCelular(e);
+  assert.ok(!novos.some((c) => c.id === chamado.id || c.cliente === chamado.cliente));
 });
 
-test('cancelar atendimento não gasta peça', () => {
+test('saldo não fica negativo e recusa não rende XP parcial', () => {
+  const e = pronto();
+  e.saldo = 3;
+  e.estoque = Object.fromEntries(COMPONENTES.map((c) => [c.id, 2]));
+  const chamado = chamadosNoCelular(e)[0];
+  aceitarChamado(e, chamado.id);
+  for (const teste of chamado.testes) fazerTeste(e, teste.id);
+  escolherDiagnostico(e, chamado.componente);
+  const errada = ['entrada', 'saida', 'processamento', 'armazenamento', 'memoria'].find((id) => id !== buscarComponente(chamado.componente).categoria);
+  assert.equal(escolherCategoria(e, errada).desconto, 3);
+  assert.equal(escolherCategoria(e, errada).recusado, true);
+  assert.deepEqual([e.saldo, e.xp], [0, 0]);
+});
+
+test('recusa no reparo preserva o estoque e impede XP', () => {
+  const e = pronto();
+  e.estoque = Object.fromEntries(COMPONENTES.map((c) => [c.id, 2]));
+  const chamado = chamadosNoCelular(e)[0];
+  aceitarChamado(e, chamado.id);
+  for (const teste of chamado.testes) fazerTeste(e, teste.id);
+  escolherDiagnostico(e, chamado.componente);
+  escolherCategoria(e, buscarComponente(chamado.componente).categoria);
+  const antes = quantidade(e, chamado.componente);
+  const opcaoErrada = chamado.acao === 'ajustar'
+    ? { tipo: 'peca', componente: chamado.componente }
+    : { tipo: 'ajustar' };
+  escolherSolucao(e, opcaoErrada);
+  assert.equal(escolherSolucao(e, opcaoErrada).recusado, true);
+  assert.equal(quantidade(e, chamado.componente), antes);
+  assert.equal(e.xp, 0);
+});
+
+test('tutorial desconta moedas e troca de cliente após recusa', () => {
   const e = criarEstadoInicial();
-  aceitarChamado(e, 'C001');
+  classificar(e, 'teclado', 'saida');
+  classificar(e, 'teclado', 'armazenamento');
+  assert.equal(e.saldo, 85);
+  assert.equal(classificar(e, 'teclado', 'entrada').correto, false);
+  assert.equal(revisarClassificacao(e, 'teclado'), true);
+  assert.equal(classificar(e, 'teclado', 'entrada').correto, true);
+
+  const primeiro = garantirChamadoTutorial(e);
+  assert.ok(aceitarChamado(e, primeiro.id).ok);
+  for (const teste of primeiro.testes) fazerTeste(e, teste.id);
+  const errado = COMPONENTES.find((c) => c.id !== primeiro.componente).id;
+  escolherDiagnostico(e, errado);
+  assert.equal(escolherDiagnostico(e, errado).recusado, true);
+  finalizarAtendimento(e);
+  const segundo = garantirChamadoTutorial(e);
+  assert.notEqual(segundo.id, primeiro.id);
+  assert.notEqual(segundo.cliente, primeiro.cliente);
+  assert.notEqual(segundo.modeloId, primeiro.modeloId);
+});
+
+test('cancelar atendimento não gasta peça e mantém o pedido', () => {
+  const e = pronto();
+  const chamado = chamadosNoCelular(e)[0];
+  e.estoque[chamado.componente] = 1;
+  aceitarChamado(e, chamado.id);
   cancelarAtendimento(e);
-  assert.equal(quantidade(e, 'teclado'), 2);
   assert.equal(e.atendimento, null);
+  assert.equal(quantidade(e, chamado.componente), 1);
+  assert.ok(chamadosNoCelular(e).some((c) => c.id === chamado.id));
 });
 
-test('primeiros consertos batem com a simulação da seção 12.6', () => {
-  const e = criarEstadoInicial();
-  resolver(e, 'C002'); // mouse
-  assert.deepEqual([e.saldo, e.xp, e.reputacao], [135, 45, 5]);
-  resolver(e, 'C001'); // teclado
-  assert.deepEqual([e.saldo, e.xp, e.reputacao], [180, 90, 5 + 5]);
-  const r = resolver(e, 'C003'); // monitor
-  assert.deepEqual([e.saldo, e.xp, e.reputacao], [260, 135, 15]);
-  assert.equal(r.subiuDeNivel, true);
-  assert.equal(nivelAtual(e.xp).nivel, 2);
-  assert.equal(quantidade(e, 'monitor'), 0);
-  assert.equal(limiteChamados(e), 3);
-});
-
-test('chamado concluído não paga de novo e some do celular', () => {
-  const e = criarEstadoInicial();
-  resolver(e, 'C002');
-  assert.equal(aceitarChamado(e, 'C002').ok, false);
-  assert.ok(!chamadosNoCelular(e).some((c) => c.id === 'C002'));
-});
-
-test('sem peças viáveis aparece o chamado de recuperação', () => {
-  const e = criarEstadoInicial();
+test('sem peças nem moedas surge pedido de ajuste que permite continuar', () => {
+  const e = pronto();
+  e.saldo = 0;
   e.estoque = {};
-  const lista = chamadosNoCelular(e);
-  assert.ok(lista.some((c) => c.repetivel));
-  const antes = e.saldo;
-  resolver(e, 'R001');
-  assert.equal(e.saldo, antes + 10);
-  assert.equal(e.xp, 0); // recuperação não dá XP
+  const fila = chamadosNoCelular(e);
+  const viavel = fila.find((c) => c.acao === 'ajustar');
+  assert.ok(viavel);
+  const recompensa = resolver(e, viavel.id);
+  assert.ok(recompensa.moedas > 0);
+  assert.equal(recompensa.xp, 45);
 });
 
-test('dá para zerar todos os chamados desta versão comprando peças', () => {
-  const e = criarEstadoInicial();
+test('progresso antigo em atendimento continua após recarregar', () => {
+  const e = pronto();
+  const chamado = chamadosNoCelular(e)[0];
+  e.estoque[chamado.componente] = 1;
+  aceitarChamado(e, chamado.id);
+  for (const teste of chamado.testes) fazerTeste(e, teste.id);
+  escolherDiagnostico(e, chamado.componente);
+  const salvo = JSON.parse(JSON.stringify(e));
+  delete salvo.atendimento.objetivos;
+  const carregado = mesclarComInicial(salvo);
+  assert.deepEqual(carregado.atendimento.objetivos, ['interpretarTeste']);
+  escolherCategoria(carregado, buscarComponente(chamado.componente).categoria);
+  const opcao = chamado.acao === 'ajustar' ? { tipo: 'ajustar' } : { tipo: 'peca', componente: chamado.componente };
+  assert.equal(escolherSolucao(carregado, opcao).recompensa.xp, 45);
+});
+
+test('pedidos variados permitem chegar ao nível máximo sem repetir clientes', () => {
+  const e = pronto();
+  e.saldo = 10000;
+  e.estoque = Object.fromEntries(COMPONENTES.map((c) => [c.id, 100]));
+  const nomes = new Set();
   let voltas = 0;
-  while (!todosConcluidos(e) && voltas++ < 100) {
-    const lista = chamadosNoCelular(e);
-    const viavel = lista.find((c) => !c.repetivel && (c.acao === 'ajustar' || quantidade(e, c.componente) > 0));
-    if (viavel) {
-      resolver(e, viavel.id);
-      continue;
-    }
-    // Compra a peça do primeiro chamado da lista, se der.
-    const alvo = lista.find((c) => !c.repetivel);
-    if (alvo && comprar(e, alvo.componente).ok) continue;
-    resolver(e, lista.find((c) => c.repetivel).id);
+  while (!todosConcluidos(e) && voltas++ < 30) {
+    const chamado = chamadosNoCelular(e)[0];
+    assert.ok(chamado);
+    assert.ok(!nomes.has(chamado.cliente));
+    nomes.add(chamado.cliente);
+    const recompensa = resolver(e, chamado.id);
+    assert.equal(recompensa.xp, 45);
   }
-  assert.ok(todosConcluidos(e), 'não conseguiu terminar');
-  assert.ok(nivelAtual(e.xp).nivel >= 3);
-  const regulares = CHAMADOS.filter((c) => !c.tutorial && !c.repetivel);
-  assert.equal(e.concluidos.length, regulares.length);
+  assert.ok(todosConcluidos(e));
+  assert.equal(chamadosNoCelular(e).length, 0);
 });

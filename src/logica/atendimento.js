@@ -6,7 +6,7 @@
 //   'solucao'    -> escolhe no estoque o que fazer (trocar, instalar, ajustar)
 //   'concluido'  -> recebe pagamento, XP e reputação
 //
-// Erros NUNCA tiram moedas, XP ou reputação: só mostram uma dica.
+// O primeiro erro da etapa desconta moedas; o segundo encerra o atendimento.
 
 import { CONFIG } from '../dados/config.js';
 import { buscarChamado } from '../dados/chamados.js';
@@ -22,6 +22,8 @@ export function novoAtendimento(chamadoId) {
     etapa: 'testes',
     testesFeitos: [],
     erros: { diagnostico: 0, categoria: 0, solucao: 0 },
+    objetivos: [],
+    moedasPerdidas: 0,
     xpGanho: 0,
     recompensa: null,
   };
@@ -29,12 +31,12 @@ export function novoAtendimento(chamadoId) {
 
 function atendimentoAtual(estado) {
   if (!estado.atendimento) throw new Error('Nenhum atendimento na bancada.');
-  return { atendimento: estado.atendimento, chamado: buscarChamado(estado.atendimento.chamadoId) };
+  return { atendimento: estado.atendimento, chamado: buscarChamado(estado.atendimento.chamadoId, estado) };
 }
 
-// Tutorial e chamados de recuperação não dão XP (evita "farmar" XP).
+// XP é entregue apenas ao concluir o atendimento.
 function darXp(estado, chamado, objetivo) {
-  if (chamado.tutorial || chamado.repetivel) return { xp: 0, subiuDeNivel: false };
+  if (chamado.tutorial) return { xp: 0, subiuDeNivel: false };
   const ganho = concederXp(estado, `${chamado.id}:${objetivo}`, CONFIG.xpPorObjetivo[objetivo]);
   estado.atendimento.xpGanho += ganho.xp;
   return ganho;
@@ -43,7 +45,31 @@ function darXp(estado, chamado, objetivo) {
 function registrarErro(estado, etapa) {
   estado.atendimento.erros[etapa] += 1;
   estado.estatisticas.tentativasErradas += 1;
-  return estado.atendimento.erros[etapa];
+  const recusado = estado.atendimento.erros[etapa] >= 2;
+  const valor = recusado ? CONFIG.penalidadeRecusa : CONFIG.penalidadePrimeiroErro;
+  const desconto = Math.min(estado.saldo, valor);
+  estado.saldo -= desconto;
+  estado.atendimento.moedasPerdidas += desconto;
+  if (recusado) {
+    const chamadoId = estado.atendimento.chamadoId;
+    estado.atendimento.etapa = 'recusado';
+    estado.recusados.push(chamadoId);
+    estado.estatisticas.recusas += 1;
+  }
+  return { recusado, desconto };
+}
+
+function falha(estado, etapa, pista) {
+  const { recusado, desconto } = registrarErro(estado, etapa);
+  const custo = desconto ? ` Perdeu ${desconto} TechCoins.` : ' Seu saldo já está em zero.';
+  return {
+    correto: false,
+    recusado,
+    desconto,
+    mensagem: recusado
+      ? `O cliente encerrou este atendimento após duas respostas incorretas nesta etapa.${custo} Um novo pedido vai aparecer.`
+      : `${pista}${custo} Você tem mais uma tentativa nesta etapa.`,
+  };
 }
 
 export function testeFoiFeito(estado, testeId) {
@@ -66,43 +92,37 @@ export function pistasSuficientes(estado) {
 // Etapa 1: qual peça está envolvida no problema?
 export function escolherDiagnostico(estado, componenteId) {
   const { atendimento, chamado } = atendimentoAtual(estado);
+  if (atendimento.etapa !== 'testes') return { correto: false, mensagem: 'Esta etapa já terminou.' };
   if (!pistasSuficientes(estado)) {
     return { correto: false, mensagem: 'Ainda faltam pistas! Faça mais testes antes de decidir.' };
   }
   if (componenteId === chamado.componente) {
     atendimento.etapa = 'categoria';
     estado.estatisticas.diagnosticos += 1;
-    const ganho = darXp(estado, chamado, 'interpretarTeste');
+    atendimento.objetivos.push('interpretarTeste');
     return {
       correto: true,
-      xp: ganho.xp,
       mensagem: `Isso! Os testes mostram que o problema envolve: ${buscarComponente(componenteId).nome}.`,
     };
   }
-  const erros = registrarErro(estado, 'diagnostico');
   const escolhido = buscarComponente(componenteId);
-  let mensagem = `Boa tentativa! ${escolhido.nome}: ${escolhido.funcao} Confira o resultado dos testes e tente de novo.`;
-  if (erros >= 2) mensagem += ' Dica: leia o pedido do cliente de novo e abra o manual.';
-  return { correto: false, mensagem };
+  return falha(estado, 'diagnostico', `Confira os testes. ${escolhido.nome}: ${escolhido.funcao}`);
 }
 
 // Etapa 2: de qual família é essa peça?
 export function escolherCategoria(estado, categoriaId) {
   const { atendimento, chamado } = atendimentoAtual(estado);
+  if (atendimento.etapa !== 'categoria') return { correto: false, mensagem: 'Esta etapa já terminou.' };
   const componente = buscarComponente(chamado.componente);
   if (categoriaId === componente.categoria) {
     atendimento.etapa = 'solucao';
-    const ganho = darXp(estado, chamado, 'identificar');
+    atendimento.objetivos.push('identificar');
     return {
       correto: true,
-      xp: ganho.xp,
       mensagem: `Certo! ${componente.nome} é de ${CATEGORIAS[categoriaId].nome}: ${componente.funcao}`,
     };
   }
-  const erros = registrarErro(estado, 'categoria');
-  let mensagem = `Quase! Pense na função: ${componente.funcao} Qual família faz isso?`;
-  if (erros >= 2) mensagem += ` Dica: ${CATEGORIAS[componente.categoria].resumo}`;
-  return { correto: false, mensagem };
+  return falha(estado, 'categoria', `Pense na função: ${componente.funcao} Qual família faz isso?`);
 }
 
 // Opções que aparecem na etapa 3: cada peça do estoque + "ajustar sem peça".
@@ -119,24 +139,19 @@ export function opcoesDeSolucao(estado) {
 
 // Etapa 3: escolher a solução. Se estiver certa, conclui o atendimento.
 export function escolherSolucao(estado, opcao) {
-  const { chamado } = atendimentoAtual(estado);
+  const { atendimento, chamado } = atendimentoAtual(estado);
+  if (atendimento.etapa !== 'solucao') return { correto: false, mensagem: 'Esta etapa já terminou.' };
   const precisaPeca = chamado.acao !== 'ajustar';
 
   if (opcao.tipo === 'ajustar' && precisaPeca) {
-    registrarErro(estado, 'solucao');
-    return { correto: false, mensagem: 'Só ajustar não resolve: os testes mostraram que é preciso uma peça. Escolha no estoque.' };
+    return falha(estado, 'solucao', 'Só ajustar não resolve: os testes mostraram que é preciso uma peça.');
   }
   if (opcao.tipo === 'peca' && !precisaPeca) {
-    registrarErro(estado, 'solucao');
-    return { correto: false, mensagem: 'Não precisa gastar peça! Veja os testes: a peça não tem defeito.' };
+    return falha(estado, 'solucao', 'Não precisa gastar peça! Veja os testes: a peça não tem defeito.');
   }
   if (opcao.tipo === 'peca' && opcao.componente !== chamado.componente) {
-    registrarErro(estado, 'solucao');
     const escolhida = buscarComponente(opcao.componente);
-    return {
-      correto: false,
-      mensagem: `${escolhida.nome} não resolve este caso. Lembre do diagnóstico: o problema está em ${buscarComponente(chamado.componente).nome}.`,
-    };
+    return falha(estado, 'solucao', `${escolhida.nome} não resolve este caso. Lembre do diagnóstico: ${buscarComponente(chamado.componente).nome}.`);
   }
   // A peça só sai do estoque quando o reparo dá certo (seção 10.2).
   if (precisaPeca && !chamado.tutorial) {
@@ -163,6 +178,7 @@ function concluirAtendimento(estado) {
 
   if (!chamado.tutorial && !chamado.repetivel && primeiraVez) {
     estado.concluidos.push(chamado.id);
+    for (const objetivo of atendimento.objetivos ?? []) darXp(estado, chamado, objetivo);
     darXp(estado, chamado, 'concluir');
     recompensa.reputacao = concederReputacao(estado, `${chamado.id}:reputacao`, CONFIG.reputacaoPrimeiraConclusao);
   }
@@ -179,6 +195,11 @@ function concluirAtendimento(estado) {
 
 // Fecha a bancada depois de ver o resultado.
 export function finalizarAtendimento(estado) {
+  const id = estado.atendimento?.chamadoId;
+  if (id && ['concluido', 'recusado'].includes(estado.atendimento.etapa)) {
+    estado.chamadosDisponiveis = estado.chamadosDisponiveis.filter((c) => c.id !== id);
+    if (estado.chamadoTutorial?.id === id) estado.chamadoTutorial = null;
+  }
   estado.atendimento = null;
 }
 

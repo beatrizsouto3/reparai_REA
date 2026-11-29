@@ -38,7 +38,6 @@ function indicadorDePassos(etapaAtual) {
 // Executa uma ação da lógica, guarda o feedback e redesenha.
 function responder(app, resultado) {
   app.ui.feedback = { correto: resultado.correto, texto: resultado.mensagem };
-  if (resultado.xp) app.avisar(`+${resultado.xp} XP`);
   app.atualizar();
 }
 
@@ -164,6 +163,20 @@ function etapaConcluido(app, chamado) {
   );
 }
 
+function etapaRecusado(app, chamado) {
+  return h('div', { class: 'cartao resultado', role: 'status' },
+    h('h2', {}, 'O cliente encerrou o atendimento'),
+    h('p', {}, `Depois de duas respostas incorretas na mesma etapa, ${chamado.cliente} decidiu não continuar. O pedido terminou sem pagamento ou XP.`),
+    h('p', {}, `TechCoins perdidas neste atendimento: ${app.estado.atendimento.moedasPerdidas ?? 0}.`),
+    h('p', {}, 'Você pode aprender com as pistas e atender outra pessoa.'),
+    botao(chamado.tutorial ? 'Conhecer o próximo cliente ▶' : 'Ver novos pedidos ▶', () => {
+      finalizarAtendimento(app.estado);
+      app.ir(chamado.tutorial ? 'tutorial' : 'celular');
+      app.atualizar();
+    }, { tipo: 'secundario' }),
+  );
+}
+
 export function telaBancada(app) {
   const { estado } = app;
   if (!estado.atendimento) {
@@ -176,18 +189,22 @@ export function telaBancada(app) {
     );
   }
 
-  const chamado = buscarChamado(estado.atendimento.chamadoId);
+  const chamado = buscarChamado(estado.atendimento.chamadoId, estado);
   const etapa = estado.atendimento.etapa;
   const narrativaPorEtapa = {
     testes: 'Cada teste revela uma pista. Vou juntar as pistas antes de escolher a peça!',
     categoria: 'Encontrei a peça! Agora vou descobrir a qual grupo ela pertence.',
     solucao: 'Já sei qual é o problema. Agora posso escolher como consertar.',
     concluido: 'Consegui! Vou ler a explicação para lembrar o que essa peça faz.',
+    recusado: 'Este atendimento terminou. Vou usar o que aprendi no próximo pedido.',
   };
   const contexto = perspectivaTecnico('Estou na bancada de reparo', narrativaPorEtapa[etapa], 'perspectiva-bancada');
 
   if (etapa === 'concluido') {
     return h('section', { class: 'tela-bancada' }, titulo('🛠️ Minha bancada'), contexto, indicadorDePassos(etapa), etapaConcluido(app, chamado));
+  }
+  if (etapa === 'recusado') {
+    return h('section', { class: 'tela-bancada' }, titulo('🛠️ Minha bancada'), contexto, etapaRecusado(app, chamado));
   }
 
   const conteudo = { testes: etapaTestes, categoria: etapaCategoria, solucao: etapaSolucao }[etapa](app, chamado);

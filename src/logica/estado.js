@@ -11,12 +11,21 @@ export function criarEstadoInicial() {
       etapa: 'A', // A = conhecer peças, B = classificar, C = atendimento guiado
       vistos: [], // peças que o aluno já clicou no módulo A
       classificados: [], // peças classificadas certo no módulo B
+      errosClassificacao: {},
+      revisaoPendente: null,
     },
     saldo: CONFIG.saldoInicial,
     xp: 0,
     reputacao: 0,
     estoque: { ...CONFIG.estoqueInicial },
     concluidos: [], // ids dos chamados já concluídos (não repetem)
+    recusados: [],
+    chamadosDisponiveis: [],
+    chamadoTutorial: null,
+    proximoChamado: 1,
+    modelosUsados: [],
+    nomesUsados: [],
+    ultimoModelo: null,
     adiados: [], // ids adiados, na ordem em que foram adiados
     atendimento: null, // chamado aberto na bancada (ver logica/atendimento.js)
     recompensas: [], // chaves de XP/reputação já concedidas (antiexploração)
@@ -26,6 +35,7 @@ export function criarEstadoInicial() {
       diagnosticos: 0,
       tentativasErradas: 0,
       atendimentos: 0,
+      recusas: 0,
     },
   };
 }
@@ -41,5 +51,13 @@ export function mesclarComInicial(salvo) {
     tutorial: { ...base.tutorial, ...salvo.tutorial },
     estoque: { ...salvo.estoque },
     estatisticas: { ...base.estatisticas, ...salvo.estatisticas },
+    atendimento: salvo.atendimento ? {
+      objetivos: salvo.atendimento.objetivos ?? [
+        ...(['categoria', 'solucao', 'concluido'].includes(salvo.atendimento.etapa) ? ['interpretarTeste'] : []),
+        ...(['solucao', 'concluido'].includes(salvo.atendimento.etapa) ? ['identificar'] : []),
+      ],
+      moedasPerdidas: 0,
+      ...salvo.atendimento,
+    } : null,
   };
 }

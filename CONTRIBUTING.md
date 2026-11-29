@@ -47,6 +47,9 @@ botão na tela (telas/loja.js)
 
 Em `src/dados/chamados.js`, copie um bloco e ajuste. Exemplo:
 
+Cada bloco é um **modelo de problema**. O jogo sorteia o modelo e cria um novo identificador,
+nome de cliente e origem para cada pedido. O campo `cliente` do modelo serve apenas como exemplo.
+
 ```js
 {
   id: 'C010',
@@ -73,8 +76,7 @@ Cuidados pedagógicos (seções 8.3 e 9):
   descartam outras possibilidades.
 - Linguagem curta, de 5º ano. Nada de reparo elétrico real.
 
-Rode `npm test`: o teste "dá para zerar todos os chamados" confere se o novo chamado é possível
-de terminar.
+Rode `npm test`: a simulação confere se pedidos gerados podem levar ao nível máximo.
 
 ### Criar uma tela nova
 
