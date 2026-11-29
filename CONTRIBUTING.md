@@ -146,14 +146,5 @@ reparai.reiniciar()       // começar do zero
 
 ## Ideias de próximas tarefas
 
-- [ ] Desafio final: montar um computador (seção 14).
-- [ ] Diagnóstico inicial e verificação final de aprendizagem (seção 20).
-- [ ] Mais chamados e personagens (níveis 4 e 5).
-- [ ] Ilustrações e mascote da equipe de design no lugar dos emojis.
-- [ ] Completar a perspectiva em "primeira pessoa": a oficina já apresenta os pontos de trabalho
-      sobre a bancada e as telas do celular e da bancada narram a ação do técnico. Ainda faltam
-      mãos segurando o celular, mais elementos sobre a mesa e a tela do computador como monitor.
-      Dá para continuar essa melhoria em `src/telas/` e `styles/`, sem mexer nas regras de `src/logica/`.
-- [ ] Narração/áudio opcional.
-- [ ] `GUIA_DOCENTE.md` para professores.
-- [x] Publicar a licença MIT do código-fonte e a CC BY-NC-SA 4.0 dos conteúdos autorais.
+Consulte a tabela de [planejamento e melhorias futuras](README.md#planejamento-e-melhorias-futuras)
+antes de iniciar uma tarefa. Ela separa o escopo da demo das ideias para versões posteriores.

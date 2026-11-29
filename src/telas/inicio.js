@@ -33,7 +33,7 @@ export function telaInicio(app) {
       h('p', { class: 'inicio-sub' }, 'Aprender tecnologia, um conserto de cada vez!'),
       h('p', { class: 'inicio-convite' }, 'Os computadores do bairro precisam da sua ajuda. Investigue as pistas, descubra a peça com problema e faça o conserto!'),
       h('div', { class: 'inicio-botoes' },
-        botao(comecou ? '▶ Continuar minha aventura' : '▶ Começar a jogar', jogar, { tipo: 'sucesso' }),
+        botao(comecou ? '▶ Continuar a jogar' : '▶ Começar a jogar', jogar, { tipo: 'sucesso' }),
         botao('❓ Como jogar', () => abrirModal('Como jogar', comoJogar()), { tipo: 'secundario' }),
       ),
       h('div', { class: 'inicio-passos', 'aria-label': 'Como funciona o jogo' },

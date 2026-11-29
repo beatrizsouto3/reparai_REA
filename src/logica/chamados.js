@@ -53,7 +53,7 @@ export function aceitarChamado(estado, chamadoId) {
     };
   }
   estado.atendimento = novoAtendimento(chamadoId);
-  return { ok: true, mensagem: `Você aceitou o pedido de ${chamado.cliente}. Vamos para a bancada!` };
+  return { ok: true, mensagem: `Você aceitou o pedido de ${chamado.cliente}. Siga para a bancada!` };
 }
 
 export function adiarChamado(estado, chamadoId) {

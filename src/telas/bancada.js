@@ -159,7 +159,7 @@ function etapaConcluido(app, chamado) {
     r.subiuDeNivel && h('p', { class: 'cartao destaque sucesso' }, `🎉 Você subiu para o nível ${nivelAtual(estado.xp).nivel}: ${nivelAtual(estado.xp).titulo}! Novos clientes e peças foram liberados.`),
     r.conquistas.length > 0 && h('p', { class: 'cartao destaque' }, `🏅 Conquista nova: ${r.conquistas.map((c) => c.nome).join(', ')}`),
     chamado.tutorial && falaDoBit('Muito bem! Agora a oficina está aberta. Os clientes vão mandar pedidos no celular. Boa sorte!'),
-    botao(chamado.tutorial ? 'Abrir minha oficina ▶' : 'Voltar para a oficina ▶', voltar, { tipo: 'sucesso' }),
+    botao(chamado.tutorial ? 'Abrir sua oficina ▶' : 'Voltar para a oficina ▶', voltar, { tipo: 'sucesso' }),
   );
 }
 
@@ -183,8 +183,8 @@ export function telaBancada(app) {
     return h(
       'section',
       { class: 'tela-bancada' },
-      titulo('🛠️ Minha bancada'),
-      perspectivaTecnico('A bancada está livre', 'Ainda não comecei um reparo. Vou ao celular escolher um pedido antes de usar as ferramentas.', 'perspectiva-bancada'),
+      titulo('🛠️ Sua bancada'),
+      perspectivaTecnico('Sua bancada está livre', 'Escolha um pedido no celular para começar um reparo.', 'perspectiva-bancada'),
       h('div', { class: 'cartao' }, h('p', {}, 'A bancada está vazia. Aceite um pedido no celular para começar um conserto.'), botao('📱 Abrir o celular', () => app.ir('celular'))),
     );
   }
@@ -192,19 +192,19 @@ export function telaBancada(app) {
   const chamado = buscarChamado(estado.atendimento.chamadoId, estado);
   const etapa = estado.atendimento.etapa;
   const narrativaPorEtapa = {
-    testes: 'Cada teste revela uma pista. Vou juntar as pistas antes de escolher a peça!',
-    categoria: 'Encontrei a peça! Agora vou descobrir a qual grupo ela pertence.',
-    solucao: 'Já sei qual é o problema. Agora posso escolher como consertar.',
-    concluido: 'Consegui! Vou ler a explicação para lembrar o que essa peça faz.',
-    recusado: 'Este atendimento terminou. Vou usar o que aprendi no próximo pedido.',
+    testes: 'Cada teste revela uma pista. Junte as pistas antes de escolher a peça.',
+    categoria: 'Você encontrou a peça. Agora descubra a qual grupo ela pertence.',
+    solucao: 'Você já identificou o problema. Escolha como consertar.',
+    concluido: 'Reparo concluído! Leia a explicação para lembrar a função da peça.',
+    recusado: 'Este atendimento terminou. Use as pistas no próximo pedido.',
   };
-  const contexto = perspectivaTecnico('Estou na bancada de reparo', narrativaPorEtapa[etapa], 'perspectiva-bancada');
+  const contexto = perspectivaTecnico('Sua bancada de reparo', narrativaPorEtapa[etapa], 'perspectiva-bancada');
 
   if (etapa === 'concluido') {
-    return h('section', { class: 'tela-bancada' }, titulo('🛠️ Minha bancada'), contexto, indicadorDePassos(etapa), etapaConcluido(app, chamado));
+    return h('section', { class: 'tela-bancada' }, titulo('🛠️ Sua bancada'), contexto, indicadorDePassos(etapa), etapaConcluido(app, chamado));
   }
   if (etapa === 'recusado') {
-    return h('section', { class: 'tela-bancada' }, titulo('🛠️ Minha bancada'), contexto, etapaRecusado(app, chamado));
+    return h('section', { class: 'tela-bancada' }, titulo('🛠️ Sua bancada'), contexto, etapaRecusado(app, chamado));
   }
 
   const conteudo = { testes: etapaTestes, categoria: etapaCategoria, solucao: etapaSolucao }[etapa](app, chamado);
@@ -215,7 +215,7 @@ export function telaBancada(app) {
   return h(
     'section',
     { class: 'tela-bancada' },
-    titulo('🛠️ Minha bancada'),
+    titulo('🛠️ Sua bancada'),
     contexto,
     h(
       'div',

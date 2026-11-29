@@ -56,7 +56,7 @@ export function telaCreditos(app) {
       { class: 'cartao' },
       h('h2', {}, 'Privacidade'),
       h('p', {}, 'O jogo não pede cadastro e não coleta dados pessoais. O progresso fica salvo só neste navegador.'),
-      botao('↺ Apagar meu progresso', () => {
+      botao('↺ Apagar seu progresso', () => {
         if (confirm('Apagar todo o progresso salvo neste navegador?')) app.reiniciar();
       }, { tipo: 'link' }),
     ),

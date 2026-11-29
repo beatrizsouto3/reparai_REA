@@ -34,7 +34,7 @@ export function telaOficina(app) {
   const proximaTela = atendimento ? 'bancada' : chamados.length ? 'celular' : 'loja';
   const proximaAcao = atendimento ? `Continuar o conserto de ${atendimento.cliente}` : chamados.length ? 'Escolher um pedido no celular' : 'Visitar a loja de peças';
   const chamada = atendimento
-    ? `O computador de ${atendimento.cliente} está esperando na bancada. Vamos terminar a missão?`
+    ? `O computador de ${atendimento.cliente} está esperando na bancada. Continue a missão!`
     : chamados.length
       ? `Há ${chamados.length} ${chamados.length === 1 ? 'pedido novo' : 'pedidos novos'} no celular. Escolha um para investigar!`
       : 'Sua oficina está em dia! Explore a loja e prepare as peças para o próximo cliente.';
@@ -44,7 +44,7 @@ export function telaOficina(app) {
     { class: 'tela-oficina' },
     h('header', { class: 'oficina-cabecalho' },
       h('span', { class: 'oficina-selo' }, '🏠 SEU QUARTEL GENERAL'),
-      h('h1', {}, 'Minha oficina'),
+      h('h1', {}, 'Sua oficina'),
       h('p', {}, 'Cada cliente traz um novo mistério para resolver.'),
     ),
     todosConcluidos(estado) &&
@@ -74,7 +74,7 @@ export function telaOficina(app) {
     h('details', { class: 'oficina-ajuda' },
       h('summary', {}, '💡 Dica do Bit e evolução da oficina'),
       h('div', { class: 'informacoes-conteudo' },
-        h('h2', {}, 'Como minha oficina cresce?'),
+        h('h2', {}, 'Como sua oficina cresce?'),
         h('ul', {},
           h('li', {}, nivel.proximo ? `Faltam ${nivel.faltam} XP para o nível ${nivel.proximo.nivel} (${nivel.proximo.titulo}).` : 'Você chegou ao nível máximo!'),
           h('li', {}, `Pedidos ao mesmo tempo no celular: ${limiteChamados(estado)} (seu nível permite ${nivelAtual(estado.xp).chamados} e sua reputação permite ${faixaReputacao(estado.reputacao).chamados}).`),
