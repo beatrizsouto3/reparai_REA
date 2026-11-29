@@ -1,15 +1,14 @@
 // Tutorial obrigatório (seção 6), em três módulos:
 //   A — Conhecer as peças (clicar em cada uma)
 //   B — Quem faz o quê? (classificar cada peça na família)
-//   C — Primeiro atendimento guiado (abre a bancada com o chamado T001)
+//   C — Primeiro atendimento guiado (abre a bancada com um cliente gerado)
 
 import { h } from '../ui/h.js';
 import { botao, iconePeca, seloCategoria, falaDoBit, caixaFeedback, avatarCliente, titulo } from '../ui/componentes.js';
 import { COMPONENTES, buscarComponente } from '../dados/componentes.js';
 import { LISTA_CATEGORIAS } from '../dados/categorias.js';
-import { buscarChamado } from '../dados/chamados.js';
-import { marcarVisto, moduloAConcluido, classificar, moduloBConcluido } from '../logica/tutorial.js';
-import { aceitarChamado } from '../logica/chamados.js';
+import { marcarVisto, moduloAConcluido, classificar, revisarClassificacao, moduloBConcluido } from '../logica/tutorial.js';
+import { aceitarChamado, garantirChamadoTutorial } from '../logica/chamados.js';
 
 const NA_MESA = ['monitor', 'teclado', 'mouse', 'caixas_som', 'microfone'];
 const NO_GABINETE = ['cpu', 'ram', 'ssd'];
@@ -84,7 +83,8 @@ function moduloA(app) {
 // ---------- Módulo B ----------
 function moduloB(app) {
   const { estado } = app;
-  const selecionada = app.ui.pecaSelecionada;
+  const pendente = estado.tutorial.revisaoPendente;
+  const selecionada = pendente ?? app.ui.pecaSelecionada;
   const faltam = COMPONENTES.filter((c) => !estado.tutorial.classificados.includes(c.id));
 
   const pecas = h(
@@ -97,6 +97,7 @@ function moduloB(app) {
           type: 'button',
           class: `cartao-peca${selecionada === c.id ? ' selecionado' : ''}`,
           'aria-pressed': selecionada === c.id ? 'true' : 'false',
+          disabled: Boolean(pendente),
           onClick: () => {
             app.ui.pecaSelecionada = c.id;
             app.ui.feedback = null;
@@ -122,7 +123,7 @@ function moduloB(app) {
             type: 'button',
             class: 'btn familia-btn',
             style: { background: cat.cor },
-            disabled: !selecionada,
+            disabled: !selecionada || Boolean(pendente),
             onClick: () => {
               const r = classificar(estado, selecionada, cat.id);
               app.ui.feedback = { correto: r.correto, texto: r.mensagem };
@@ -143,13 +144,23 @@ function moduloB(app) {
   );
 
   return [
-    falaDoBit('Desafio novo! Escolha uma peça e descubra a qual grupo ela pertence. Se errar, tente de novo: aqui a gente aprende brincando!'),
+    falaDoBit('Desafio novo! Escolha uma peça e descubra a qual grupo ela pertence. Leia a função com atenção: respostas incorretas custam TechCoins.'),
     h('div', { class: 'tutorial-progresso', 'aria-label': `Peças classificadas: ${COMPONENTES.length - faltam.length} de ${COMPONENTES.length}` },
       h('strong', {}, `🧩 Peças classificadas: ${COMPONENTES.length - faltam.length}/${COMPONENTES.length}`),
       h('progress', { max: COMPONENTES.length, value: COMPONENTES.length - faltam.length }, `${COMPONENTES.length - faltam.length} de ${COMPONENTES.length}`),
     ),
     faltam.length > 0 ? pecas : h('p', { class: 'cartao destaque' }, '🎉 Você classificou todas as peças!'),
     caixaFeedback(app.ui.feedback),
+    pendente && h('div', { class: 'cartao destaque', role: 'status' },
+      h('h3', {}, '💡 Revise a função desta peça'),
+      h('p', {}, `${buscarComponente(pendente).nome}: ${buscarComponente(pendente).funcao}`),
+      botao('Li a pista, tentar de novo', () => {
+        revisarClassificacao(estado, pendente);
+        app.ui.pecaSelecionada = pendente;
+        app.ui.feedback = null;
+        app.atualizar();
+      }, { tipo: 'secundario' }),
+    ),
     familias,
     h(
       'div',
@@ -170,7 +181,7 @@ function moduloB(app) {
 
 // ---------- Módulo C ----------
 function moduloC(app) {
-  const chamado = buscarChamado('T001');
+  const chamado = garantirChamadoTutorial(app.estado);
   return [
     falaDoBit('Chegou sua primeira mensagem! Vou te guiar neste primeiro atendimento. Leia o pedido e clique em "Aceitar".'),
     h(

@@ -1,4 +1,6 @@
-// Banco de chamados (pedidos de clientes) — seções 4.2, 8 e 12.1.
+// Banco de modelos de chamados — seções 4.2, 8 e 12.1.
+// A geração sorteia modelos e cria clientes novos. T001 e R001 ficam para
+// compatibilidade com progressos salvos antes da geração de pedidos.
 // As pessoas são FICTÍCIAS. Não use nomes de alunos ou pessoas reais.
 //
 // Para criar um chamado novo, copie um bloco e ajuste os campos:
@@ -162,7 +164,7 @@ export const CHAMADOS = [
     id: 'C006',
     cliente: 'Bia',
     origem: 'cliente_recorrente',
-    mensagem: 'Oi de novo! Agora, nas chamadas de vídeo, ninguém escuta o que eu falo.',
+    mensagem: 'Nas chamadas de vídeo, ninguém escuta o que eu falo. Pode verificar?',
     nivelMinimo: 2,
     pagamento: 50,
     componente: 'microfone',
@@ -242,6 +244,22 @@ export const CHAMADOS = [
     ],
     explicacao: 'A memória RAM guarda por pouco tempo o que os programas abertos usam. Mais RAM ajuda com vários programas ao mesmo tempo.',
   },
+  {
+    id: 'C010',
+    cliente: 'Cliente modelo',
+    origem: 'indicacao',
+    mensagem: 'O computador liga, mas trava sempre que tento abrir programas. Pode investigar?',
+    nivelMinimo: 3,
+    pagamento: 150,
+    componente: 'cpu',
+    acao: 'substituir',
+    testes: [
+      { id: 'memoria', nome: 'Verificar a memória RAM', resultado: 'A memória RAM passou no teste.' },
+      { id: 'armazenamento', nome: 'Verificar o SSD', resultado: 'O SSD responde normalmente.' },
+      { id: 'processador', nome: 'Testar o processador', resultado: 'O processador falha no teste e interrompe os programas.', decisivo: true },
+    ],
+    explicacao: 'O processador executa as instruções dos programas. Neste caso, os testes indicaram defeito nele.',
+  },
 
   // ---------- Chamado de recuperação (evita travar sem dinheiro) ----------
   {
@@ -265,12 +283,50 @@ export const CHAMADOS = [
     ],
     explicacao: 'Nem todo conserto precisa de peça nova! O mouse (ENTRADA) só estava desconectado.',
   },
+  {
+    id: 'A001', cliente: 'Cliente modelo', origem: 'mora_no_bairro',
+    mensagem: 'O teclado parou de responder de repente, mas ontem funcionava normalmente.',
+    nivelMinimo: 1, pagamento: 30, componente: 'teclado', acao: 'ajustar',
+    testes: [
+      { id: 'cabo_teclado', nome: 'Verificar a conexão do teclado', resultado: 'O cabo do teclado está solto. Depois de reconectar, as teclas funcionam.', decisivo: true },
+    ],
+    explicacao: 'O teclado envia comandos ao computador. Neste caso, bastou reconectar o cabo.',
+  },
+  {
+    id: 'A002', cliente: 'Cliente modelo', origem: 'mora_no_bairro',
+    mensagem: 'As caixas de som não estão tocando nada. Pode verificar?',
+    nivelMinimo: 2, pagamento: 35, componente: 'caixas_som', acao: 'ajustar',
+    testes: [
+      { id: 'volume', nome: 'Verificar o volume', resultado: 'O volume estava no mudo. Ao ativar o som, as caixas funcionam.', decisivo: true },
+    ],
+    explicacao: 'As caixas de som são de saída. O problema era apenas o volume no mudo.',
+  },
+  {
+    id: 'A003', cliente: 'Cliente modelo', origem: 'mora_no_bairro',
+    mensagem: 'A tela ficou sem imagem depois que mudei o computador de lugar.',
+    nivelMinimo: 2, pagamento: 40, componente: 'monitor', acao: 'ajustar',
+    testes: [
+      { id: 'cabo_video', nome: 'Verificar o cabo de vídeo', resultado: 'O cabo de vídeo está solto. Após reconectar, o monitor mostra imagem.', decisivo: true },
+    ],
+    explicacao: 'O monitor é de saída. O cabo solto impedia a imagem de aparecer.',
+  },
+  {
+    id: 'A004', cliente: 'Cliente modelo', origem: 'mora_no_bairro',
+    mensagem: 'Ninguém me escuta na chamada de vídeo, mas o microfone funcionava ontem.',
+    nivelMinimo: 2, pagamento: 35, componente: 'microfone', acao: 'ajustar',
+    testes: [
+      { id: 'mudo', nome: 'Verificar a configuração do microfone', resultado: 'O microfone estava no mudo. Após ativar, ele capta a voz normalmente.', decisivo: true },
+    ],
+    explicacao: 'O microfone é de entrada. O ajuste resolveu sem trocar a peça.',
+  },
 ];
 
 export const CHAMADOS_POR_ID = Object.fromEntries(CHAMADOS.map((c) => [c.id, c]));
 
-export function buscarChamado(id) {
-  const chamado = CHAMADOS_POR_ID[id];
+export function buscarChamado(id, estado) {
+  const chamado = estado?.chamadosDisponiveis?.find((c) => c.id === id)
+    ?? (estado?.chamadoTutorial?.id === id ? estado.chamadoTutorial : null)
+    ?? CHAMADOS_POR_ID[id];
   if (!chamado) throw new Error(`Chamado desconhecido: ${id}`);
   return chamado;
 }

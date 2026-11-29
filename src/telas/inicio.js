@@ -13,7 +13,7 @@ function comoJogar() {
     h('li', {}, 'Na 🛠️ bancada, faça testes e descubra qual peça tem problema.'),
     h('li', {}, 'Escolha o reparo certo e receba TechCoins, XP e reputação.'),
     h('li', {}, 'Use as TechCoins na 🛒 loja para comprar peças novas.'),
-    h('li', {}, 'Ficou em dúvida? O 📖 manual está sempre aberto para você. Errar não tira pontos!'),
+    h('li', {}, 'Ficou em dúvida? Consulte o 📖 manual. A primeira resposta incorreta custa 5 TechCoins; a segunda na mesma etapa custa mais 10 e encerra o atendimento.'),
   );
 }
 

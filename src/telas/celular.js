@@ -51,7 +51,7 @@ function cartaoChamado(app, chamado) {
 export function telaCelular(app) {
   const { estado } = app;
   const chamados = chamadosNoCelular(estado);
-  const emAtendimento = estado.atendimento ? buscarChamado(estado.atendimento.chamadoId) : null;
+  const emAtendimento = estado.atendimento ? buscarChamado(estado.atendimento.chamadoId, estado) : null;
   const selecionado = chamados.find((c) => c.id === app.ui.chamadoSelecionado) ?? chamados[0];
 
   return h(
@@ -83,7 +83,7 @@ export function telaCelular(app) {
       h('div', { class: 'celular-conversa' },
         selecionado
           ? cartaoChamado(app, selecionado)
-          : h('p', { class: 'apagado' }, 'Nenhum pedido novo agora. Suba de nível para receber mais clientes!'),
+          : h('p', { class: 'apagado' }, 'Nenhum pedido novo agora. Veja seu progresso ou volte à oficina.'),
       ),
       h('div', { class: 'celular-rodape' }, 'Escolha aceitar ou adiar o pedido acima.'),
     ),

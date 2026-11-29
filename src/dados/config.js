@@ -27,6 +27,9 @@ export const CONFIG = {
   reputacaoPrimeiraConclusao: 5,
   reputacaoMaxima: 100,
 
+  penalidadePrimeiroErro: 5,
+  penalidadeRecusa: 10,
+
   // Chave usada para salvar o progresso no navegador (localStorage).
   chaveSalvamento: 'reparai:progresso:v1',
 };

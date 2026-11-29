@@ -3,20 +3,20 @@
 import { h } from '../ui/h.js';
 import { titulo } from '../ui/componentes.js';
 import { CONQUISTAS } from '../dados/conquistas.js';
-import { CHAMADOS } from '../dados/chamados.js';
 import { todosConcluidos } from '../logica/chamados.js';
 import { nivelAtual } from '../logica/progressao.js';
+import { NIVEIS } from '../dados/niveis.js';
 
 export function telaConquistas(app) {
   const { estado } = app;
-  const totalChamados = CHAMADOS.filter((c) => !c.tutorial && !c.repetivel).length;
+  const metaXp = NIVEIS.at(-1).xp;
   const s = estado.estatisticas;
 
   return h(
     'section',
     {},
     titulo('🏅 Seu progresso'),
-    todosConcluidos(estado) && h('div', { class: 'cartao destaque sucesso' }, '🎉 Parabéns! Você concluiu todos os chamados desta versão do Reparaí.'),
+    todosConcluidos(estado) && h('div', { class: 'cartao destaque sucesso' }, '🎉 Parabéns! Você alcançou o nível máximo desta versão do Reparaí.'),
     h(
       'div',
       { class: 'cartao' },
@@ -25,7 +25,9 @@ export function telaConquistas(app) {
         'ul',
         {},
         h('li', {}, `Nível ${nivelAtual(estado.xp).nivel} — ${nivelAtual(estado.xp).titulo} (${estado.xp} XP)`),
-        h('li', {}, `Clientes atendidos: ${estado.concluidos.length} de ${totalChamados}`),
+        h('li', {}, `XP para o nível máximo: ${Math.min(estado.xp, metaXp)} de ${metaXp}`),
+        h('li', {}, `Clientes atendidos: ${estado.concluidos.length}`),
+        h('li', {}, `Atendimentos encerrados por clientes: ${s.recusas}`),
         h('li', {}, `Diagnósticos confirmados com testes: ${s.diagnosticos}`),
         h('li', {}, `Consultas ao manual: ${s.consultasManual} (consultar é coisa de bom técnico!)`),
         h('li', {}, `Tentativas que viraram aprendizado: ${s.tentativasErradas}`),

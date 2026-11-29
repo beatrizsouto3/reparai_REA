@@ -29,7 +29,7 @@ export function telaOficina(app) {
   const { estado } = app;
   const chamados = chamadosNoCelular(estado);
   const nivel = progressoNivel(estado.xp);
-  const atendimento = estado.atendimento ? buscarChamado(estado.atendimento.chamadoId) : null;
+  const atendimento = estado.atendimento ? buscarChamado(estado.atendimento.chamadoId, estado) : null;
   const pecasNoEstoque = Object.values(estado.estoque).reduce((total, quantidade) => total + quantidade, 0);
   const proximaTela = atendimento ? 'bancada' : chamados.length ? 'celular' : 'loja';
   const proximaAcao = atendimento ? `Continuar o conserto de ${atendimento.cliente}` : chamados.length ? 'Escolher um pedido no celular' : 'Visitar a loja de peças';
@@ -48,7 +48,7 @@ export function telaOficina(app) {
       h('p', {}, 'Cada cliente traz um novo mistério para resolver.'),
     ),
     todosConcluidos(estado) &&
-      h('div', { class: 'cartao destaque sucesso' }, '🎉 Você atendeu todos os clientes desta versão do jogo! Veja seu progresso em 🏅 Progresso.'),
+      h('div', { class: 'cartao destaque sucesso' }, '🎉 Você alcançou o nível máximo desta versão do jogo! Veja seu progresso em 🏅 Progresso.'),
     h('div', { class: 'oficina-hero' },
       h('div', { class: 'oficina-missao' },
         h('span', { class: 'missao-etiqueta' }, '⭐ PRÓXIMA MISSÃO'),

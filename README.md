@@ -32,8 +32,8 @@ Abra **http://localhost:5173** no navegador.
 npm test
 ```
 
-Os testes ficam em `tests/` e verificam as regras do jogo (saldo, estoque, XP sem duplicar,
-níveis, reputação, limite de chamados, recuperação sem travar etc.).
+Os testes ficam em `tests/` e verificam saldo, estoque, XP sem duplicar, geração de pedidos,
+penalidades, recusa do cliente, salvamento e progressão até o nível máximo.
 
 ## Como jogar
 
@@ -44,9 +44,9 @@ níveis, reputação, limite de chamados, recuperação sem travar etc.).
 4. **Recompensas**: TechCoins (dinheiro do jogo), XP (aprendizado, sobe de nível) e reputação
    (mais clientes no celular).
 5. **Loja e estoque**: compre peças para atender novos pedidos.
-6. **Manual**: disponível o tempo todo, sem perder pontos.
+6. **Manual**: disponível o tempo todo, sem custo.
 
-Errar nunca tira moedas, XP ou reputação — só mostra uma dica.
+Na bancada, a primeira resposta incorreta em uma etapa custa até 5 TechCoins e permite tentar de novo. A segunda custa até 10 TechCoins e o cliente encerra o atendimento, sem pagamento nem XP. O saldo nunca fica negativo. Outro cliente aparece com um novo pedido. No tutorial de classificar peças, os dois primeiros erros por peça têm os mesmos custos; depois a função da peça é destacada para revisão. Consultar o manual é gratuito. O XP de um pedido é concedido apenas quando o reparo termina com sucesso.
 
 ## O que já tem nesta primeira versão (v0.1)
 
@@ -55,16 +55,32 @@ Errar nunca tira moedas, XP ou reputação — só mostra uma dica.
 | Tela inicial, como jogar, créditos | ✅ |
 | Tutorial (conhecer peças, classificar, 1º atendimento guiado) | ✅ |
 | Manual consultável em qualquer tela | ✅ |
-| Celular com chamados, aceitar e adiar | ✅ 8 chamados + 1 de recuperação |
+| Celular com chamados, aceitar e adiar | ✅ clientes gerados a partir de casos variados |
 | Bancada: testes, diagnóstico, família da peça, reparo | ✅ |
 | Estoque e loja (com confirmação de compra) | ✅ 8 peças |
 | TechCoins, XP, níveis 1–5, reputação, limite de chamados | ✅ |
 | Conquistas e resumo de aprendizagem | ✅ 5 conquistas |
 | Salvamento local no navegador | ✅ |
 | Interface com perspectiva do técnico na oficina, no celular e na bancada | ✅ primeira versão |
-| Desafio final de montagem de PC | ⏳ próximo passo |
+| Desafio final de montagem de PC | ⏳ melhoria futura |
 | Arte final, mascote desenhado, sons | ⏳ equipe de design |
 | Diagnóstico inicial e verificação final (seção 20) | ⏳ |
+
+## Decisões para a versão demonstrativa e melhorias futuras
+
+A versão demonstrativa gera clientes e alterna casos pedagógicos escritos pela equipe até o jogador alcançar 700 XP (nível 5). Os nomes não se repetem durante essa progressão; os tipos de problema podem voltar em outra ordem e com outro cliente.
+
+| Tema | Decisão para a demo | Melhoria futura | Prioridade |
+| --- | --- | --- | --- |
+| Erros e desafio | Primeiro erro da etapa: até 5 TechCoins. Segundo: até 10 TechCoins e encerramento do pedido. Um novo cliente aparece; não há XP pelo atendimento recusado. | Testar com crianças se a penalidade motiva sem gerar frustração e ajustar os valores. | Alta |
+| Acesso e progresso | Abrir direto no navegador, sem login. O progresso fica no armazenamento local deste navegador e pode ser apagado pelo jogador. | Só discutir perfis ou sincronização se houver necessidade pedagógica concreta e avaliação de privacidade. | Baixa |
+| Tempo de jogo | Não usar cronômetro nem prazo para concluir pedidos; cada criança avança no seu ritmo. | Dar controle para mostrar de uma vez as falas animadas do Bit e manter avisos importantes visíveis até serem lidos. Testar leitura, teclado e leitor de tela. | Alta |
+| Linguagem | Usar **segunda pessoa** nas instruções e nos retornos ao jogador ("você", "faça"). Reservar **primeira pessoa** para falas de personagens, mensagens dos clientes e narração identificada como pensamento do técnico. | Revisar as telas para remover mudanças de voz dentro do mesmo bloco de texto e validar a clareza com o público-alvo. | Média |
+| Verificação da aprendizagem | Tutorial, manual e atendimentos compõem a experiência atual. | Criar diagnóstico inicial e verificação final curtos, sem nota punitiva, para observar o que foi aprendido. | Média |
+| Conteúdo extra | Novos clientes usam casos variados de troca, instalação e ajuste. | Ampliar o banco de casos, sobretudo nos níveis 4 e 5; desafio de montagem de PC. | Baixa |
+| Apresentação e apoio | Manter a interface atual para a demo. | Arte final e mascote; áudio/narração opcional; completar a perspectiva visual do técnico; guia docente. | Baixa |
+
+O progresso local não acompanha a criança em outro navegador ou dispositivo e pode desaparecer se os dados do navegador forem apagados. A hora mostrada no celular faz parte do cenário; não há contagem regressiva nem penalidade por demora.
 
 ## Estrutura do projeto
 
@@ -90,6 +106,7 @@ src/
     estoque.js          peças no armário
     loja.js             compras
     chamados.js         o que aparece no celular, aceitar, adiar
+    geracao.js          sorteio de novos clientes e casos
     atendimento.js      etapas da bancada e pagamento
     tutorial.js         regras do tutorial
     conquistas.js       verificar conquistas
