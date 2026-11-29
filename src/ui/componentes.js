@@ -4,6 +4,8 @@ import { h } from './h.js';
 import { CATEGORIAS } from '../dados/categorias.js';
 import { buscarComponente } from '../dados/componentes.js';
 
+const mensagensExibidas = new Set();
+
 export function iconePeca(componenteId, tamanho = 56) {
   const componente = buscarComponente(componenteId);
   return h('img', {
@@ -31,6 +33,8 @@ export function botao(texto, aoClicar, { tipo = 'primario', desativado = false, 
 // Balão do Bit, o ajudante da oficina.
 export function falaDoBit(...texto) {
   const mensagem = texto.join('');
+  const tela = window.reparai ? window.reparai.tela : '';
+  const chaveMensagem = `${tela}\0${mensagem}`;
   const textoAnimado = h('span', { 'aria-hidden': 'true' });
   const balao = h(
     'div',
@@ -40,9 +44,13 @@ export function falaDoBit(...texto) {
     h('span', { class: 'texto-acessivel' }, mensagem),
   );
 
-  if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (
+    mensagensExibidas.has(chaveMensagem) ||
+    (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  ) {
     textoAnimado.textContent = mensagem;
   } else {
+    mensagensExibidas.add(chaveMensagem);
     const letras = Array.from(mensagem);
     let indice = 0;
     const digitar = () => {
