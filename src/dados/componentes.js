@@ -71,7 +71,7 @@ export const COMPONENTES = [
   {
     id: 'ssd',
     nome: 'SSD',
-    sinonimos: ['HD', 'disco'],
+    sinonimos: ['unidade de estado sólido', 'disco SSD'],
     categoria: 'armazenamento',
     funcao: 'Guarda programas e arquivos mesmo com o computador desligado.',
     exemplo: 'Salvar fotos e documentos.',

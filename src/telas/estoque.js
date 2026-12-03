@@ -1,33 +1,94 @@
-// Estoque / inventário (seção 10).
+// Objetos da fotografia levam às quantidades reais do inventário.
 
 import { h } from '../ui/h.js';
-import { botao, iconePeca, seloCategoria, titulo } from '../ui/componentes.js';
+import { botao, seloCategoria } from '../ui/componentes.js';
 import { COMPONENTES } from '../dados/componentes.js';
 import { quantidade } from '../logica/estoque.js';
 
+const OBJETOS_NA_CENA = new Set(['monitor', 'caixas_som', 'microfone', 'teclado', 'mouse', 'ssd', 'ram', 'cpu']);
+
+function detalhePeca(app, componente, fechar) {
+  const qtd = quantidade(app.estado, componente.id);
+  return [
+    h('div', { class: 'estoque-ficha-topo' },
+      h('span', { class: 'estoque-ficha-selo' }, 'ESTOQUE DA OFICINA'),
+      h('button', { class: 'estoque-fechar', type: 'button', onClick: fechar, 'aria-label': 'Fechar detalhes da peça' }, '×'),
+    ),
+    h('h2', {}, componente.nome),
+    seloCategoria(componente.categoria),
+    h('p', { class: `estoque-ficha-quantidade${qtd === 0 ? ' esgotado' : ''}` },
+      h('strong', {}, qtd),
+      h('span', {}, qtd === 1 ? 'unidade guardada' : 'unidades guardadas'),
+    ),
+    h('p', { class: 'estoque-ficha-funcao' }, componente.funcao),
+    qtd === 0 && h('p', { class: 'estoque-ficha-aviso' }, 'Esta peça acabou. Você pode encontrá-la na loja.'),
+    botao('Ver no manual', () => app.abrirManual(componente.id), { tipo: 'secundario' }),
+  ].filter(Boolean);
+}
+
 export function telaEstoque(app) {
-  return h(
-    'section',
-    { class: 'tela-estoque cena-interna' },
-    titulo('Estoque da oficina', 'Veja as peças guardadas para os próximos consertos.'),
-    h(
-      'div',
-      { class: 'grade-cartoes lista-estoque' },
-      COMPONENTES.map((c) => {
-        const qtd = quantidade(app.estado, c.id);
-        return h(
-          'div',
-          { class: `cartao item item-estoque${qtd === 0 ? ' vazio' : ''}` },
-          iconePeca(c.id, 54),
-          h('div', { class: 'item-estoque-dados' },
-            h('strong', {}, c.nome),
-            seloCategoria(c.categoria),
-            h('p', { class: 'quantidade' }, qtd === 0 ? 'Sem estoque' : `${qtd} no armário`),
-          ),
-          botao('Ver no manual', () => app.abrirManual(c.id), { tipo: 'link' }),
-        );
-      }),
+  const total = COMPONENTES.reduce((soma, componente) => soma + quantidade(app.estado, componente.id), 0);
+  const ficha = h('aside', { class: 'estoque-ficha', 'aria-live': 'polite', 'aria-label': 'Detalhes da peça selecionada', hidden: true });
+  const fechar = () => {
+    ficha.hidden = true;
+    objetos.forEach((objeto) => {
+      objeto.classList.remove('selecionado');
+      objeto.setAttribute('aria-pressed', 'false');
+    });
+  };
+
+  const selecionar = (componente) => {
+    objetos.forEach((objeto) => {
+      const ativo = objeto.dataset.id === componente.id;
+      objeto.classList.toggle('selecionado', ativo);
+      objeto.setAttribute('aria-pressed', String(ativo));
+    });
+    ficha.replaceChildren(...detalhePeca(app, componente, fechar));
+    ficha.hidden = false;
+  };
+
+  const objetos = COMPONENTES.filter((componente) => OBJETOS_NA_CENA.has(componente.id)).map((componente) => {
+    const qtd = quantidade(app.estado, componente.id);
+    return h('button', {
+      class: `estoque-objeto estoque-${componente.id}`,
+      type: 'button',
+      'data-id': componente.id,
+      'aria-label': `Conferir ${componente.nome} no estoque`,
+      'aria-pressed': 'false',
+      onClick: () => selecionar(componente),
+    },
+    h('span', { class: 'estoque-objeto-etiqueta', 'aria-hidden': 'true' }, componente.nome),
+    h('span', { class: 'estoque-objeto-contagem', 'aria-hidden': 'true' }, `${qtd} ${qtd === 1 ? 'unidade' : 'unidades'}`),
+    );
+  });
+
+  const extras = COMPONENTES.filter((componente) => !OBJETOS_NA_CENA.has(componente.id));
+  const viewport = h('div', { class: 'estoque-viewport' },
+    h('div', { class: 'estoque-cena' },
+      h('div', { class: 'estoque-objetos', 'aria-label': 'Objetos do estoque doméstico de TI' }, objetos),
+    ),
+  );
+
+  if (window.matchMedia?.('(max-width: 740px)').matches) {
+    window.requestAnimationFrame(() => {
+      if (viewport.isConnected) viewport.scrollLeft = viewport.scrollWidth * 0.13;
+    });
+  }
+
+  return h('section', { class: 'tela-estoque cena-interna' },
+    viewport,
+    h('header', { class: 'estoque-cabecalho' },
+      h('span', { class: 'estoque-etiqueta' }, 'CANTINHO DE TRABALHO'),
+      h('h1', {}, 'Estoque da oficina'),
+      h('p', {}, 'Clique nos objetos para conferir o que está guardado.'),
+    ),
+    h('p', { class: 'estoque-dica-mobile' }, '← Deslize para olhar os lados →'),
+    h('p', { class: 'estoque-total' }, `${total} ${total === 1 ? 'peça guardada' : 'peças guardadas'} no total`),
+    extras.length > 0 && h('div', { class: 'estoque-extras' },
+      h('strong', {}, 'Outras peças'),
+      extras.map((componente) => botao(componente.nome, () => selecionar(componente), { tipo: 'secundario' })),
     ),
     h('div', { class: 'rodape-acoes estoque-acoes' }, botao('Ir para a loja', () => app.ir('loja'))),
+    ficha,
   );
 }

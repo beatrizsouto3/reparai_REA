@@ -6,7 +6,7 @@ import { botao, titulo } from '../ui/componentes.js';
 export function telaCreditos(app) {
   return h(
     'section',
-    {},
+    { class: 'tela-creditos' },
     titulo('📜 Créditos e licença'),
     h(
       'div',
@@ -41,14 +41,14 @@ export function telaCreditos(app) {
       h('p', {}, 'Os conteúdos educacionais autorais do jogo, incluindo textos, manual e ilustrações, são disponibilizados sob a licença ',
         h('a', { href: 'https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br', target: '_blank', rel: 'noopener noreferrer' }, 'Creative Commons Atribuição-NãoComercial-CompartilhaIgual 4.0 Internacional (CC BY-NC-SA 4.0)'),
         '. É permitido compartilhar e adaptar esses conteúdos para fins não comerciais, com crédito à equipe e distribuição das adaptações sob a mesma licença.'),
-      h('p', {}, 'As quatro cenas da oficina, bancada e estoque usam fotografias do Wikimedia Commons com licença Creative Commons verificada: duas CC BY 2.0 e duas CC BY-SA 4.0. Os arquivos não foram recriados por IA; apenas o enquadramento e o contraste mudam na interface. Autores, fontes e licenças estão em ',
+      h('p', {}, 'Três imagens de cenas em uso vêm do Wikimedia Commons: duas CC BY 2.0 e uma CC BY-SA 4.0. Elas não foram recriadas por IA. A bancada principal, o estoque interativo, as imagens das mãos com o celular e o manual e o mural de progresso foram gerados para o projeto. A origem de cada imagem está em ',
         h('a', { href: 'CREDITS.md', target: '_blank', rel: 'noopener noreferrer' }, 'CREDITS.md'),
-        '. Cada cena conserva a licença de sua fonte.'),
+        '. Cada fotografia conserva a licença de sua fonte.'),
       h('ul', {},
         h('li', {}, 'Tela inicial: ', h('a', { href: 'https://commons.wikimedia.org/wiki/File:Home_Electronics_Lab.jpg', target: '_blank', rel: 'noopener noreferrer' }, 'foto de Jason Stephens'), ' — ', h('a', { href: 'https://creativecommons.org/licenses/by/2.0/', target: '_blank', rel: 'noopener noreferrer' }, 'CC BY 2.0'), '.'),
         h('li', {}, 'Oficina: ', h('a', { href: 'https://commons.wikimedia.org/wiki/File:Soldering_workbench.jpg', target: '_blank', rel: 'noopener noreferrer' }, 'foto de Windell Oskay'), ' — ', h('a', { href: 'https://creativecommons.org/licenses/by/2.0/', target: '_blank', rel: 'noopener noreferrer' }, 'CC BY 2.0'), '.'),
         h('li', {}, 'Bancada: ', h('a', { href: 'https://commons.wikimedia.org/wiki/File:Computer_repair_in_progress.jpg', target: '_blank', rel: 'noopener noreferrer' }, 'foto de Vintechcomputerservices'), ' — ', h('a', { href: 'https://creativecommons.org/licenses/by-sa/4.0/', target: '_blank', rel: 'noopener noreferrer' }, 'CC BY-SA 4.0'), '.'),
-        h('li', {}, 'Estoque: ', h('a', { href: 'https://commons.wikimedia.org/wiki/File:DZ6_2542_A_narrow_cluttered_electronics_shop_aisle_lined_with_shelves_of_components_spools_of_wire_and_glass_display_cases_overflowing_with_parts.jpg', target: '_blank', rel: 'noopener noreferrer' }, 'foto de PattayaPatrol'), ' — ', h('a', { href: 'https://creativecommons.org/licenses/by-sa/4.0/', target: '_blank', rel: 'noopener noreferrer' }, 'CC BY-SA 4.0'), '.'),
+        h('li', {}, 'Estoque interativo: imagem gerada para o projeto; a foto anterior de PattayaPatrol permanece documentada em CREDITS.md.'),
       ),
     ),
     h(
@@ -60,6 +60,6 @@ export function telaCreditos(app) {
         if (confirm('Apagar todo o progresso salvo neste navegador?')) app.reiniciar();
       }, { tipo: 'link' }),
     ),
-    botao('◀ Voltar', () => app.ir(app.estado.tutorial.concluido ? 'oficina' : 'inicio'), { tipo: 'secundario' }),
+    botao('◀ Voltar', () => app.ir('inicio'), { tipo: 'secundario' }),
   );
 }

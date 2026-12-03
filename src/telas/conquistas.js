@@ -1,53 +1,81 @@
-// Progresso: conquistas e resumo de aprendizagem (seções 12.7 e 20).
+// Quadro de progresso da oficina: nível, prática e conquistas.
 
 import { h } from '../ui/h.js';
-import { titulo } from '../ui/componentes.js';
 import { CONQUISTAS } from '../dados/conquistas.js';
 import { todosConcluidos } from '../logica/chamados.js';
 import { nivelAtual } from '../logica/progressao.js';
 import { NIVEIS } from '../dados/niveis.js';
 
+function dado(rotulo, valor) {
+  return h('div', { class: 'progresso-dado' },
+    h('dt', {}, rotulo),
+    h('dd', {}, String(valor)),
+  );
+}
+
 export function telaConquistas(app) {
   const { estado } = app;
+  const nivel = nivelAtual(estado.xp);
+  const proximo = NIVEIS.find((n) => n.xp > estado.xp);
   const metaXp = NIVEIS.at(-1).xp;
   const s = estado.estatisticas;
 
   return h(
     'section',
-    {},
-    titulo('🏅 Seu progresso'),
-    todosConcluidos(estado) && h('div', { class: 'cartao destaque sucesso' }, '🎉 Parabéns! Você alcançou o nível máximo desta versão do Reparaí.'),
-    h(
-      'div',
-      { class: 'cartao' },
-      h('h2', {}, 'Resumo de aprendizagem'),
-      h(
-        'ul',
-        {},
-        h('li', {}, `Nível ${nivelAtual(estado.xp).nivel} — ${nivelAtual(estado.xp).titulo} (${estado.xp} XP)`),
-        h('li', {}, `XP para o nível máximo: ${Math.min(estado.xp, metaXp)} de ${metaXp}`),
-        h('li', {}, `Clientes atendidos: ${estado.concluidos.length}`),
-        h('li', {}, `Atendimentos encerrados por clientes: ${s.recusas}`),
-        h('li', {}, `Diagnósticos confirmados com testes: ${s.diagnosticos}`),
-        h('li', {}, `Consultas ao manual: ${s.consultasManual} (consultar é coisa de bom técnico!)`),
-        h('li', {}, `Tentativas que viraram aprendizado: ${s.tentativasErradas}`),
+    { class: 'tela-progresso cena-interna' },
+    h('div', { class: 'quadro-progresso' },
+      h('header', { class: 'quadro-progresso-topo' },
+        h('span', { class: 'quadro-etiqueta' }, 'MURAL DA OFICINA'),
+        h('h1', {}, 'Seu progresso'),
+        h('p', {}, 'Cada conserto conta uma parte da sua história como técnico.'),
       ),
-    ),
-    h('h2', {}, 'Conquistas'),
-    h(
-      'div',
-      { class: 'grade-cartoes' },
-      CONQUISTAS.map((c) => {
-        const ganhou = estado.conquistas.includes(c.id);
-        return h(
-          'div',
-          { class: `cartao item${ganhou ? '' : ' vazio'}` },
-          h('span', { class: 'icone-texto', 'aria-hidden': 'true' }, ganhou ? c.icone : '🔒'),
-          h('strong', {}, c.nome),
-          h('p', { class: 'pequeno' }, c.descricao),
-          h('p', { class: 'pequeno' }, ganhou ? '✔ Conquistada' : 'Ainda não'),
-        );
-      }),
+      todosConcluidos(estado) && h('p', { class: 'quadro-conclusao' }, '🎉 Você alcançou o nível máximo desta versão do Reparaí!'),
+      h('div', { class: 'progresso-paineis' },
+        h('article', { class: 'papel-progresso papel-nivel' },
+          h('h2', {}, 'Nível técnico'),
+          h('div', { class: 'nivel-em-destaque' },
+            h('strong', {}, String(nivel.nivel)),
+            h('span', {}, nivel.titulo),
+          ),
+          h('progress', { value: Math.min(estado.xp, proximo?.xp ?? metaXp), max: proximo?.xp ?? metaXp, 'aria-label': 'Experiência para o próximo nível' }),
+          h('p', { class: 'progresso-meta' }, proximo
+            ? `${estado.xp} de ${proximo.xp} XP para o nível ${proximo.nivel}`
+            : `${estado.xp} XP · nível máximo alcançado`),
+          h('small', {}, `Meta final: ${Math.min(estado.xp, metaXp)} de ${metaXp} XP`),
+        ),
+        h('article', { class: 'papel-progresso papel-atendimentos' },
+          h('h2', {}, 'Na bancada'),
+          h('dl', {},
+            dado('Clientes atendidos', estado.concluidos.length),
+            dado('Diagnósticos com testes', s.diagnosticos),
+            dado('Encerrados pelos clientes', s.recusas),
+          ),
+        ),
+        h('article', { class: 'papel-progresso papel-aprendizado' },
+          h('h2', {}, 'Aprendizado'),
+          h('dl', {},
+            dado('Consultas ao manual', s.consultasManual),
+            dado('Tentativas que ensinaram', s.tentativasErradas),
+          ),
+          h('p', {}, 'Consultar e tentar de novo também faz parte de aprender.'),
+        ),
+        h('section', { class: 'papel-progresso papel-conquistas' },
+          h('h2', {}, `Conquistas · ${estado.conquistas.length}/${CONQUISTAS.length}`),
+          h('div', { class: 'conquistas-mural' },
+            CONQUISTAS.map((c) => {
+              const ganhou = estado.conquistas.includes(c.id);
+              return h('div', { class: `conquista-mural${ganhou ? ' conquistada' : ''}` },
+                h('span', { class: 'conquista-mural-icone', 'aria-hidden': 'true' }, ganhou ? c.icone : '🔒'),
+                h('div', {},
+                  h('strong', {}, c.nome),
+                  h('p', {}, c.descricao),
+                  h('small', {}, ganhou ? '✔ Conquistada' : 'Ainda não conquistada'),
+                ),
+              );
+            }),
+          ),
+        ),
+      ),
     ),
   );
 }

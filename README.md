@@ -44,7 +44,7 @@ penalidades, recusa do cliente, salvamento e progressão até o nível máximo.
 4. **Recompensas**: TechCoins (dinheiro do jogo), XP (aprendizado, sobe de nível) e reputação
    (mais clientes no celular).
 5. **Loja e estoque**: compre peças para atender novos pedidos.
-6. **Manual**: disponível o tempo todo, sem custo.
+6. **Manual**: livro virtual com páginas sobre o jogo, famílias de peças e cada componente; disponível o tempo todo, sem custo.
 
 Na bancada, a primeira resposta incorreta em uma etapa custa até 5 TechCoins e permite tentar de novo. A segunda custa até 10 TechCoins e o cliente encerra o atendimento, sem pagamento nem XP. O saldo nunca fica negativo. Outro cliente aparece com um novo pedido. No tutorial de classificar peças, os dois primeiros erros por peça têm os mesmos custos; depois a função da peça é destacada para revisão. Consultar o manual é gratuito. O XP de um pedido é concedido apenas quando o reparo termina com sucesso.
 
@@ -130,6 +130,6 @@ criar uma peça, um chamado ou uma tela nova.
 
 Os conteúdos educacionais autorais do Reparaí (textos, manual e ilustrações) são disponibilizados sob [Creative Commons Atribuição-NãoComercial-CompartilhaIgual 4.0 Internacional (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br). É permitido compartilhar e adaptar esses conteúdos para fins não comerciais, com crédito à equipe e distribuição das adaptações sob a mesma licença.
 
-**Imagens das cenas:** as quatro fotografias em [`assets/cenarios/`](assets/cenarios/) vêm do Wikimedia Commons, com licença Creative Commons verificável: duas sob **CC BY 2.0** e duas sob **CC BY-SA 4.0**. O jogo usa cópias redimensionadas dessas fotos, sem recriação por IA. Cada uma mantém a licença de sua fonte, com crédito ao fotógrafo e link para o arquivo original em [CREDITS.md](CREDITS.md). O enquadramento e o contraste são ajustados apenas na interface.
+**Imagens das cenas:** três fotografias em uso vêm do Wikimedia Commons, com licença Creative Commons verificável: duas sob **CC BY 2.0** e uma sob **CC BY-SA 4.0**. São cópias redimensionadas, sem recriação por IA, com crédito ao fotógrafo e link para o arquivo original em [CREDITS.md](CREDITS.md). As duas imagens anteriores do estoque estão documentadas, mas não são mais carregadas. A bancada principal, as imagens das mãos com o celular e o manual, o mural de progresso e o estoque interativo usam imagens geradas para o projeto. No estoque, as peças são objetos visíveis da cena, com áreas clicáveis em HTML que consultam as quantidades reais do jogo. No manual, as páginas e os controles continuam em HTML sobre a imagem transparente do livro.
 
 Todo o código-fonte está disponível para estudo, modificação e (re)distribuição sob a [licença MIT](LICENSE), mantendo o aviso de autoria e licença. A MIT também permite uso comercial do código; isso não altera a restrição não comercial dos conteúdos autorais sob CC BY-NC-SA 4.0. As fotografias têm as licenças CC próprias indicadas acima e em [CREDITS.md](CREDITS.md).

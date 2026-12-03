@@ -57,9 +57,8 @@ export function telaCelular(app) {
   return h(
     'section',
     { class: 'tela-celular cena-interna' },
-    h(
-      'div',
-      { class: 'celular' },
+    h('div', { class: 'celular-maos' },
+      h('div', { class: 'celular' },
       h('div', { class: 'celular-status', 'aria-hidden': 'true' }, new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date()), h('span', {}, '●●●  ▰')),
       h('div', { class: 'celular-topo' },
         h('strong', {}, 'Pedidos da oficina'),
@@ -86,6 +85,7 @@ export function telaCelular(app) {
           : h('p', { class: 'apagado' }, 'Nenhum pedido novo agora. Veja seu progresso ou volte à oficina.'),
       ),
       h('div', { class: 'celular-rodape' }, 'Escolha aceitar ou adiar o pedido acima.'),
+      ),
     ),
   );
 }
