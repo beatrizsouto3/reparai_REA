@@ -1,246 +1,276 @@
-// Bancada de manutenção (seção 9): testes, diagnóstico, família e reparo.
-// Toda a regra fica em src/logica/atendimento.js; aqui só desenhamos.
+// Bancada fotográfica: o equipamento ocupa a cena e as pistas vêm da inspeção.
+// As regras de pontuação, diagnóstico e reparo continuam em logica/atendimento.js.
 
 import { h } from '../ui/h.js';
-import { botao, iconePeca, seloCategoria, falaDoBit, caixaFeedback, avatarCliente, titulo } from '../ui/componentes.js';
+import { botao, iconePeca, seloCategoria } from '../ui/componentes.js';
 import { COMPONENTES, buscarComponente } from '../dados/componentes.js';
 import { LISTA_CATEGORIAS } from '../dados/categorias.js';
-import { buscarChamado, ORIGENS } from '../dados/chamados.js';
+import { buscarChamado } from '../dados/chamados.js';
 import { nivelAtual } from '../logica/progressao.js';
-import { perspectivaTecnico } from '../ui/perspectiva.js';
 import {
-  fazerTeste,
-  testeFoiFeito,
-  escolherDiagnostico,
-  escolherCategoria,
-  opcoesDeSolucao,
-  escolherSolucao,
-  finalizarAtendimento,
-  cancelarAtendimento,
-  pistasSuficientes,
+  fazerTeste, testarTecla, testeFoiFeito, pistasSuficientes,
+  escolherDiagnostico, escolherCategoria, opcoesDeSolucao, escolherSolucao,
+  finalizarAtendimento, cancelarAtendimento,
 } from '../logica/atendimento.js';
 
-const PASSOS = [
-  { etapa: 'testes', nome: '1. Encontrar pistas' },
-  { etapa: 'categoria', nome: '2. Conhecer a peça' },
-  { etapa: 'solucao', nome: '3. Consertar' },
+const TECLAS = [
+  ['Q', 31, 14], ['W', 54, 14], ['E', 76, 14],
+  ['A', 32, 49], ['S', 54, 49], ['D', 76, 49],
+  ['Z', 32, 84], ['X', 54, 84], ['C', 76, 84],
 ];
 
-function indicadorDePassos(etapaAtual) {
-  const indice = PASSOS.findIndex((p) => p.etapa === etapaAtual);
-  return h(
-    'ol',
-    { class: 'etapas' },
-    PASSOS.map((p, i) => h('li', { class: i === indice ? 'atual' : i < indice || etapaAtual === 'concluido' ? 'feita' : '' }, p.nome)),
-  );
+const PASSOS = { testes: '1 · Investigar', categoria: '2 · Classificar', solucao: '3 · Consertar' };
+
+function imagemDoCaso(chamado, teste) {
+  if (chamado.pecaSolucao === 'cabo_usb') return teste?.id === 'cabo_usb' ? 'assets/reparos/cabo-usb-danificado.jpg' : 'assets/reparos/teclado-cabo-solto-mesa.jpg';
+  if (chamado.pecaSolucao === 'cabo_hdmi') return teste?.id === 'cabo_hdmi' ? 'assets/reparos/cabo-hdmi-danificado.jpg' : 'assets/reparos/monitor.jpg';
+  if (chamado.componente === 'teclado') {
+    if (teste?.id === 'teste_teclas') return 'assets/reparos/teclado-teclas.jpg';
+    if (teste?.id?.includes('cabo')) return `assets/reparos/teclado-cabo-${chamado.acao === 'ajustar' ? 'solto' : 'ok'}.jpg`;
+    return chamado.acao === 'ajustar' ? 'assets/reparos/teclado-cabo-solto-mesa.jpg' : 'assets/reparos/teclado.jpg';
+  }
+  if (chamado.componente === 'monitor' && /rach|quebr/i.test(chamado.mensagem)) return 'assets/reparos/monitor-rachado.jpg';
+  if (chamado.componente === 'monitor' && teste?.id === 'cabo_video' && chamado.acao === 'ajustar') return 'assets/reparos/monitor-cabo-solto.jpg';
+  if (chamado.componente === 'mouse') return chamado.acao === 'ajustar' ? 'assets/reparos/mouse.jpg' : 'assets/reparos/mouse-conectado.jpg';
+  if (chamado.componente === 'ram' && teste?.id === 'espaco') return 'assets/reparos/ssd.jpg';
+  if (chamado.componente === 'ram' && teste?.id === 'teste_cpu') return 'assets/reparos/cpu.jpg';
+  if (chamado.componente === 'cpu' && teste?.id === 'memoria') return 'assets/reparos/ram.jpg';
+  if (chamado.componente === 'cpu' && teste?.id === 'armazenamento') return 'assets/reparos/ssd.jpg';
+  return `assets/reparos/${chamado.componente}.jpg`;
 }
 
-// Executa uma ação da lógica, guarda o feedback e redesenha.
+function pontoDeInspecao(chamado, teste) {
+  if (teste.id === 'cabo_usb') return { x: 65, y: 78 };
+  if (teste.id === 'cabo_hdmi') return { x: 67, y: 78 };
+  if (chamado.componente === 'teclado' && teste.id.includes('cabo')) return { x: chamado.acao === 'ajustar' ? 60 : 68, y: 47 };
+  if (chamado.componente === 'monitor' && teste.id === 'cabo_video') return { x: chamado.acao === 'ajustar' ? 60 : 82, y: 52 };
+  if (chamado.componente === 'mouse' && (teste.id === 'porta_usb' || teste.id === 'cabo_mouse')) return { x: chamado.acao === 'ajustar' ? 71 : 88, y: 48 };
+  if (chamado.componente === 'ssd' && teste.id === 'reconhece') return { x: 65, y: 70 };
+  if (chamado.componente === 'caixas_som' && teste.id === 'saida_audio') return { x: 75, y: 75 };
+  return { x: 50, y: 50 };
+}
+
+function dicaDaEtapa(app, chamado, teste) {
+  const { etapa } = app.estado.atendimento;
+  if (etapa === 'testes') {
+    if (!teste) return chamado.dicas?.[pistasSuficientes(app.estado) ? 'diagnostico' : 'testes'] ?? 'Escolha uma investigação na faixa inferior para examinar o equipamento.';
+    if (teste.id === 'teste_teclas' && chamado.componente === 'teclado') return 'Toque nas teclas da foto. Cada uma mostra se respondeu; você pode continuar testando.';
+    return testeFoiFeito(app.estado, teste.id)
+      ? chamado.dicas?.diagnostico ?? 'Compare esta observação com as outras pistas antes de responder.'
+      : 'Toque no ponto de inspeção da foto para observar o resultado.';
+  }
+  if (etapa === 'categoria') return chamado.dicas?.categoria ?? 'Pense na função da peça: ela recebe, mostra, processa ou guarda informações?';
+  return chamado.dicas?.solucao ?? 'Use as observações dos testes para decidir entre ajustar e usar uma peça do estoque.';
+}
+
 function responder(app, resultado) {
   app.ui.feedback = { correto: resultado.correto, texto: resultado.mensagem };
+  app.ui.focoTeste = null;
+  app.ui.ultimaTecla = null;
+  app.ui.escolhendoDiagnostico = false;
   app.atualizar();
 }
 
-function etapaTestes(app, chamado) {
-  const { estado } = app;
-  const testes = h(
-    'div',
-    { class: 'lista-testes' },
-    chamado.testes.map((t) => {
-      const feito = testeFoiFeito(estado, t.id);
-      return h(
-        'div',
-        { class: `teste${feito ? ' feito' : ''}` },
-        botao(`🔎 ${t.nome}`, () => {
-          fazerTeste(estado, t.id);
+const LEITURAS = {
+  teste_teclado: ['Resposta do teclado', 'SEM RESPOSTA'],
+  volume: ['Áudio', 'NÍVEL ATIVO'],
+  saida_audio: ['Saída', 'CAIXAS SELECIONADAS'],
+  som_teste: ['Sinal de áudio', 'SEM RESPOSTA'],
+  mudo: ['Microfone', 'ENTRADA ATIVA'],
+  gravar: ['Gravação', 'SILÊNCIO'],
+  espaco: ['Armazenamento', 'QUASE CHEIO'],
+  uso_memoria: ['Memória RAM', 'NO LIMITE'],
+  reconhece: ['SSD', 'NÃO DETECTADO'],
+  teste_cpu: ['Processador', 'TESTE APROVADO'],
+  processador: ['Processador', 'FALHA DETECTADA'],
+  memoria: ['Memória RAM', 'TESTE APROVADO'],
+  armazenamento: ['SSD', 'RESPOSTA NORMAL'],
+  liga: ['Inicialização', 'COMPUTADOR LIGADO'],
+  teste_mouse: ['Movimento', 'SEM RESPOSTA'],
+  outro_pc: ['Vídeo', 'SEM IMAGEM'],
+};
+
+function leituraDoTeste(chamado, teste, feito) {
+  if (!teste || !LEITURAS[teste.id]) return null;
+  let [nome, resultado] = LEITURAS[teste.id];
+  if (teste.id === 'volume' && chamado.acao === 'ajustar') resultado = 'MUDO ATIVADO';
+  if (teste.id === 'mudo' && chamado.acao === 'ajustar') resultado = 'MUDO ATIVADO';
+  if (teste.id === 'espaco' && chamado.componente === 'ram') resultado = 'ESPAÇO LIVRE';
+  if (teste.id === 'teste_mouse' && chamado.acao === 'ajustar') resultado = 'MOVIMENTO NORMAL';
+  if (teste.id === 'liga' && chamado.componente === 'ssd' && chamado.acao === 'substituir') resultado = 'SSD NÃO ENCONTRADO';
+  const falha = /SEM |MUDO|FALHA|LIMITE|CHEIO|NÃO /.test(resultado);
+  return h('div', { class: `bancada-leitura${feito ? (falha ? ' falha' : ' normal') : ' pendente'}`, 'aria-live': 'polite' },
+    h('span', { class: 'bancada-leitura-cabecalho' }, 'PAINEL DE DIAGNÓSTICO'),
+    h('strong', {}, nome),
+    h('div', { class: 'bancada-leitura-onda', 'aria-hidden': 'true' },
+      [3, 7, 5, 10, 4, 8, 6, 9, 4, 7, 3, 6].map((altura) => h('i', { style: { height: `${feito ? altura * (falha ? .45 : 1) : 1.5}px` } }))),
+    h('span', { class: 'bancada-leitura-resultado' }, feito ? resultado : 'AGUARDANDO INSPEÇÃO'),
+  );
+}
+
+function fotoDaBancada(app, chamado, teste) {
+  const caminho = imagemDoCaso(chamado, teste);
+  const teclasAtivas = app.estado.atendimento.etapa === 'testes' && teste?.id === 'teste_teclas' && chamado.componente === 'teclado';
+  const testadas = app.estado.atendimento.teclasTestadas ?? [];
+  const feito = teste && testeFoiFeito(app.estado, teste.id);
+  const ponto = teste ? pontoDeInspecao(chamado, teste) : { x: 50, y: 50 };
+
+  const lona = h('div', { class: `bancada-foto-lona${teste && !teclasAtivas ? ' zoom' : ''}`, style: { '--origem-zoom': `${ponto.x}% ${ponto.y}%` } },
+    h('img', { src: caminho, alt: `Fotografia de ${buscarComponente(chamado.componente).nome} na mesa de trabalho`, draggable: 'false' }),
+    teclasAtivas && TECLAS.map(([tecla, x, y]) => {
+      const falha = ['A', 'S', 'D'].includes(tecla);
+      const testada = testadas.includes(tecla);
+      return h('button', {
+        class: `bancada-tecla-real${testada ? ` testada ${falha ? 'falhou' : 'funcionou'}` : ''}`,
+        type: 'button',
+        style: { left: `${x}%`, top: `${y}%` },
+        'aria-label': `Testar tecla ${tecla}${testada ? (falha ? ': não respondeu' : ': funcionou') : ''}`,
+        onClick: () => {
+          app.ui.fotoScroll = viewport.scrollLeft;
+          const resultado = testarTecla(app.estado, tecla);
+          app.ui.ultimaTecla = resultado.mensagem;
           app.ui.feedback = null;
           app.atualizar();
-        }, { tipo: feito ? 'secundario' : 'primario' }),
-        feito && h('p', { class: 'resultado-teste' }, h('strong', {}, 'Resultado: '), t.resultado),
-      );
+        },
+      }, h('span', { class: 'texto-acessivel' }, `Tecla ${tecla}`));
     }),
+    app.estado.atendimento.etapa === 'testes' && teste && !teclasAtivas && !feito && h('button', {
+      class: 'bancada-ponto-investigar', type: 'button',
+      style: { left: `${ponto.x}%`, top: `${ponto.y}%` },
+      'aria-label': `Examinar: ${teste.nome}`,
+      onClick: () => {
+        app.ui.fotoScroll = viewport.scrollLeft;
+        fazerTeste(app.estado, teste.id);
+        app.ui.feedback = null;
+        app.atualizar();
+      },
+    }, '⌕', h('span', {}, 'Examinar aqui')),
   );
-
-  const pecas = h(
-    'div',
-    { class: 'grade-pecas pequena' },
-    COMPONENTES.map((c) =>
-      h(
-        'button',
-        { type: 'button', class: 'cartao-peca', onClick: () => responder(app, escolherDiagnostico(estado, c.id)) },
-        iconePeca(c.id, 44),
-        h('span', {}, c.nome),
-      ),
-    ),
+  const viewport = h('div', { class: 'bancada-foto-viewport', 'aria-label': 'Equipamento na mesa de trabalho' }, lona,
+    leituraDoTeste(chamado, teste, feito),
+    teclasAtivas && h('span', { class: 'bancada-deslize', 'aria-hidden': 'true' }, '← Deslize para testar outras teclas →'),
   );
-
-  return [
-    h('h2', {}, '🔎 Caça às pistas'),
-    h('p', { class: 'apagado' }, 'Faça os testes. Leia cada resultado para descobrir o que aconteceu!'),
-    testes,
-    h('h2', {}, 'Qual peça você acha que deu problema?'),
-    pecas,
-  ];
+  window.requestAnimationFrame(() => {
+    if (!viewport.isConnected) return;
+    const disponivel = viewport.scrollWidth - viewport.clientWidth;
+    viewport.scrollLeft = app.ui.fotoScroll ?? (teclasAtivas ? Math.min(disponivel, viewport.scrollWidth * .16) : disponivel / 2);
+  });
+  return viewport;
 }
 
-function etapaCategoria(app, chamado) {
-  const componente = buscarComponente(chamado.componente);
-  return [
-    h('h2', {}, 'A qual grupo esta peça pertence?'),
-    h('div', { class: 'peca-grande' }, iconePeca(componente.id, 96), h('strong', {}, componente.nome)),
-    h(
-      'div',
-      { class: 'linha-botoes' },
-      LISTA_CATEGORIAS.map((cat) =>
-        h(
-          'button',
-          { type: 'button', class: 'btn familia-btn', style: { background: cat.cor }, onClick: () => responder(app, escolherCategoria(app.estado, cat.id)) },
-          cat.nome,
-        ),
-      ),
-    ),
-  ];
-}
-
-function etapaSolucao(app) {
+function controlesTestes(app, chamado) {
   const { estado } = app;
-  const opcoes = opcoesDeSolucao(estado);
+  const testes = chamado.testes.map((teste) => {
+    const feito = testeFoiFeito(estado, teste.id);
+    return h('button', {
+      class: `bancada-acao-teste${app.ui.focoTeste === teste.id ? ' ativo' : ''}${feito ? ' feito' : ''}`,
+      type: 'button',
+      'aria-pressed': String(app.ui.focoTeste === teste.id),
+      onClick: () => {
+        app.ui.focoTeste = teste.id;
+        app.ui.ultimaTecla = null;
+        app.ui.escolhendoDiagnostico = false;
+        app.ui.fotoScroll = null;
+        app.desenhar();
+      },
+    }, h('span', { 'aria-hidden': 'true' }, feito ? '✓' : '⌕'), teste.nome);
+  });
+  const podeResponder = pistasSuficientes(estado);
   return [
-    h('h2', {}, '🛠️ Hora de consertar!'),
-    h('p', { class: 'apagado' }, 'Escolha uma peça do estoque ou tente ajustar a que já está no aparelho.'),
-    h(
-      'div',
-      { class: 'grade-pecas' },
-      opcoes.map((op) =>
-        op.tipo === 'ajustar'
-          ? h(
-              'button',
-              { type: 'button', class: 'cartao-peca', onClick: () => responder(app, escolherSolucao(estado, op)) },
-              h('span', { class: 'icone-texto', 'aria-hidden': 'true' }, '🔌'),
-              h('span', {}, 'Ajustar / reconectar'),
-              h('small', {}, 'sem trocar peça'),
-            )
-          : h(
-              'button',
-              { type: 'button', class: 'cartao-peca', onClick: () => responder(app, escolherSolucao(estado, op)) },
-              iconePeca(op.componente, 48),
-              h('span', {}, buscarComponente(op.componente).nome),
-              h('small', {}, op.treinamento ? 'peça de treinamento' : `${op.quantidade} no estoque`),
-            ),
-      ),
+    h('div', { class: 'bancada-faixa-titulo' }, h('strong', {}, app.ui.escolhendoDiagnostico ? 'Qual equipamento apresentou o problema?' : 'Escolha o que investigar'), h('span', {}, `${estado.atendimento.testesFeitos.length}/${chamado.testes.length} testes observados`)),
+    app.ui.escolhendoDiagnostico
+      ? h('div', { class: 'bancada-opcoes-rolagem' }, COMPONENTES.filter((c) => c.categoria !== 'conexao').map((c) => h('button', { class: 'bancada-opcao', type: 'button', onClick: () => responder(app, escolherDiagnostico(estado, c.id)) }, iconePeca(c.id, 42), h('span', {}, c.nome))))
+      : h('div', { class: 'bancada-opcoes-rolagem' }, testes),
+    h('div', { class: 'bancada-faixa-rodape' },
+      app.ui.escolhendoDiagnostico
+        ? botao('← Voltar aos testes', () => { app.ui.escolhendoDiagnostico = false; app.desenhar(); }, { tipo: 'secundario' })
+        : botao('Responder qual peça é', () => { app.ui.escolhendoDiagnostico = true; app.ui.focoTeste = null; app.ui.fotoScroll = null; app.desenhar(); }, { desativado: !podeResponder }),
+      h('small', {}, podeResponder ? 'Você já pode dar seu diagnóstico.' : 'Encontre a pista decisiva antes de responder.'),
     ),
   ];
 }
 
-function etapaConcluido(app, chamado) {
-  const { estado } = app;
-  const r = estado.atendimento.recompensa;
-  const componente = buscarComponente(chamado.componente);
-  const voltar = () => {
-    finalizarAtendimento(estado);
-    app.ir('oficina');
-    app.atualizar();
-  };
-
-  return h(
-    'div',
-    { class: 'cartao resultado' },
-    h('h2', {}, chamado.tutorial ? '🎓 Treinamento concluído!' : '✅ Reparo concluído!'),
-    h('div', { class: 'peca-grande' }, iconePeca(componente.id, 80), h('div', {}, h('strong', {}, componente.nome), ' ', seloCategoria(componente.categoria))),
-    h('p', {}, chamado.explicacao),
-    !chamado.tutorial &&
-      h(
-        'ul',
-        { class: 'recompensas' },
-        h('li', {}, `🪙 +${r.moedas} TechCoins`),
-        h('li', {}, `⭐ +${r.xp} XP`),
-        r.reputacao > 0 && h('li', {}, `👍 +${r.reputacao} de reputação — ${chamado.cliente} vai indicar a oficina para os amigos!`),
-      ),
-    r.subiuDeNivel && h('p', { class: 'cartao destaque sucesso' }, `🎉 Você subiu para o nível ${nivelAtual(estado.xp).nivel}: ${nivelAtual(estado.xp).titulo}! Novos clientes e peças foram liberados.`),
-    r.conquistas.length > 0 && h('p', { class: 'cartao destaque' }, `🏅 Conquista nova: ${r.conquistas.map((c) => c.nome).join(', ')}`),
-    chamado.tutorial && falaDoBit('Muito bem! Agora a oficina está aberta. Os clientes vão mandar pedidos no celular. Boa sorte!'),
-    botao(chamado.tutorial ? 'Abrir sua oficina ▶' : 'Voltar para a oficina ▶', voltar, { tipo: 'sucesso' }),
-  );
+function controlesCategoria(app, chamado) {
+  return [
+    h('div', { class: 'bancada-faixa-titulo' }, h('strong', {}, `A qual grupo pertence ${buscarComponente(chamado.componente).nome}?`)),
+    h('div', { class: 'bancada-opcoes-rolagem' }, LISTA_CATEGORIAS.map((categoria) => h('button', {
+      class: 'bancada-opcao bancada-opcao-grupo', type: 'button',
+      onClick: () => responder(app, escolherCategoria(app.estado, categoria.id)),
+    }, h('span', { class: 'grupo-cor', style: { background: categoria.cor }, 'aria-hidden': 'true' }), categoria.nome))),
+  ];
 }
 
-function etapaRecusado(app, chamado) {
-  return h('div', { class: 'cartao resultado', role: 'status' },
-    h('h2', {}, 'O cliente encerrou o atendimento'),
-    h('p', {}, `Depois de duas respostas incorretas na mesma etapa, ${chamado.cliente} decidiu não continuar. O pedido terminou sem pagamento ou XP.`),
-    h('p', {}, `TechCoins perdidas neste atendimento: ${app.estado.atendimento.moedasPerdidas ?? 0}.`),
-    h('p', {}, 'Você pode aprender com as pistas e atender outra pessoa.'),
-    botao(chamado.tutorial ? 'Conhecer o próximo cliente ▶' : 'Ver novos pedidos ▶', () => {
-      finalizarAtendimento(app.estado);
-      app.ir(chamado.tutorial ? 'tutorial' : 'celular');
+function controlesSolucao(app) {
+  const opcoes = opcoesDeSolucao(app.estado);
+  return [
+    h('div', { class: 'bancada-faixa-titulo' }, h('strong', {}, 'Escolha como consertar'), h('span', {}, 'Peças disponíveis no seu estoque')),
+    h('div', { class: 'bancada-opcoes-rolagem' }, opcoes.map((opcao) => opcao.tipo === 'ajustar'
+      ? h('button', { class: 'bancada-opcao bancada-opcao-ajustar', type: 'button', onClick: () => responder(app, escolherSolucao(app.estado, opcao)) }, h('span', { class: 'bancada-opcao-emoji', 'aria-hidden': 'true' }, '🔧'), h('span', {}, 'Ajustar sem troca'), h('small', {}, 'cabo solto ou configuração'))
+      : h('button', { class: 'bancada-opcao', type: 'button', onClick: () => responder(app, escolherSolucao(app.estado, opcao)) }, iconePeca(opcao.componente, 42), h('span', {}, buscarComponente(opcao.componente).nome), h('small', {}, opcao.treinamento ? 'treinamento' : `${opcao.quantidade} no estoque`)))),
+  ];
+}
+
+function resultadoFinal(app, chamado) {
+  const { estado } = app;
+  const recusado = estado.atendimento.etapa === 'recusado';
+  const recompensa = estado.atendimento.recompensa;
+  return h('div', { class: 'bancada-resultado-final', role: 'status' },
+    h('h1', {}, recusado ? 'O cliente encerrou o atendimento' : chamado.tutorial ? 'Treinamento concluído!' : 'Reparo concluído!'),
+    h('p', {}, recusado
+      ? `Depois de duas respostas incorretas, ${chamado.cliente} encerrou o pedido. Você pode usar as pistas no próximo serviço.`
+      : chamado.explicacao),
+    !recusado && !chamado.tutorial && h('p', { class: 'bancada-recompensa' }, `🪙 +${recompensa.moedas} TechCoins   ⭐ +${recompensa.xp} XP${recompensa.reputacao ? `   👍 +${recompensa.reputacao} reputação` : ''}`),
+    !recusado && recompensa.subiuDeNivel && h('p', {}, `Novo nível: ${nivelAtual(estado.xp).titulo}!`),
+    !recusado && recompensa.conquistas.length > 0 && h('p', {}, `Conquista: ${recompensa.conquistas.map((c) => c.nome).join(', ')}`),
+    recusado && h('p', {}, `TechCoins perdidas neste atendimento: ${estado.atendimento.moedasPerdidas ?? 0}.`),
+    botao(recusado ? 'Ver novos pedidos' : chamado.tutorial ? 'Abrir sua oficina' : 'Voltar à oficina', () => {
+      finalizarAtendimento(estado);
+      app.ir(recusado ? (chamado.tutorial ? 'tutorial' : 'celular') : 'oficina');
       app.atualizar();
-    }, { tipo: 'secundario' }),
+    }, { tipo: recusado ? 'secundario' : 'sucesso' }),
   );
 }
 
 export function telaBancada(app) {
   const { estado } = app;
-  if (!estado.atendimento) {
-    return h(
-      'section',
-      { class: 'tela-bancada' },
-      titulo('🛠️ Sua bancada'),
-      perspectivaTecnico('Sua bancada está livre', 'Escolha um pedido no celular para começar um reparo.', 'perspectiva-bancada'),
-      h('div', { class: 'cartao' }, h('p', {}, 'A bancada está vazia. Aceite um pedido no celular para começar um conserto.'), botao('📱 Abrir o celular', () => app.ir('celular'))),
-    );
-  }
+  if (!estado.atendimento) return h('section', { class: 'tela-bancada-vazia cena-interna' }, h('h1', {}, 'Mesa de trabalho livre'), h('p', {}, 'Aceite uma conversa no celular para começar.'), botao('Abrir o celular', () => app.ir('celular')));
 
   const chamado = buscarChamado(estado.atendimento.chamadoId, estado);
   const etapa = estado.atendimento.etapa;
-  const narrativaPorEtapa = {
-    testes: 'Cada teste revela uma pista. Junte as pistas antes de escolher a peça.',
-    categoria: 'Você encontrou a peça. Agora descubra a qual grupo ela pertence.',
-    solucao: 'Você já identificou o problema. Escolha como consertar.',
-    concluido: 'Reparo concluído! Leia a explicação para lembrar a função da peça.',
-    recusado: 'Este atendimento terminou. Use as pistas no próximo pedido.',
-  };
-  const contexto = perspectivaTecnico('Sua bancada de reparo', narrativaPorEtapa[etapa], 'perspectiva-bancada');
+  const teste = etapa === 'testes' ? chamado.testes.find((t) => t.id === app.ui.focoTeste) : null;
+  const finalizado = etapa === 'concluido' || etapa === 'recusado';
+  const observacao = teste && testeFoiFeito(estado, teste.id) ? teste.resultado : null;
+  const controles = etapa === 'testes' ? controlesTestes(app, chamado) : etapa === 'categoria' ? controlesCategoria(app, chamado) : etapa === 'solucao' ? controlesSolucao(app) : null;
 
-  if (etapa === 'concluido') {
-    return h('section', { class: 'tela-bancada' }, titulo('🛠️ Sua bancada'), contexto, indicadorDePassos(etapa), etapaConcluido(app, chamado));
-  }
-  if (etapa === 'recusado') {
-    return h('section', { class: 'tela-bancada' }, titulo('🛠️ Sua bancada'), contexto, etapaRecusado(app, chamado));
-  }
-
-  const conteudo = { testes: etapaTestes, categoria: etapaCategoria, solucao: etapaSolucao }[etapa](app, chamado);
-  // Depois dos testes decisivos, a dica do guia passa a falar do diagnóstico.
-  const chaveDica = etapa === 'testes' && pistasSuficientes(estado) ? 'diagnostico' : etapa;
-  const dica = chamado.dicas?.[chaveDica];
-
-  return h(
-    'section',
-    { class: 'tela-bancada' },
-    titulo('🛠️ Sua bancada'),
-    contexto,
-    h(
-      'div',
-      { class: 'cartao pedido' },
-      h('div', { class: 'chamado-cliente' }, avatarCliente(chamado.cliente), h('div', {}, h('strong', {}, chamado.cliente), h('small', {}, ORIGENS[chamado.origem]))),
-      h('p', { class: 'balao' }, chamado.mensagem),
-      h(
-        'div',
-        { class: 'linha-botoes' },
-        botao('📖 Consultar manual', () => app.abrirManual(), { tipo: 'secundario' }),
-        !chamado.tutorial &&
-          botao('✖ Cancelar atendimento', () => {
-            if (!confirm('Cancelar este atendimento? Nenhuma peça será gasta e o pedido volta para o celular.')) return;
-            cancelarAtendimento(estado);
-            app.ir('celular');
-            app.atualizar();
-          }, { tipo: 'link' }),
+  return h('section', { class: 'tela-bancada-imersiva cena-interna' },
+    h('div', { class: 'bancada-enunciado' },
+      h('div', { class: 'bancada-enunciado-principal' },
+        h('span', { class: 'bancada-etapa' }, PASSOS[etapa] ?? 'Serviço finalizado'),
+        h('h1', {}, finalizado ? 'Serviço de ' + chamado.cliente : `Na mesa: ${buscarComponente(chamado.componente).nome}`),
+        h('p', { class: 'bancada-pedido' }, `${chamado.cliente}: “${chamado.mensagem}”`),
+        !finalizado && h('p', { class: 'bancada-instrucao' }, dicaDaEtapa(app, chamado, teste)),
+        app.ui.ultimaTecla && h('p', { class: 'bancada-observacao-tecla', role: 'status' }, app.ui.ultimaTecla),
+        observacao && h('p', { class: 'bancada-observacao', role: 'status' }, `Observação: ${observacao}`),
+        app.ui.feedback && h('p', { class: `bancada-feedback ${app.ui.feedback.correto ? 'correto' : 'erro'}`, role: 'status' }, app.ui.feedback.texto),
+      ),
+      !finalizado && h('div', { class: 'bancada-enunciado-acoes' },
+        botao('Manual', () => app.abrirManual(), { tipo: 'secundario' }),
+        !chamado.tutorial && botao('Cancelar serviço', () => {
+          app.confirmar({
+            titulo: 'Cancelar este serviço?',
+            mensagem: 'O pedido voltará para o celular. Nenhuma peça será gasta e você poderá aceitá-lo novamente.',
+            confirmarTexto: 'Cancelar serviço',
+            cancelarTexto: 'Continuar conserto',
+            aoConfirmar: () => {
+              cancelarAtendimento(estado);
+              app.ir('celular');
+              app.atualizar();
+            },
+          });
+        }, { tipo: 'link' }),
       ),
     ),
-    indicadorDePassos(etapa),
-    dica && falaDoBit(dica),
-    caixaFeedback(app.ui.feedback),
-    h('div', { class: 'area-reparo' },
-      h('span', { class: 'area-reparo-legenda', 'aria-hidden': 'true' }, 'ÁREA DE DIAGNÓSTICO'),
-      h('div', { class: 'cartao painel-reparo' }, conteudo),
-    ),
+    fotoDaBancada(app, chamado, teste),
+    finalizado ? resultadoFinal(app, chamado) : h('div', { class: 'bancada-faixa-acoes' }, controles),
   );
 }

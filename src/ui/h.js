@@ -1,6 +1,6 @@
 // Mini-ajudante para criar elementos HTML sem usar innerHTML.
 //
-//   h('button', { class: 'btn', onClick: () => alert('oi') }, 'Clique')
+//   h('button', { class: 'btn', onClick: () => executarAcao() }, 'Clique')
 //
 // - props que começam com "on" viram eventos (onClick -> click)
 // - "class" vira className

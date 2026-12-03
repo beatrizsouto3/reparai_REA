@@ -33,6 +33,12 @@ export const CATEGORIAS = {
     cor: '#b45309',
     resumo: 'Ajuda os programas abertos e se apaga ao desligar.',
   },
+  conexao: {
+    id: 'conexao',
+    nome: 'Conexão',
+    cor: '#0e7490',
+    resumo: 'Liga equipamentos e transporta sinais entre eles.',
+  },
 };
 
 export const LISTA_CATEGORIAS = Object.values(CATEGORIAS);

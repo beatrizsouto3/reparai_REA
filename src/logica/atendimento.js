@@ -21,6 +21,7 @@ export function novoAtendimento(chamadoId) {
     chamadoId,
     etapa: 'testes',
     testesFeitos: [],
+    teclasTestadas: [],
     erros: { diagnostico: 0, categoria: 0, solucao: 0 },
     objetivos: [],
     moedasPerdidas: 0,
@@ -84,6 +85,21 @@ export function fazerTeste(estado, testeId) {
   return { resultado: teste.resultado };
 }
 
+// No teste do teclado, o aluno pressiona teclas antes de registrar a pista.
+export function testarTecla(estado, tecla) {
+  const { atendimento, chamado } = atendimentoAtual(estado);
+  if (atendimento.etapa !== 'testes' || chamado.componente !== 'teclado' || !chamado.testes.some((t) => t.id === 'teste_teclas')) {
+    return { ok: false, mensagem: 'Este teste não está disponível agora.' };
+  }
+  const validas = ['Q', 'W', 'E', 'A', 'S', 'D', 'Z', 'X', 'C'];
+  if (!validas.includes(tecla)) return { ok: false, mensagem: 'Tecla desconhecida.' };
+  atendimento.teclasTestadas ??= [];
+  if (!atendimento.teclasTestadas.includes(tecla)) atendimento.teclasTestadas.push(tecla);
+  const falhou = ['A', 'S', 'D'].includes(tecla);
+  if (falhou && !testeFoiFeito(estado, 'teste_teclas')) fazerTeste(estado, 'teste_teclas');
+  return { ok: true, falhou, concluido: testeFoiFeito(estado, 'teste_teclas'), mensagem: falhou ? `Tecla ${tecla}: não respondeu.` : `Tecla ${tecla}: funcionou.` };
+}
+
 export function pistasSuficientes(estado) {
   const { atendimento, chamado } = atendimentoAtual(estado);
   return chamado.testes.filter((t) => t.decisivo).every((t) => atendimento.testesFeitos.includes(t.id));
@@ -128,10 +144,11 @@ export function escolherCategoria(estado, categoriaId) {
 // Opções que aparecem na etapa 3: cada peça do estoque + "ajustar sem peça".
 export function opcoesDeSolucao(estado) {
   const { chamado } = atendimentoAtual(estado);
+  const pecaNecessaria = chamado.pecaSolucao ?? chamado.componente;
   const opcoes = pecasEmEstoque(estado).map((p) => ({ tipo: 'peca', componente: p.id, quantidade: p.quantidade }));
   // No tutorial a peça é de treinamento: aparece mesmo sem estoque.
-  if (chamado.tutorial && !opcoes.some((o) => o.componente === chamado.componente)) {
-    opcoes.unshift({ tipo: 'peca', componente: chamado.componente, quantidade: 1, treinamento: true });
+  if (chamado.tutorial && !opcoes.some((o) => o.componente === pecaNecessaria)) {
+    opcoes.unshift({ tipo: 'peca', componente: pecaNecessaria, quantidade: 1, treinamento: true });
   }
   opcoes.push({ tipo: 'ajustar' });
   return opcoes;
@@ -141,24 +158,26 @@ export function opcoesDeSolucao(estado) {
 export function escolherSolucao(estado, opcao) {
   const { atendimento, chamado } = atendimentoAtual(estado);
   if (atendimento.etapa !== 'solucao') return { correto: false, mensagem: 'Esta etapa já terminou.' };
+  if (!opcao || !['ajustar', 'peca'].includes(opcao.tipo)) return { correto: false, mensagem: 'Escolha uma solução disponível na bancada.' };
   const precisaPeca = chamado.acao !== 'ajustar';
+  const pecaNecessaria = chamado.pecaSolucao ?? chamado.componente;
 
   if (opcao.tipo === 'ajustar' && precisaPeca) {
-    return falha(estado, 'solucao', 'Só ajustar não resolve: os testes mostraram que é preciso uma peça.');
+    return falha(estado, 'solucao', 'Ajustar ou reconectar não corrige uma peça danificada. Revise os testes e escolha o item que precisa ser trocado.');
   }
   if (opcao.tipo === 'peca' && !precisaPeca) {
     return falha(estado, 'solucao', 'Não precisa gastar peça! Veja os testes: a peça não tem defeito.');
   }
-  if (opcao.tipo === 'peca' && opcao.componente !== chamado.componente) {
+  if (opcao.tipo === 'peca' && opcao.componente !== pecaNecessaria) {
     const escolhida = buscarComponente(opcao.componente);
-    return falha(estado, 'solucao', `${escolhida.nome} não resolve este caso. Lembre do diagnóstico: ${buscarComponente(chamado.componente).nome}.`);
+    return falha(estado, 'solucao', `${escolhida.nome} não resolve este caso. Revise qual peça os testes indicaram para troca.`);
   }
   // A peça só sai do estoque quando o reparo dá certo (seção 10.2).
   if (precisaPeca && !chamado.tutorial) {
-    if (!temPeca(estado, chamado.componente)) {
+    if (!temPeca(estado, pecaNecessaria)) {
       return { correto: false, mensagem: 'Esta peça acabou no estoque. Compre uma na loja.' };
     }
-    consumirPeca(estado, chamado.componente);
+    consumirPeca(estado, pecaNecessaria);
   }
   return { correto: true, recompensa: concluirAtendimento(estado) };
 }

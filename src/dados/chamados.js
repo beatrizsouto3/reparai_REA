@@ -11,6 +11,7 @@
 //   nivelMinimo  nível do técnico para o pedido aparecer
 //   pagamento    TechCoins recebidos ao concluir
 //   componente   id da peça envolvida (src/dados/componentes.js)
+//   pecaSolucao  (opcional) peça consumida se diferente do equipamento classificado
 //   acao         'substituir' (troca a peça), 'instalar' (adiciona peça)
 //                ou 'ajustar' (resolve sem gastar peça)
 //   testes       testes da bancada. Marque `decisivo: true` no teste que
@@ -259,6 +260,51 @@ export const CHAMADOS = [
       { id: 'processador', nome: 'Testar o processador', resultado: 'O processador falha no teste e interrompe os programas.', decisivo: true },
     ],
     explicacao: 'O processador executa as instruções dos programas. Neste caso, os testes indicaram defeito nele.',
+  },
+  {
+    id: 'C011',
+    cliente: 'Nina',
+    origem: 'indicacao',
+    mensagem: 'O computador liga, mas meu monitor ficou sem imagem depois que mudei a mesa.',
+    nivelMinimo: 2,
+    pagamento: 55,
+    componente: 'monitor',
+    pecaSolucao: 'cabo_hdmi',
+    acao: 'substituir',
+    testes: [
+      { id: 'liga', nome: 'Ver se o computador liga', resultado: 'O computador liga normalmente.' },
+      { id: 'olhar_monitor', nome: 'Examinar a tela do monitor', resultado: 'A tela está inteira, sem rachaduras.' },
+      { id: 'cabo_hdmi', nome: 'Examinar o conector HDMI', resultado: 'A ponta do cabo HDMI está amassada. Com outro cabo, o monitor mostra imagem.', decisivo: true },
+    ],
+    explicacao: 'O monitor continua sendo de SAÍDA. A tela estava boa; o cabo HDMI danificado foi a peça trocada.',
+    dicas: {
+      testes: 'Investigue a tela, o computador e a conexão de vídeo antes de decidir.',
+      diagnostico: 'O equipamento que ficou sem imagem pertence a qual peça da bancada?',
+      categoria: 'O monitor mostra o resultado do computador. Qual é o grupo dele?',
+      solucao: 'O monitor está inteiro. Escolha no estoque a peça que realmente está danificada.',
+    },
+  },
+  {
+    id: 'C012',
+    cliente: 'Lara',
+    origem: 'comercio_local',
+    mensagem: 'Meu teclado com cabo USB removível parou de responder de repente. Pode verificar?',
+    nivelMinimo: 2,
+    pagamento: 45,
+    componente: 'teclado',
+    pecaSolucao: 'cabo_usb',
+    acao: 'substituir',
+    testes: [
+      { id: 'teste_teclado', nome: 'Testar o teclado', resultado: 'Com o cabo atual, o teclado não responde.' },
+      { id: 'cabo_usb', nome: 'Examinar o cabo USB', resultado: 'O isolamento do cabo está rompido. Com outro cabo USB, o teclado funciona.', decisivo: true },
+    ],
+    explicacao: 'O teclado é de ENTRADA. O defeito estava no cabo USB removível, então não foi necessário trocar o teclado.',
+    dicas: {
+      testes: 'Observe o teclado e aproxime a vista do cabo removível.',
+      diagnostico: 'Qual equipamento deixou de enviar comandos?',
+      categoria: 'O teclado envia letras ao computador. Qual é o grupo dele?',
+      solucao: 'O teste com outro cabo funcionou. Escolha a peça danificada no estoque.',
+    },
   },
 
   // ---------- Chamado de recuperação (evita travar sem dinheiro) ----------

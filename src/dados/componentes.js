@@ -101,6 +101,28 @@ export const COMPONENTES = [
     preco: 100,
     nivelLoja: 3,
   },
+  {
+    id: 'cabo_usb',
+    nome: 'Cabo USB',
+    sinonimos: ['cabo USB-A para USB-C'],
+    categoria: 'conexao',
+    funcao: 'Liga um periférico ao computador e leva dados e energia. Este modelo USB-A para USB-C pode ser removido do teclado compatível.',
+    exemplo: 'Conectar um teclado com entrada USB-C à porta USB-A do computador.',
+    atencao: 'Antes de trocar o teclado, confira se o defeito está no cabo removível.',
+    preco: 12,
+    nivelLoja: 1,
+  },
+  {
+    id: 'cabo_hdmi',
+    nome: 'Cabo HDMI',
+    sinonimos: ['cabo de vídeo HDMI'],
+    categoria: 'conexao',
+    funcao: 'Leva imagem e som do computador até um monitor compatível.',
+    exemplo: 'Mostrar a imagem do computador em um monitor.',
+    atencao: 'Um monitor sem imagem pode estar funcionando; examine o cabo antes de trocá-lo.',
+    preco: 18,
+    nivelLoja: 1,
+  },
 ];
 
 export const COMPONENTES_POR_ID = Object.fromEntries(COMPONENTES.map((c) => [c.id, c]));

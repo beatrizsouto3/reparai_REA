@@ -13,6 +13,8 @@ export const CONFIG = {
     monitor: 1,
     caixas_som: 1,
     ssd: 1,
+    cabo_usb: 1,
+    cabo_hdmi: 1,
   },
 
   // XP ganho por objetivo pedagógico em cada chamado (seção 12.2).

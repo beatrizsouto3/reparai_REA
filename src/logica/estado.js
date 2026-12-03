@@ -57,6 +57,7 @@ export function mesclarComInicial(salvo) {
         ...(['solucao', 'concluido'].includes(salvo.atendimento.etapa) ? ['identificar'] : []),
       ],
       moedasPerdidas: 0,
+      teclasTestadas: [],
       ...salvo.atendimento,
     } : null,
   };
