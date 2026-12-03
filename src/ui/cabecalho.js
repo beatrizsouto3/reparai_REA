@@ -29,6 +29,23 @@ export function desenharCabecalho(app) {
           app.desenhar();
         },
       }, somLigado() ? '🔊 Som ligado' : '🔇 Som desligado'),
+      h('div', { class: 'menu-jogo' },
+        h('button', {
+          type: 'button', class: 'menu-jogo-botao', 'aria-label': 'Abrir menu do jogo',
+          'aria-expanded': String(Boolean(app.menuAberto)), 'aria-controls': 'menu-jogo-opcoes',
+          onClick: () => { app.menuAberto = !app.menuAberto; app.desenhar(); },
+        }, h('span', { 'aria-hidden': 'true' }, '☰')),
+        app.menuAberto && h('nav', { id: 'menu-jogo-opcoes', class: 'menu-jogo-opcoes', 'aria-label': 'Menu do jogo' },
+          h('button', { type: 'button', onClick: () => { app.menuAberto = false; app.ir('inicio'); } }, '⌂ Tela inicial'),
+          h('button', { type: 'button', onClick: () => app.confirmar({
+            titulo: 'Reiniciar o jogo?',
+            mensagem: 'Todo o progresso salvo será apagado e você voltará à primeira missão.',
+            confirmarTexto: 'Reiniciar jogo', cancelarTexto: 'Continuar jogando', tipo: 'perigo',
+            aoConfirmar: () => { app.menuAberto = false; app.reiniciar(); },
+          }) }, '↺ Reiniciar jogo'),
+          h('button', { type: 'button', onClick: () => { app.menuAberto = false; app.ir('creditos'); } }, '📜 Créditos'),
+        ),
+      ),
     ),
     !naBancada && h('nav', { class: 'cabecalho-acoes', 'aria-label': 'Ações do jogo' },
       !tutorial && h('button', { class: 'nav-btn', type: 'button', onClick: () => app.ir('oficina') }, '↩ Bancada'),

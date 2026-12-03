@@ -76,7 +76,7 @@ const app = {
     const proximoAntes = this.estado.proximoChamado;
     const posicao = guardarPosicao();
     const cabecalho = document.getElementById('cabecalho');
-    cabecalho.replaceChildren(['inicio', 'inicial', 'creditos'].includes(this.tela) ? '' : desenharCabecalho(this));
+    cabecalho.replaceChildren(['inicio', 'inicial'].includes(this.tela) ? '' : desenharCabecalho(this));
     document.getElementById('tela').replaceChildren(TELAS[this.tela](this));
     restaurarPosicao(posicao);
     if (this.estado.proximoChamado !== proximoAntes) salvarProgresso(this.estado);
