@@ -61,7 +61,7 @@ const app = {
   desenhar() {
     const proximoAntes = this.estado.proximoChamado;
     const cabecalho = document.getElementById('cabecalho');
-    cabecalho.replaceChildren(this.tela === 'inicio' ? '' : desenharCabecalho(this));
+    cabecalho.replaceChildren(['inicio', 'creditos'].includes(this.tela) ? '' : desenharCabecalho(this));
     document.getElementById('tela').replaceChildren(TELAS[this.tela](this));
     if (this.estado.proximoChamado !== proximoAntes) salvarProgresso(this.estado);
   },

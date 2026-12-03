@@ -5,13 +5,14 @@
 import { h } from './h.js';
 
 let aberto = null;
+let aoFechar = null;
 
-export function abrirModal(tituloTexto, conteudo) {
+export function abrirModal(tituloTexto, conteudo, { classe = '', aoFechar: callback = null } = {}) {
   fecharModal();
   const fechar = h('button', { class: 'btn btn-secundario', type: 'button', onClick: fecharModal }, 'Fechar e voltar');
   const janela = h(
     'div',
-    { class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': tituloTexto },
+    { class: `modal${classe ? ` ${classe}` : ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': tituloTexto },
     h('div', { class: 'modal-topo' }, h('h2', {}, tituloTexto), fechar),
     h('div', { class: 'modal-corpo' }, conteudo),
   );
@@ -19,6 +20,7 @@ export function abrirModal(tituloTexto, conteudo) {
   document.body.append(fundo);
   document.addEventListener('keydown', fecharComEsc);
   aberto = fundo;
+  aoFechar = callback;
   fechar.focus();
 }
 
@@ -27,6 +29,9 @@ export function fecharModal() {
   aberto.remove();
   aberto = null;
   document.removeEventListener('keydown', fecharComEsc);
+  const callback = aoFechar;
+  aoFechar = null;
+  callback?.();
 }
 
 function fecharComEsc(ev) {

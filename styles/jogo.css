@@ -179,3 +179,364 @@ body { background-color: #fff7e9; }
 @media (prefers-reduced-motion: reduce) {
   .btn, .destino-oficina, .cartao-peca { transition: none; }
 }
+
+/* A fotografia é o cenário; os próprios objetos são os controles. */
+.tela-oficina.bancada-principal {
+  min-height: 100dvh;
+  padding: 0;
+  background: #b39270;
+}
+.bancada-cena {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: url('../assets/cenarios/bancada-principal.jpg') center / cover no-repeat;
+  color: #22312a;
+}
+.bancada-boas-vindas {
+  position: absolute;
+  top: clamp(1.5rem, 5vh, 3.5rem);
+  left: clamp(1.25rem, 4vw, 4rem);
+  z-index: 2;
+  width: min(37vw, 510px);
+  text-shadow: 0 1px 8px #fff9;
+}
+.bancada-selo {
+  display: inline-block;
+  color: #655039;
+  font-size: .72rem;
+  font-weight: 850;
+  letter-spacing: .16em;
+}
+.bancada-boas-vindas h1 {
+  margin: .35rem 0 .5rem;
+  color: #213d3b;
+  font-size: clamp(2rem, 3.2vw, 3.2rem);
+  line-height: 1.05;
+}
+.bancada-boas-vindas p { max-width: 34ch; margin: 0; font-size: clamp(.9rem, 1.15vw, 1.08rem); font-weight: 600; }
+.bancada-objetos {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 177.68dvh);
+  height: max(100%, 56.28vw);
+  transform: translate(-50%, -50%);
+}
+.objeto-bancada {
+  position: absolute;
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #21342f;
+  font: inherit;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition: background .18s, outline-color .18s;
+}
+.objeto-bancada:hover, .objeto-bancada:focus-visible { background: #fff4bc42; outline: 2px dashed #f8e4a8; outline-offset: 2px; }
+.objeto-bancada:focus-visible { outline-style: solid; outline-width: 3px; }
+.objeto-legenda {
+  position: absolute;
+  right: 50%;
+  bottom: -.3rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 88px;
+  padding: .25rem .55rem;
+  border-radius: 2px;
+  background: #f8eccddd;
+  box-shadow: 1px 2px 5px #32241550;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+  transform: translateX(50%) rotate(-1deg);
+}
+.objeto-legenda strong { font-size: .83rem; }
+.objeto-legenda small { display: none; font-size: .68rem; }
+.objeto-bancada:hover .objeto-legenda small, .objeto-bancada:focus-visible .objeto-legenda small { display: block; }
+.objeto-destaque .objeto-legenda { background: #ffe2a6f2; box-shadow: 0 0 0 2px #a57434, 1px 2px 5px #32241550; }
+.objeto-progresso { top: 22.5%; left: 60%; width: 13.5%; height: 32%; }
+.objeto-estoque { top: 22.5%; left: 76.5%; width: 15%; height: 33%; }
+.objeto-loja { top: 23%; left: 92.5%; width: 13%; height: 33%; }
+.objeto-celular { top: 76%; left: 21%; width: 17%; height: 22%; }
+.objeto-computador { top: 68%; left: 49%; width: 31%; height: 39%; }
+.objeto-manual { top: 77%; left: 81%; width: 28%; height: 24%; }
+.bancada-dica, .bancada-conquista {
+  position: absolute;
+  z-index: 2;
+  margin: 0;
+  padding: .35rem .6rem;
+  border-radius: 3px;
+  background: #f8eccde8;
+  color: #34443c;
+  font-size: .78rem;
+  box-shadow: 1px 2px 5px #32241550;
+}
+.bancada-dica { bottom: .8rem; left: clamp(1rem, 4vw, 4rem); }
+.bancada-conquista { top: 23%; left: clamp(1rem, 4vw, 4rem); max-width: 32ch; }
+
+/* Fora da cena, o retorno à bancada e o manual ficam no topo. */
+.cabecalho-acoes {
+  position: fixed;
+  top: .8rem;
+  right: .8rem;
+  z-index: 31;
+  display: flex;
+  gap: .4rem;
+  pointer-events: auto;
+}
+.cabecalho-acoes .nav-btn { background: #173c32; box-shadow: 0 3px 12px #0007; }
+
+@media (max-width: 740px) {
+  .bancada-cena {
+    min-height: max(100dvh, 720px);
+    background-image: url('../assets/cenarios/bancada-principal-mobile.jpg');
+    background-size: 100% 100%;
+  }
+  .bancada-objetos { inset: 0; width: 100%; height: 100%; transform: none; }
+  .bancada-boas-vindas { top: 2rem; left: 1rem; width: 48%; text-shadow: 0 1px 4px #fff; }
+  .bancada-boas-vindas h1 { font-size: clamp(1.45rem, 6vw, 2rem); }
+  .bancada-boas-vindas p { font-size: .8rem; line-height: 1.3; }
+  .objeto-legenda { min-width: 65px; padding: .18rem .3rem; }
+  .objeto-legenda strong { font-size: .7rem; }
+  .objeto-progresso { top: 14%; left: 80%; width: 25%; height: 17%; }
+  .objeto-estoque { top: 32%; left: 80%; width: 25%; height: 17%; }
+  .objeto-loja { top: 49.5%; left: 81.5%; width: 21%; height: 15%; }
+  .objeto-celular { top: 83%; left: 13%; width: 25%; height: 15%; }
+  .objeto-computador { top: 76%; left: 42%; width: 43%; height: 25%; }
+  .objeto-manual { top: 81%; left: 81%; width: 37%; height: 19%; }
+  .bancada-dica { bottom: .4rem; left: .5rem; max-width: calc(100% - 1rem); font-size: .68rem; }
+  .bancada-conquista { top: 29%; left: 1rem; max-width: 42%; font-size: .7rem; }
+  .cabecalho-acoes { top: 8rem; right: .45rem; }
+  .cabecalho-acoes .nav-btn { min-height: 38px; padding: .25rem .5rem; font-size: .75rem; }
+  #tela > .cena-interna { padding-top: 12rem; }
+  #tela > section:not(.inicio):not(.tela-oficina):not(.cena-interna):not(.tela-creditos) { padding-top: 12rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .objeto-bancada { transition: none; }
+}
+
+/* O mesmo cabeçalho discreto acompanha a bancada e as salas do jogo. */
+.cabecalho-jogo .linha-status {
+  top: .8rem;
+  left: .8rem;
+  flex-wrap: nowrap;
+  gap: .45rem;
+  max-width: calc(100vw - 1.6rem);
+  padding: .42rem .6rem;
+  border: 1px solid #c9b58c;
+  border-radius: 8px;
+  background: #fff7e8f2;
+  box-shadow: 0 4px 15px #25190c40;
+  color: #23423c;
+  white-space: nowrap;
+}
+.cabecalho-jogo .linha-status .marca { margin-right: .25rem; color: #123f42; font-size: 1rem; }
+.status-chip { padding-left: .45rem; border-left: 1px solid #c9b58c; font-size: .82rem; font-weight: 650; }
+.cabecalho-acoes .nav-btn {
+  min-height: 40px;
+  border-color: #c9b58c;
+  background: #fff7e8f2;
+  box-shadow: 0 4px 15px #25190c40;
+  color: #23423c;
+}
+.cabecalho-acoes .nav-btn:hover { background: #fff; color: #123f42; }
+.cabecalho-acoes .nav-manual {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  padding-inline: .65rem .8rem;
+  overflow: visible;
+}
+.livro-manual { position: relative; display: inline-block; flex: 0 0 30px; width: 30px; height: 27px; }
+.livro-capa, .livro-pagina { position: absolute; top: 2px; height: 22px; border-radius: 2px 4px 4px 2px; transition: transform .25s ease, opacity .2s ease; }
+.livro-capa {
+  left: 7px;
+  width: 17px;
+  border: 2px solid #784b34;
+  background: #b56d4c;
+  box-shadow: 2px 2px 0 #683d2c;
+  transform: rotate(-7deg);
+}
+.livro-capa::after { position: absolute; top: 3px; bottom: 3px; left: 3px; border-left: 2px solid #e5bd8b; content: ''; }
+.livro-pagina { top: 4px; left: 9px; width: 14px; height: 18px; border: 1px solid #bba47a; background: repeating-linear-gradient(#fff9e9 0 4px, #c8bea5 5px, #fff9e9 6px); opacity: 0; }
+.nav-manual:hover .livro-capa, .nav-manual:focus-visible .livro-capa { opacity: 0; transform: scaleX(.4); }
+.nav-manual:hover .livro-pagina, .nav-manual:focus-visible .livro-pagina { opacity: 1; }
+.nav-manual:hover .livro-pagina-esquerda, .nav-manual:focus-visible .livro-pagina-esquerda { transform: translateX(-7px) rotate(-8deg); border-radius: 4px 1px 1px 4px; }
+.nav-manual:hover .livro-pagina-direita, .nav-manual:focus-visible .livro-pagina-direita { transform: translateX(7px) rotate(8deg); border-radius: 1px 4px 4px 1px; }
+.nav-manual-texto { white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) {
+  .livro-capa, .livro-pagina { transition: none; }
+}
+
+/* O aparelho é uma imagem transparente; a conversa continua sendo HTML interativo. */
+.tela-celular.cena-interna {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  padding: 4.5rem 0 1rem;
+  background: linear-gradient(#162d2d99, #162d2d99),
+    url('../assets/cenarios/bancada-principal.jpg') center / cover fixed no-repeat;
+}
+.celular-maos {
+  --aparelho-altura: min(760px, calc(100dvh - 6rem));
+  position: relative;
+  flex: 0 0 auto;
+  width: min(100%, 850px);
+  height: var(--aparelho-altura);
+  filter: drop-shadow(0 20px 28px #08100c88);
+}
+.celular-maos::before {
+  position: absolute;
+  inset: 0;
+  background: url('../assets/cenarios/celular-nas-maos.webp') center / auto 100% no-repeat;
+  mask-image: linear-gradient(to bottom, #000 0%, #000 91%, transparent 100%);
+  pointer-events: none;
+  content: '';
+}
+.celular-maos > .celular {
+  position: absolute;
+  top: 5.5%;
+  left: calc(50% - 14px);
+  width: calc(var(--aparelho-altura) * .4);
+  max-width: none;
+  height: 83%;
+  min-height: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 23px;
+  background: #f8f7f3;
+  box-shadow: none;
+  transform: translateX(-50%);
+}
+.celular-maos .celular-status { padding: .55rem .85rem .2rem; background: #f8f7f3; }
+.celular-maos .celular-topo { background: #f8f7f3; }
+.celular-maos .conversas-abas { background: #f8f7f3; }
+.celular-maos .celular-conversa { background: #f1f3ef; }
+.celular-maos .celular-rodape { background: #f8f7f3; }
+.celular-maos .celular-conversa .balao { background: #dcecdf; color: #214035; }
+
+/* A leitura do texto da bancada continua clara sobre a parede iluminada. */
+.bancada-boas-vindas { top: 5.1rem; text-shadow: 0 1px 1px #fff, 0 0 13px #fff, 0 0 24px #fff; }
+.bancada-boas-vindas h1 { color: #0e3032; font-weight: 900; }
+.bancada-boas-vindas p { color: #173538; font-weight: 800; }
+.bancada-selo { color: #253e3c; font-weight: 850; }
+
+@media (max-width: 740px) {
+  .cabecalho-jogo .linha-status { top: .4rem; left: .4rem; gap: .28rem; max-width: calc(100vw - .8rem); padding: .33rem .4rem; }
+  .cabecalho-jogo .linha-status .marca { margin-right: 0; font-size: .82rem; }
+  .status-chip { padding-left: .28rem; font-size: .71rem; }
+  .cabecalho-acoes { top: 3.3rem; right: .4rem; }
+  .cabecalho-acoes .nav-btn { min-height: 36px; padding: .25rem .55rem; font-size: .75rem; }
+  .bancada-boas-vindas { top: 5.5rem; }
+  .bancada-boas-vindas p { font-size: .85rem; }
+  .tela-celular.cena-interna { align-items: flex-start; padding: 7rem 0 0; background-image: linear-gradient(#162d2d99, #162d2d99), url('../assets/cenarios/bancada-principal-mobile.jpg'); }
+  .celular-maos { --aparelho-altura: min(710px, calc(100dvh - 7rem)); }
+  .celular-maos > .celular { border-radius: 20px; }
+  .celular-maos .celular-status { font-size: .69rem; }
+  .celular-maos .celular-topo { padding: .55rem .75rem; }
+  .celular-maos .celular-topo strong { font-size: .88rem; }
+  .celular-maos .celular-topo small { font-size: .65rem; }
+  .celular-maos .celular-conversa { padding: .55rem; }
+  .celular-maos .chamado-acoes .btn { padding: .35rem .6rem; font-size: .75rem; }
+}
+
+/* O mural amplia o quadro de conquistas visto na bancada principal. */
+.tela-progresso.cena-interna {
+  min-height: 100dvh;
+  padding: 5.5rem clamp(.8rem, 3vw, 2rem) 3rem;
+  background: linear-gradient(#162d2d99, #162d2d99),
+    url('../assets/cenarios/bancada-principal.jpg') center / cover fixed no-repeat;
+}
+.quadro-progresso {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  padding: clamp(2.5rem, 4vw, 3.5rem) clamp(3rem, 6vw, 6rem);
+  border-radius: 4px;
+  background: url('../assets/cenarios/mural-progresso-recorte.webp') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 20px 30px #06110c9e);
+  color: #263a35;
+}
+.quadro-progresso-topo {
+  margin: 0 0 1.25rem;
+  padding: .3rem .5rem .8rem;
+  border-bottom: 2px solid #63422d82;
+  color: #263b34;
+  text-shadow: 0 1px 5px #fff2d2;
+}
+.quadro-etiqueta { font-size: .73rem; font-weight: 850; letter-spacing: .17em; }
+.quadro-progresso-topo h1 { margin: .25rem 0; font-size: clamp(2rem, 4vw, 3rem); }
+.quadro-progresso-topo p { margin: 0; color: #263b34; font-weight: 750; }
+.quadro-conclusao { margin: 0 0 1rem; padding: .7rem 1rem; border-radius: 4px; background: #e2f3d9; color: #264d34; font-weight: 750; }
+.progresso-paineis { display: grid; grid-template-columns: 1.12fr 1fr 1fr; gap: 1rem; align-items: stretch; }
+.papel-progresso {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  padding: 1.25rem 1.15rem 1rem;
+  border: 1px solid #e3d4b3;
+  border-radius: 3px;
+  background: #fffaf0;
+  box-shadow: 2px 4px 9px #4a2d1c52;
+  color: #2b3835;
+}
+.papel-progresso::before {
+  position: absolute;
+  top: -.45rem;
+  left: 50%;
+  width: .85rem;
+  height: .85rem;
+  border: 2px solid #a74938;
+  border-radius: 50%;
+  background: #d67b5c;
+  box-shadow: 1px 2px 3px #4a2d1c8c;
+  content: '';
+}
+.papel-progresso h2 { margin: 0 0 .85rem; color: #264b49; font-size: 1.22rem; }
+.papel-nivel { background: #fff9e8; }
+.papel-atendimentos { background: #f5f8f2; }
+.papel-aprendizado { background: #f8f5ed; }
+.nivel-em-destaque { display: flex; align-items: center; gap: .8rem; margin-bottom: .9rem; }
+.nivel-em-destaque strong { display: grid; place-items: center; flex: 0 0 3.4rem; width: 3.4rem; height: 3.4rem; border-radius: 50%; background: #286a61; color: white; font-size: 2rem; }
+.nivel-em-destaque span { font-size: 1.08rem; font-weight: 800; }
+.papel-nivel progress { display: block; width: 100%; height: 14px; accent-color: #297e6d; }
+.progresso-meta { margin: .45rem 0 .15rem; font-weight: 750; }
+.papel-nivel small { color: #52625d; }
+.papel-progresso dl { display: grid; gap: .7rem; margin: 0; }
+.progresso-dado { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; padding-bottom: .45rem; border-bottom: 1px dashed #b9c6ba; }
+.progresso-dado dt { font-size: .9rem; }
+.progresso-dado dd { margin: 0; color: #245d53; font-size: 1.4rem; font-weight: 850; }
+.papel-aprendizado p { margin-top: 1rem; color: #526259; font-size: .86rem; }
+.papel-conquistas { grid-column: 1 / -1; }
+.conquistas-mural { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .65rem; }
+.conquista-mural { display: flex; gap: .65rem; min-width: 0; padding: .7rem; border: 1px solid #d8d2c6; border-radius: 4px; background: #f4f2ec; }
+.conquista-mural.conquistada { border-color: #c5a35d; background: #fff3d7; }
+.conquista-mural-icone { flex: 0 0 auto; font-size: 1.7rem; line-height: 1; }
+.conquista-mural strong { display: block; font-size: .87rem; line-height: 1.25; }
+.conquista-mural p { margin: .2rem 0; font-size: .76rem; line-height: 1.35; }
+.conquista-mural small { color: #526159; font-size: .72rem; font-weight: 750; }
+
+@media (max-width: 800px) {
+  .progresso-paineis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .papel-nivel { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  #tela > .tela-progresso.cena-interna {
+    padding: 7rem .6rem 1.5rem;
+    background-image: linear-gradient(#162d2d99, #162d2d99),
+      url('../assets/cenarios/bancada-principal-mobile.jpg');
+  }
+  .quadro-progresso { padding: 5rem 2.8rem 3rem; background-image: url('../assets/cenarios/mural-progresso-mobile-recorte.webp'); }
+  .progresso-paineis { grid-template-columns: 1fr; }
+  .papel-nivel, .papel-conquistas { grid-column: auto; }
+  .conquistas-mural { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 740px) {
+  #tela > .tela-estoque.cena-interna { padding: 0; }
+}
