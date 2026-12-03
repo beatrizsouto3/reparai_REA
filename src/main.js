@@ -13,6 +13,7 @@
 import { criarEstadoInicial } from './logica/estado.js';
 import { salvarProgresso, carregarProgresso, apagarProgresso } from './armazenamento.js';
 import { encerrarServicoTerminado } from './logica/atendimento.js';
+import { tocarSom } from './ui/som.js';
 import { mostrarAviso, fecharAviso } from './ui/aviso.js';
 import { guardarPosicao, restaurarPosicao, focarTitulo } from './ui/posicao.js';
 import { fecharModal, abrirConfirmacao } from './ui/modal.js';
@@ -28,6 +29,7 @@ import { telaEstoque } from './telas/estoque.js';
 import { telaLoja } from './telas/loja.js';
 import { telaMontagem } from './telas/montagem.js';
 import { telaPerguntas } from './telas/perguntas.js';
+import { telaMelhorias } from './telas/melhorias.js';
 import { telaConquistas } from './telas/conquistas.js';
 import { telaCreditos } from './telas/creditos.js';
 
@@ -41,6 +43,7 @@ const TELAS = {
   loja: telaLoja,
   montagem: telaMontagem,
   perguntas: telaPerguntas,
+  melhorias: telaMelhorias,
   conquistas: telaConquistas,
   creditos: telaCreditos,
 };
@@ -85,6 +88,10 @@ const app = {
 
   avisar(texto) {
     mostrarAviso(texto);
+  },
+
+  som(nome) {
+    tocarSom(nome);
   },
 
   confirmar(opcoes) {

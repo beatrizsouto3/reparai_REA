@@ -21,6 +21,7 @@ function detalheProduto(app, item) {
     acao = h('div', { class: 'linha-botoes loja-confirmacao' },
       botao('Confirmar compra', () => {
         const resultado = comprar(app.estado, item.id);
+        app.som(resultado.ok ? 'compra' : 'erro');
         app.ui.confirmando = null;
         app.ui.feedback = { correto: resultado.ok, texto: resultado.mensagem };
         app.atualizar();

@@ -29,6 +29,7 @@ export function criarEstadoInicial() {
     adiados: [], // ids adiados, na ordem em que foram adiados
     tentativasGuardadas: {},
     atendimento: null, // chamado aberto na bancada (ver logica/atendimento.js)
+    melhorias: [],
     montagem: { aceita: false, colocadas: [], concluida: false },
     perguntas: { respondidas: [], comPista: [] },
     recompensas: [], // chaves de XP/reputação já concedidas (antiexploração)

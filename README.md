@@ -46,7 +46,8 @@ penalidades, recusa do cliente, salvamento e progressão até o nível máximo.
 5. **Loja e estoque**: compre peças para atender novos pedidos.
 6. **Missão da comunidade** (nível 4): complete o computador da biblioteca escolhendo a peça certa para cada necessidade. A base já vem montada e errar não custa TechCoins.
 7. **Perguntas finais**: depois da missão, ou no nível 5, seis perguntas curtas sobre reconhecer peças, entender funções e resolver problemas. Não valem nota.
-8. **Manual**: livro virtual com páginas sobre o jogo, famílias de peças e cada componente; disponível o tempo todo, sem custo.
+8. **Melhorar a oficina**: use TechCoins para pôr uma placa, um cartaz das famílias, uma prateleira de peças e luzes na bancada. Não muda os consertos.
+9. **Manual**: livro virtual com páginas sobre o jogo, famílias de peças e cada componente; disponível o tempo todo, sem custo.
 
 Na bancada, a primeira resposta incorreta em uma etapa custa até 5 TechCoins e permite tentar de novo. A segunda custa até 10 TechCoins e o cliente encerra o atendimento, sem pagamento nem XP. O saldo nunca fica negativo. Outro cliente aparece com um novo pedido. No tutorial de classificar peças, os dois primeiros erros por peça têm os mesmos custos; depois a função da peça é destacada para revisão. Consultar o manual é gratuito. O XP de um pedido é concedido apenas quando o reparo termina com sucesso.
 
@@ -64,6 +65,9 @@ Na bancada, a primeira resposta incorreta em uma etapa custa até 5 TechCoins e 
 | Conquistas e resumo de aprendizagem | ✅ 6 conquistas |
 | Desafio de montagem do computador | ✅ nível 4 |
 | Perguntas finais, sem nota | ✅ 6 perguntas |
+| Melhorias visuais da oficina | ✅ 4 melhorias |
+| Sons com botão de ligar e desligar | ✅ |
+| Guia docente | ✅ [GUIA_DOCENTE.md](GUIA_DOCENTE.md) |
 | Salvamento local no navegador | ✅ |
 | Interface com perspectiva do técnico na oficina, no celular e na bancada | ✅ primeira versão |
 
@@ -84,7 +88,8 @@ A demo gera clientes e alterna casos pedagógicos escritos pela equipe até o jo
 | Diagnóstico inicial | Três perguntas curtas antes do tutorial. | Depois da demo | Média |
 | Desafio de montagem | Completar um computador básico para a comunidade. | Feito na demo | — |
 | Conteúdo extra | Mais modelos de problemas e personagens. | Depois da demo | Baixa |
-| Arte e apoio | Arte final, mascote, perspectiva visual mais completa, narração opcional e guia docente. | Depois da demo | Baixa |
+| Guia docente, sons e melhorias da oficina | Objetivos, mediação e avaliação para professores; sons opcionais; decoração comprada com TechCoins. | Feito na demo | — |
+| Arte e apoio | Arte final, mascote, perspectiva visual mais completa e narração opcional. | Depois da demo | Baixa |
 | Contas e sincronização | Considerar apenas se houver necessidade de usar o progresso em vários dispositivos; avaliar privacidade antes de projetar. | Fora da demo | Baixa |
 
 O progresso local não acompanha a criança em outro navegador ou dispositivo e pode desaparecer se os dados do navegador forem apagados. A hora mostrada no celular faz parte do cenário. As falas do Bit aparecem letra por letra e os avisos breves somem após 5 segundos; isso não limita o tempo para jogar.
@@ -109,6 +114,7 @@ src/
     conquistas.js       conquistas
     montagem.js         missão de montagem do computador
     perguntas.js        perguntas finais
+    melhorias.js        melhorias visuais da oficina
   logica/             REGRAS do jogo (sem nada de tela, por isso dá para testar)
     estado.js           formato do progresso do jogador
     progressao.js       XP, níveis, reputação
@@ -121,6 +127,7 @@ src/
     conquistas.js       verificar conquistas
     montagem.js         regras da missão de montagem
     perguntas.js        respostas e resumo das perguntas finais
+    melhorias.js        compra das melhorias da oficina
   ui/                 pedaços de interface reutilizáveis
   telas/              uma tela por arquivo (oficina, celular, bancada, loja...)
 ```
@@ -132,6 +139,8 @@ em `src/logica/` e `src/telas/`, e a equipe de design em `styles/` e `assets/`.
 Na oficina, os pontos de trabalho aparecem como objetos sobre a bancada. As telas do celular e da
 bancada narram o que o técnico está fazendo, e a oficina mostra a fila de chamados, os atendimentos
 concluídos e as peças disponíveis.
+
+É professor? Leia o [guia docente](GUIA_DOCENTE.md).
 
 Quer contribuir? Leia o [CONTRIBUTING.md](CONTRIBUTING.md) — tem o passo a passo para
 criar uma peça, um chamado ou uma tela nova.

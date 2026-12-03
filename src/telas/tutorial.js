@@ -133,6 +133,7 @@ function moduloB(app) {
             disabled: !selecionada || Boolean(pendente),
             onClick: () => {
               const r = classificar(estado, selecionada, cat.id);
+              app.som(r.correto ? 'acerto' : 'erro');
               app.ui.feedback = { correto: r.correto, texto: r.mensagem };
               if (r.correto) app.ui.pecaSelecionada = null;
               app.atualizar();

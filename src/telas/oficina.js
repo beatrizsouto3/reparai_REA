@@ -1,6 +1,7 @@
 // Bancada principal: os objetos da cena levam às áreas do jogo.
 
 import { h } from '../ui/h.js';
+import { decoracoesDaOficina } from '../ui/decoracao.js';
 import { chamadosNoCelular, todosConcluidos } from '../logica/chamados.js';
 import { montagemDisponivel } from '../logica/montagem.js';
 import { perguntasLiberadas, perguntaAtual } from '../logica/perguntas.js';
@@ -43,6 +44,7 @@ export function telaOficina(app) {
         h('h1', {}, 'Bancada de trabalho'),
         h('p', {}, orientacao),
       ),
+      h('div', { class: 'bancada-decoracoes' }, decoracoesDaOficina(app)),
       h('nav', { class: 'bancada-objetos', 'aria-label': 'Objetos da bancada de trabalho' },
         objeto('Progresso', `${estado.concluidos.length} consertos`, 'progresso', () => app.ir('conquistas')),
         objeto('Estoque', `${pecasNoEstoque} peças`, 'estoque', () => app.ir('estoque')),
@@ -51,6 +53,7 @@ export function telaOficina(app) {
         objeto('Manual', 'Consultar as peças', 'manual', () => app.abrirManual()),
       ),
       h('p', { class: 'bancada-dica' }, 'Toque em um objeto para explorar a oficina.'),
+      h('button', { type: 'button', class: 'bancada-melhorar', onClick: () => app.ir('melhorias') }, '🎨 Melhorar a oficina'),
     ),
   );
 }

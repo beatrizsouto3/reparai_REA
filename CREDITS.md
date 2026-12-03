@@ -23,6 +23,8 @@ Controle de origem e licença de todos os recursos do Reparaí (seção 21.4 do 
 | Mural de progresso (`assets/cenarios/mural-progresso-recorte.webp` e `mural-progresso-mobile-recorte.webp`) | Imagens geradas para o projeto com ferramenta de geração de imagem | — | Conteúdo autoral do projeto (CC BY-NC-SA 4.0) | Apenas moldura e cortiça, com fundo transparente; informações do progresso feitas em HTML | Sim, à equipe | OK |
 | Fonte da interface | Fonte padrão do sistema operacional (nenhum arquivo de fonte é distribuído) | — | — | — | Não | OK |
 | Emojis da interface (🪙 ⭐ 📱 etc.) | Renderizados pela fonte de emoji do sistema (nenhum arquivo é distribuído) | — | — | — | Não | OK |
+| Sons do jogo (`src/ui/som.js`) | Equipe Reparaí: gerados por código no navegador (Web Audio API), sem arquivos de áudio | — | MIT (código) | Não | Sim, à equipe | OK |
+| Decorações da oficina | Equipe Reparaí: desenhadas em HTML e CSS, com os ícones das peças do projeto | — | MIT (código) e CC BY-NC-SA 4.0 (ícones) | Não | Sim, à equipe | OK |
 | Bibliotecas de código | Nenhuma: HTML, CSS e JavaScript puros | — | — | — | — | OK |
 
 ## Equipe de desenvolvimento

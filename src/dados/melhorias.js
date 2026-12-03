@@ -1,0 +1,35 @@
+export const MELHORIAS = [
+  {
+    id: 'placa',
+    nome: 'Placa da oficina',
+    icone: '🪧',
+    descricao: 'Uma placa de madeira com o nome da oficina.',
+    preco: 60,
+    nivel: 1,
+  },
+  {
+    id: 'cartaz',
+    nome: 'Cartaz das famílias',
+    icone: '📋',
+    descricao: 'Um cartaz na parede. Clique nele para rever as famílias de peças.',
+    preco: 100,
+    nivel: 2,
+  },
+  {
+    id: 'prateleira',
+    nome: 'Prateleira de peças',
+    icone: '🗄️',
+    descricao: 'Cinco peças em exposição. Clique em uma para abrir a página dela no manual.',
+    preco: 150,
+    nivel: 3,
+    pecas: ['teclado', 'mouse', 'cpu', 'ram', 'ssd'],
+  },
+  {
+    id: 'luzes',
+    nome: 'Cordão de luzes',
+    icone: '💡',
+    descricao: 'Luzes coloridas no alto da parede.',
+    preco: 200,
+    nivel: 4,
+  },
+];

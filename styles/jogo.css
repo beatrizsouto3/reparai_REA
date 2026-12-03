@@ -739,3 +739,30 @@ body { background-color: #fff7e9; }
 .perguntas-resumo { display: grid; gap: .5rem; padding: 0; list-style: none; }
 .perguntas-resumo li { display: grid; padding: .6rem .8rem; border-radius: 10px; background: #fff; }
 .quadro-perguntas { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.som-btn { min-height: 34px; padding: .15rem .55rem; border: 1px solid #c9b58c; border-radius: 6px; background: #fffdf6; color: #23423c; font: inherit; font-size: .82rem; font-weight: 650; cursor: pointer; }
+.som-btn:hover { background: #fff; }
+.bancada-melhorar { position: absolute; right: clamp(1rem, 4vw, 4rem); bottom: .8rem; z-index: 3; min-height: 42px; padding: .4rem .9rem; border: 1px solid #a57434; border-radius: 8px; background: #fff3d3; box-shadow: 1px 2px 5px #32241550; color: #34443c; font: inherit; font-weight: 700; cursor: pointer; }
+.bancada-melhorar:hover { background: #fff; }
+.bancada-decoracoes { position: absolute; z-index: 1; top: 50%; left: 50%; width: max(100%, 177.68dvh); height: max(100%, 56.28vw); transform: translate(-50%, -50%); pointer-events: none; }
+.decoracao { position: absolute; transform: translate(-50%, -50%); }
+.decoracao-placa { top: 9%; left: 45.5%; padding: .15em .7em; border: 3px solid #54331d; border-radius: 6px; background: linear-gradient(#a9713f, #8a5729); box-shadow: 0 4px 9px #32241580; color: #fff3d3; font-size: clamp(1rem, 1.7vw, 1.9rem); font-weight: 850; }
+.decoracao-cartaz { top: 31%; left: 45.5%; display: grid; gap: .22em; width: 11.5%; padding: .6em; border: 1px solid #c7b48a; border-radius: 3px; background: #fffaf0; box-shadow: 0 4px 9px #32241570; color: #23423c; font: inherit; font-size: clamp(.62rem, .82vw, .95rem); cursor: pointer; pointer-events: auto; }
+.decoracao-cartaz span { padding: .12em .3em; border-radius: 4px; color: #fff; font-weight: 700; }
+.decoracao-cartaz:hover, .decoracao-cartaz:focus-visible { outline: 2px dashed #f8e4a8; outline-offset: 2px; }
+.decoracao-prateleira { top: 43.5%; left: 31.5%; display: flex; justify-content: space-around; align-items: flex-end; width: 15.5%; padding: 0 .3em .1em; border-bottom: 9px solid #7c4c27; box-shadow: 0 7px 7px -4px #32241580; }
+.decoracao-prateleira button { display: grid; place-items: end center; width: 19%; padding: 0; border: 0; border-radius: 4px; background: transparent; cursor: pointer; pointer-events: auto; }
+.decoracao-prateleira button:hover, .decoracao-prateleira button:focus-visible { background: #fff4bc80; }
+.decoracao-prateleira img { width: 100%; height: auto; }
+.decoracao-luzes { top: 2.5%; left: 66%; display: flex; justify-content: space-between; width: 62%; border-top: 2px solid #3c4a44; }
+.decoracao-luzes span { width: 11px; height: 15px; border-radius: 45% 45% 50% 50%; background: #ffd65c; box-shadow: 0 0 11px #ffd65c; }
+.decoracao-luzes span:nth-child(3n + 1) { background: #ff8a7a; box-shadow: 0 0 11px #ff8a7a; }
+.decoracao-luzes span:nth-child(3n + 2) { background: #7fd6a4; box-shadow: 0 0 11px #7fd6a4; }
+.cartaz-lista { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; padding: 0; list-style: none; }
+.cartaz-lista p { margin: .25rem 0; }
+.tela-melhorias.cena-interna { padding: 4.8rem clamp(1rem, 4vw, 3rem) 2rem; background: linear-gradient(#162d2dcc, #162d2dcc), url('../assets/cenarios/bancada-principal.jpg') center / cover fixed no-repeat; }
+.melhorias-lista { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
+.melhoria { display: flex; gap: 1rem; padding: 1rem; border: 2px solid #d9cfb4; border-radius: 12px; background: #fff; }
+.melhoria.comprada { border-color: #2c7a51; background: #e2f3d9; }
+.melhoria p { margin: 0 0 .7rem; }
+.melhoria small { display: block; margin-top: .5rem; color: #3d544c; }
+.melhoria-icone { font-size: 2.2rem; }

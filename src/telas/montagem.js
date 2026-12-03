@@ -79,6 +79,7 @@ export function telaMontagem(app) {
             disabled: completa || usadas.includes(c.id),
             onClick: () => {
               const r = colocarPeca(estado, atual.id, c.id);
+              app.som(r.correto ? 'acerto' : 'erro');
               app.ui.feedback = { correto: r.correto, texto: r.mensagem };
               if (r.correto) app.ui.vaga = null;
               app.atualizar();
@@ -87,6 +88,7 @@ export function telaMontagem(app) {
           caixaFeedback(app.ui.feedback),
           completa && botao('⚡ Ligar o computador', () => {
             app.ui.recompensa = concluirMontagem(estado);
+            app.som('conclusao');
             app.atualizar();
             window.scrollTo(0, 0);
           }, { tipo: 'sucesso' }),

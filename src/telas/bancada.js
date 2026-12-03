@@ -69,6 +69,7 @@ function dicaDaEtapa(app, chamado, teste) {
 }
 
 function responder(app, resultado) {
+  app.som(resultado.recompensa ? 'conclusao' : resultado.correto ? 'acerto' : 'erro');
   app.ui.feedback = { correto: resultado.correto, texto: resultado.mensagem };
   app.ui.focoTeste = null;
   app.ui.ultimaTecla = null;

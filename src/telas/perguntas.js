@@ -55,6 +55,7 @@ export function telaPerguntas(app) {
       disabled: acertou,
       onClick: () => {
         const r = responderPergunta(estado, pergunta.id, id);
+        app.som(r.correto ? 'acerto' : 'erro');
         app.ui.feedback = { correto: r.correto, texto: r.mensagem };
         if (r.correto) app.ui.respondida = pergunta;
         app.atualizar();

@@ -14,6 +14,8 @@ import { MONTAGEM } from '../src/dados/montagem.js';
 import { PERGUNTAS } from '../src/dados/perguntas.js';
 import { montagemDisponivel, aceitarMontagem, colocarPeca, montagemCompleta, concluirMontagem } from '../src/logica/montagem.js';
 import { perguntasLiberadas, perguntaAtual, responderPergunta, resumoDasPerguntas, recomecarPerguntas } from '../src/logica/perguntas.js';
+import { MELHORIAS } from '../src/dados/melhorias.js';
+import { temMelhoria, comprarMelhoria } from '../src/logica/melhorias.js';
 import { marcarVisto, moduloAConcluido, classificar, revisarClassificacao, moduloBConcluido } from '../src/logica/tutorial.js';
 
 function pronto() {
@@ -294,6 +296,46 @@ test('progresso antigo ganha os campos da montagem e das perguntas', () => {
   const e = mesclarComInicial(antigo);
   assert.equal(e.montagem.concluida, false);
   assert.deepEqual(e.perguntas, { respondidas: [], comPista: [] });
+});
+
+test('melhorias respeitam nível e saldo e são compradas uma só vez', () => {
+  const e = pronto();
+  assert.equal(comprarMelhoria(e, 'luzes').ok, false);
+  assert.equal(e.saldo, 100);
+  assert.ok(comprarMelhoria(e, 'placa').ok);
+  assert.equal(e.saldo, 40);
+  assert.ok(temMelhoria(e, 'placa'));
+  assert.equal(comprarMelhoria(e, 'placa').ok, false);
+  assert.equal(e.saldo, 40);
+  e.xp = 100;
+  assert.equal(comprarMelhoria(e, 'cartaz').ok, false);
+  assert.throws(() => comprarMelhoria(e, 'inexistente'));
+});
+
+test('melhorias não mudam XP, reputação nem estoque', () => {
+  const e = pronto();
+  e.xp = 700;
+  e.saldo = 1000;
+  const estoque = { ...e.estoque };
+  for (const melhoria of MELHORIAS) assert.ok(comprarMelhoria(e, melhoria.id).ok, melhoria.id);
+  assert.deepEqual([e.xp, e.reputacao], [700, 0]);
+  assert.deepEqual(e.estoque, estoque);
+  assert.equal(e.saldo, 1000 - MELHORIAS.reduce((soma, m) => soma + m.preco, 0));
+});
+
+test('gastar tudo em melhorias não deixa o jogador sem pedido possível', () => {
+  const e = pronto();
+  e.saldo = 60;
+  e.estoque = {};
+  assert.ok(comprarMelhoria(e, 'placa').ok);
+  assert.equal(e.saldo, 0);
+  assert.ok(chamadosNoCelular(e).some((c) => c.acao === 'ajustar'));
+});
+
+test('progresso antigo começa sem melhorias', () => {
+  const antigo = criarEstadoInicial();
+  delete antigo.melhorias;
+  assert.deepEqual(mesclarComInicial(antigo).melhorias, []);
 });
 
 test('teste interativo do teclado responde a cada clique e registra a primeira falha', () => {

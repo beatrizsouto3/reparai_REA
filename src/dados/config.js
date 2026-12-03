@@ -34,4 +34,5 @@ export const CONFIG = {
 
   // Chave usada para salvar o progresso no navegador (localStorage).
   chaveSalvamento: 'reparai:progresso:v1',
+  chaveSom: 'reparai:som',
 };
