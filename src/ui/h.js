@@ -15,7 +15,10 @@ export function h(tag, props = {}, ...filhos) {
     } else if (chave === 'class') {
       el.className = valor;
     } else if (chave === 'style' && typeof valor === 'object') {
-      Object.assign(el.style, valor);
+      for (const [regra, conteudo] of Object.entries(valor)) {
+        if (regra.startsWith('--')) el.style.setProperty(regra, conteudo);
+        else el.style[regra] = conteudo;
+      }
     } else {
       el.setAttribute(chave, valor === true ? '' : valor);
     }

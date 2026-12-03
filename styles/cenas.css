@@ -68,7 +68,7 @@ body {
 .feedback,
 .celular,
 .modal,
-.item.vazio { opacity: 1; background: #e7e9e4; }
+.item.vazio { opacity: 1; background: #e7e9e4; color: var(--texto); }
 .familia-btn:disabled {
   opacity: 1;
   background: #e2e8e2 !important;

@@ -12,7 +12,10 @@
 
 import { criarEstadoInicial } from './logica/estado.js';
 import { salvarProgresso, carregarProgresso, apagarProgresso } from './armazenamento.js';
-import { mostrarAviso } from './ui/aviso.js';
+import { encerrarServicoTerminado } from './logica/atendimento.js';
+import { tocarSom } from './ui/som.js';
+import { mostrarAviso, fecharAviso } from './ui/aviso.js';
+import { guardarPosicao, restaurarPosicao, focarTitulo } from './ui/posicao.js';
 import { fecharModal, abrirConfirmacao } from './ui/modal.js';
 import { desenharCabecalho } from './ui/cabecalho.js';
 import { abrirManual } from './telas/manual.js';
@@ -24,6 +27,10 @@ import { telaCelular } from './telas/celular.js';
 import { telaBancada } from './telas/bancada.js';
 import { telaEstoque } from './telas/estoque.js';
 import { telaLoja } from './telas/loja.js';
+import { telaInicial } from './telas/inicial.js';
+import { telaMontagem } from './telas/montagem.js';
+import { telaPerguntas } from './telas/perguntas.js';
+import { telaMelhorias } from './telas/melhorias.js';
 import { telaConquistas } from './telas/conquistas.js';
 import { telaCreditos } from './telas/creditos.js';
 
@@ -35,6 +42,10 @@ const TELAS = {
   bancada: telaBancada,
   estoque: telaEstoque,
   loja: telaLoja,
+  inicial: telaInicial,
+  montagem: telaMontagem,
+  perguntas: telaPerguntas,
+  melhorias: telaMelhorias,
   conquistas: telaConquistas,
   creditos: telaCreditos,
 };
@@ -46,11 +57,14 @@ const app = {
 
   ir(tela) {
     if (!TELAS[tela]) throw new Error(`Tela desconhecida: ${tela}`);
+    if (tela !== 'bancada' && encerrarServicoTerminado(this.estado)) salvarProgresso(this.estado);
     this.tela = tela;
     this.ui = {};
     fecharModal();
+    fecharAviso();
     this.desenhar();
     window.scrollTo(0, 0);
+    focarTitulo();
   },
 
   atualizar() {
@@ -60,9 +74,11 @@ const app = {
 
   desenhar() {
     const proximoAntes = this.estado.proximoChamado;
+    const posicao = guardarPosicao();
     const cabecalho = document.getElementById('cabecalho');
-    cabecalho.replaceChildren(['inicio', 'creditos'].includes(this.tela) ? '' : desenharCabecalho(this));
+    cabecalho.replaceChildren(['inicio', 'inicial', 'creditos'].includes(this.tela) ? '' : desenharCabecalho(this));
     document.getElementById('tela').replaceChildren(TELAS[this.tela](this));
+    restaurarPosicao(posicao);
     if (this.estado.proximoChamado !== proximoAntes) salvarProgresso(this.estado);
   },
 
@@ -74,6 +90,10 @@ const app = {
 
   avisar(texto) {
     mostrarAviso(texto);
+  },
+
+  som(nome) {
+    tocarSom(nome);
   },
 
   confirmar(opcoes) {

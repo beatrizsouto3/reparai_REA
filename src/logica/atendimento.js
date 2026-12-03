@@ -16,15 +16,15 @@ import { consumirPeca, pecasEmEstoque, temPeca } from './estoque.js';
 import { concederXp, concederReputacao, nivelAtual } from './progressao.js';
 import { verificarConquistas } from './conquistas.js';
 
-export function novoAtendimento(chamadoId) {
+export function novoAtendimento(chamadoId, guardado = null) {
   return {
     chamadoId,
     etapa: 'testes',
     testesFeitos: [],
     teclasTestadas: [],
-    erros: { diagnostico: 0, categoria: 0, solucao: 0 },
+    erros: { diagnostico: 0, categoria: 0, solucao: 0, ...guardado?.erros },
     objetivos: [],
-    moedasPerdidas: 0,
+    moedasPerdidas: guardado?.moedasPerdidas ?? 0,
     xpGanho: 0,
     recompensa: null,
   };
@@ -103,6 +103,24 @@ export function testarTecla(estado, tecla) {
 export function pistasSuficientes(estado) {
   const { atendimento, chamado } = atendimentoAtual(estado);
   return chamado.testes.filter((t) => t.decisivo).every((t) => atendimento.testesFeitos.includes(t.id));
+}
+
+export function clienteCitouEquipamento(chamado) {
+  const { nome, sinonimos } = buscarComponente(chamado.componente);
+  const mensagem = chamado.mensagem.toLowerCase();
+  return [nome, ...sinonimos].some((termo) => mensagem.includes(termo.toLowerCase()));
+}
+
+export function tituloDaBancada(estado) {
+  const { atendimento, chamado } = atendimentoAtual(estado);
+  if (atendimento.etapa === 'testes') return `Computador de ${chamado.cliente}`;
+  if (['concluido', 'recusado'].includes(atendimento.etapa)) return `Serviço de ${chamado.cliente}`;
+  return `Na mesa: ${buscarComponente(chamado.componente).nome}`;
+}
+
+export function fotoMostraEquipamento(estado) {
+  const { atendimento, chamado } = atendimentoAtual(estado);
+  return atendimento.etapa !== 'testes' || clienteCitouEquipamento(chamado);
 }
 
 // Etapa 1: qual peça está envolvida no problema?
@@ -218,12 +236,28 @@ export function finalizarAtendimento(estado) {
   if (id && ['concluido', 'recusado'].includes(estado.atendimento.etapa)) {
     estado.chamadosDisponiveis = estado.chamadosDisponiveis.filter((c) => c.id !== id);
     if (estado.chamadoTutorial?.id === id) estado.chamadoTutorial = null;
+    delete estado.tentativasGuardadas[id];
   }
   estado.atendimento = null;
 }
 
+export function encerrarServicoTerminado(estado) {
+  if (!['concluido', 'recusado'].includes(estado.atendimento?.etapa)) return false;
+  finalizarAtendimento(estado);
+  return true;
+}
+
 // Desiste do chamado: nenhuma peça é gasta e o pedido volta ao celular.
 export function cancelarAtendimento(estado) {
-  if (estado.atendimento?.etapa === 'concluido') return;
+  const { atendimento } = estado;
+  if (!atendimento || atendimento.etapa === 'concluido') return;
+  if (atendimento.etapa === 'recusado') {
+    finalizarAtendimento(estado);
+    return;
+  }
+  estado.tentativasGuardadas[atendimento.chamadoId] = {
+    erros: { ...atendimento.erros },
+    moedasPerdidas: atendimento.moedasPerdidas,
+  };
   estado.atendimento = null;
 }

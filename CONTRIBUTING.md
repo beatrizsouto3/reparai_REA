@@ -34,7 +34,7 @@ botão na tela (telas/loja.js)
 ### Adicionar uma peça nova
 
 1. Em `src/dados/componentes.js`, copie um bloco e troque `id`, `nome`, `categoria`, `funcao`,
-   `exemplo`, `preco` e `nivelLoja`.
+   `exemplo`, `onde` e `observar` (textos do manual), `preco` e `nivelLoja`.
 2. Desenhe o ícone em `assets/componentes/<id>.svg` (64×64, formas simples). Se usar arte de
    outra pessoa, ela precisa ter licença aberta e ser registrada no `CREDITS.md`.
 3. Pronto: a peça aparece sozinha no tutorial, manual, estoque, loja e bancada.
@@ -49,6 +49,7 @@ Em `src/dados/chamados.js`, copie um bloco e ajuste. Exemplo:
 
 Cada bloco é um **modelo de problema**. O jogo sorteia o modelo e cria um novo identificador,
 nome de cliente e origem para cada pedido. O campo `cliente` do modelo serve apenas como exemplo.
+Se a mensagem contar como a pessoa conheceu a oficina, use `origemFixa: true` para a origem não ser sorteada.
 
 ```js
 {
@@ -72,6 +73,11 @@ Cuidados pedagógicos (seções 8.3 e 9):
 
 - Marque `decisivo: true` no teste que **confirma** o problema. O aluno só consegue diagnosticar
   depois de fazer esse teste, então ele nunca "chuta" a peça.
+- O resultado conta o que foi **observado** ("com um fone, o som aparece"). Não escreva a conclusão
+  ("as caixas estão com defeito"): quem conclui é o aluno.
+- O jogo sorteia a ordem dos testes. Escreva cada um para fazer sentido em qualquer posição.
+- `foto: 'ssd'` mostra a foto de outra peça durante o teste. Use só em testes que descartam uma hipótese.
+- `nivelMinimo: 4` marca um caso difícil: ele passa na frente dos outros no nível 4.
 - Sintomas como "sem som", "sem imagem" e "lento" têm várias causas: inclua testes que
   descartam outras possibilidades.
 - Linguagem curta, de 5º ano. Nada de reparo elétrico real.

@@ -6,9 +6,21 @@ import { nivelAtual, concederXp } from '../src/logica/progressao.js';
 import { quantidade, consumirPeca } from '../src/logica/estoque.js';
 import { comprar } from '../src/logica/loja.js';
 import { chamadosNoCelular, aceitarChamado, adiarChamado, garantirChamadoTutorial, todosConcluidos } from '../src/logica/chamados.js';
-import { novoAtendimento, fazerTeste, testarTecla, escolherDiagnostico, escolherCategoria, escolherSolucao, cancelarAtendimento, finalizarAtendimento } from '../src/logica/atendimento.js';
+import { novoAtendimento, fazerTeste, testarTecla, escolherDiagnostico, escolherCategoria, escolherSolucao, cancelarAtendimento, finalizarAtendimento, clienteCitouEquipamento, tituloDaBancada, fotoMostraEquipamento, encerrarServicoTerminado } from '../src/logica/atendimento.js';
 import { CHAMADOS, buscarChamado } from '../src/dados/chamados.js';
 import { buscarComponente, COMPONENTES } from '../src/dados/componentes.js';
+import { ROSTOS, FALAS_FINAIS } from '../src/dados/clientes.js';
+import { tracosDoCliente, falaFinalDoCliente } from '../src/logica/clientes.js';
+import { dicasDaEtapa, pedirDica } from '../src/logica/dicas.js';
+import { PERGUNTAS_INICIAIS } from '../src/dados/inicial.js';
+import { inicialPendente, proximaInicial, responderInicial, pularInicial, acertosIniciais, inicialCompleta, podeCompararInicial } from '../src/logica/inicial.js';
+import { gerarNovoChamado, ehCasoDificil } from '../src/logica/geracao.js';
+import { MONTAGEM } from '../src/dados/montagem.js';
+import { PERGUNTAS } from '../src/dados/perguntas.js';
+import { montagemDisponivel, aceitarMontagem, colocarPeca, montagemCompleta, concluirMontagem } from '../src/logica/montagem.js';
+import { perguntasLiberadas, perguntaAtual, responderPergunta, resumoDasPerguntas, recomecarPerguntas } from '../src/logica/perguntas.js';
+import { MELHORIAS } from '../src/dados/melhorias.js';
+import { temMelhoria, comprarMelhoria } from '../src/logica/melhorias.js';
 import { marcarVisto, moduloAConcluido, classificar, revisarClassificacao, moduloBConcluido } from '../src/logica/tutorial.js';
 
 function pronto() {
@@ -157,6 +169,346 @@ test('cancelar atendimento não gasta peça e mantém o pedido', () => {
   assert.ok(chamadosNoCelular(e).some((c) => c.id === chamado.id));
 });
 
+test('cancelar e aceitar de novo mantém os erros já cometidos', () => {
+  const e = pronto();
+  e.estoque = Object.fromEntries(COMPONENTES.map((c) => [c.id, 2]));
+  const chamado = chamadosNoCelular(e)[0];
+  const errado = COMPONENTES.find((c) => c.id !== chamado.componente).id;
+  aceitarChamado(e, chamado.id);
+  for (const teste of chamado.testes) fazerTeste(e, teste.id);
+  assert.equal(escolherDiagnostico(e, errado).recusado, false);
+  cancelarAtendimento(e);
+  const salvo = mesclarComInicial(JSON.parse(JSON.stringify(e)));
+  assert.ok(aceitarChamado(salvo, chamado.id).ok);
+  for (const teste of chamado.testes) fazerTeste(salvo, teste.id);
+  assert.equal(escolherDiagnostico(salvo, errado).recusado, true);
+  cancelarAtendimento(salvo);
+  assert.ok(!chamadosNoCelular(salvo).some((c) => c.id === chamado.id));
+  assert.deepEqual(salvo.tentativasGuardadas, {});
+});
+
+test('serviço terminado é encerrado ao sair da bancada', () => {
+  const e = pronto();
+  e.estoque = Object.fromEntries(COMPONENTES.map((c) => [c.id, 2]));
+  const chamado = chamadosNoCelular(e)[0];
+  aceitarChamado(e, chamado.id);
+  assert.equal(encerrarServicoTerminado(e), false);
+  for (const teste of chamado.testes) fazerTeste(e, teste.id);
+  const errado = COMPONENTES.find((c) => c.id !== chamado.componente).id;
+  escolherDiagnostico(e, errado);
+  escolherDiagnostico(e, errado);
+  assert.equal(encerrarServicoTerminado(e), true);
+  assert.equal(e.atendimento, null);
+  assert.ok(!chamadosNoCelular(e).some((c) => c.id === chamado.id));
+});
+
+test('origem do cliente combina com a mensagem', () => {
+  for (const [id, origem] of [['C003', 'indicacao'], ['C005', 'comercio_local'], ['C007', 'indicacao'], ['C008', 'comercio_local']]) {
+    for (const sorteio of [0, 0.5, 0.99]) {
+      assert.equal(gerarNovoChamado(pronto(), { modeloId: id }, () => sorteio).origem, origem, id);
+    }
+  }
+});
+
+test('todas as peças têm os textos usados no manual', () => {
+  for (const componente of COMPONENTES) {
+    for (const campo of ['funcao', 'exemplo', 'onde', 'observar']) assert.ok(componente[campo], `${componente.id}: ${campo}`);
+  }
+});
+
+test('montagem abre no nível 4 e só pode ser concluída completa', () => {
+  const e = pronto();
+  e.xp = 449;
+  assert.equal(montagemDisponivel(e), false);
+  assert.equal(aceitarMontagem(e).ok, false);
+  e.xp = 450;
+  assert.equal(montagemDisponivel(e), true);
+  assert.ok(aceitarMontagem(e).ok);
+  const antes = { ...e.estoque };
+  const saldo = e.saldo;
+  assert.equal(colocarPeca(e, 'escrever', 'microfone').correto, false);
+  assert.equal(e.saldo, saldo);
+  assert.equal(concluirMontagem(e), null);
+  for (const vaga of MONTAGEM.vagas) assert.ok(colocarPeca(e, vaga.id, vaga.componente).correto, vaga.id);
+  assert.ok(montagemCompleta(e));
+  assert.deepEqual(e.estoque, antes);
+});
+
+test('montagem dá a recompensa uma única vez', () => {
+  const e = pronto();
+  e.xp = 450;
+  aceitarMontagem(e);
+  for (const vaga of MONTAGEM.vagas) colocarPeca(e, vaga.id, vaga.componente);
+  const recompensa = concluirMontagem(e);
+  assert.deepEqual([recompensa.moedas, recompensa.xp, recompensa.reputacao], [180, 50, 10]);
+  assert.deepEqual([e.saldo, e.xp, e.reputacao], [280, 500, 10]);
+  assert.ok(e.conquistas.includes('computador_completo'));
+  assert.equal(concluirMontagem(e), null);
+  assert.equal(montagemDisponivel(e), false);
+  assert.equal(e.saldo, 280);
+});
+
+test('montagem continua disponível no nível 5', () => {
+  const e = pronto();
+  e.xp = 720;
+  assert.ok(todosConcluidos(e));
+  assert.deepEqual(chamadosNoCelular(e), []);
+  assert.equal(montagemDisponivel(e), true);
+});
+
+test('montagem cobre os grupos pedidos na proposta', () => {
+  const grupos = MONTAGEM.vagas.map((v) => buscarComponente(v.componente).categoria);
+  for (const grupo of ['entrada', 'saida', 'processamento', 'armazenamento', 'memoria', 'conexao']) assert.ok(grupos.includes(grupo), grupo);
+  assert.equal(new Set(MONTAGEM.vagas.map((v) => v.componente)).size, MONTAGEM.vagas.length);
+});
+
+test('perguntas finais dão pista, aceitam nova tentativa e não mudam moedas nem XP', () => {
+  const e = pronto();
+  assert.equal(perguntasLiberadas(e), false);
+  e.xp = 700;
+  assert.equal(perguntasLiberadas(e), true);
+  const { saldo, xp } = e;
+  const primeira = perguntaAtual(e);
+  const errada = primeira.opcoes.find((o) => o !== primeira.correta);
+  assert.equal(responderPergunta(e, primeira.id, errada).correto, false);
+  assert.equal(perguntaAtual(e).id, primeira.id);
+  for (const p of PERGUNTAS) assert.ok(responderPergunta(e, p.id, p.correta).correto);
+  assert.equal(perguntaAtual(e), null);
+  assert.deepEqual([e.saldo, e.xp], [saldo, xp]);
+  const { temas, revisar } = resumoDasPerguntas(e);
+  assert.deepEqual(revisar, [primeira.correta]);
+  assert.equal(temas.reduce((soma, t) => soma + t.deCara, 0), PERGUNTAS.length - 1);
+  recomecarPerguntas(e);
+  assert.equal(perguntaAtual(e).id, primeira.id);
+});
+
+test('perguntas finais são válidas e variam o lugar da resposta', () => {
+  assert.ok(PERGUNTAS.length >= 4 && PERGUNTAS.length <= 6);
+  assert.equal(new Set(PERGUNTAS.map((p) => p.tema)).size, 3);
+  for (const p of PERGUNTAS) {
+    assert.ok(p.opcoes.includes(p.correta), p.id);
+    assert.equal(new Set(p.opcoes).size, p.opcoes.length, p.id);
+    for (const id of p.opcoes) buscarComponente(id);
+    if (p.imagem) assert.ok(!p.descricaoImagem.toLowerCase().includes(buscarComponente(p.correta).nome.toLowerCase()), p.id);
+  }
+  assert.equal(new Set(PERGUNTAS.map((p) => p.opcoes.indexOf(p.correta))).size, 3);
+});
+
+test('progresso antigo ganha os campos da montagem e das perguntas', () => {
+  const antigo = criarEstadoInicial();
+  delete antigo.montagem;
+  delete antigo.perguntas;
+  const e = mesclarComInicial(antigo);
+  assert.equal(e.montagem.concluida, false);
+  assert.deepEqual(e.perguntas, { respondidas: [], comPista: [] });
+});
+
+test('melhorias respeitam nível e saldo e são compradas uma só vez', () => {
+  const e = pronto();
+  assert.equal(comprarMelhoria(e, 'luzes').ok, false);
+  assert.equal(e.saldo, 100);
+  assert.ok(comprarMelhoria(e, 'placa').ok);
+  assert.equal(e.saldo, 40);
+  assert.ok(temMelhoria(e, 'placa'));
+  assert.equal(comprarMelhoria(e, 'placa').ok, false);
+  assert.equal(e.saldo, 40);
+  e.xp = 100;
+  assert.equal(comprarMelhoria(e, 'cartaz').ok, false);
+  assert.throws(() => comprarMelhoria(e, 'inexistente'));
+});
+
+test('melhorias não mudam XP, reputação nem estoque', () => {
+  const e = pronto();
+  e.xp = 700;
+  e.saldo = 1000;
+  const estoque = { ...e.estoque };
+  for (const melhoria of MELHORIAS) assert.ok(comprarMelhoria(e, melhoria.id).ok, melhoria.id);
+  assert.deepEqual([e.xp, e.reputacao], [700, 0]);
+  assert.deepEqual(e.estoque, estoque);
+  assert.equal(e.saldo, 1000 - MELHORIAS.reduce((soma, m) => soma + m.preco, 0));
+});
+
+test('gastar tudo em melhorias não deixa o jogador sem pedido possível', () => {
+  const e = pronto();
+  e.saldo = 60;
+  e.estoque = {};
+  assert.ok(comprarMelhoria(e, 'placa').ok);
+  assert.equal(e.saldo, 0);
+  assert.ok(chamadosNoCelular(e).some((c) => c.acao === 'ajustar'));
+});
+
+test('progresso antigo começa sem melhorias', () => {
+  const antigo = criarEstadoInicial();
+  delete antigo.melhorias;
+  assert.deepEqual(mesclarComInicial(antigo).melhorias, []);
+});
+
+test('teste decisivo mostra a pista sem dizer a resposta', () => {
+  for (const chamado of CHAMADOS) {
+    const decisivo = chamado.testes.find((t) => t.decisivo);
+    const texto = `${decisivo.nome} ${decisivo.resultado}`.toLowerCase();
+    assert.ok(!/defeito|problema está/.test(texto), chamado.id);
+    assert.ok(!decisivo.foto, chamado.id);
+    if (clienteCitouEquipamento(chamado)) continue;
+    const { nome, sinonimos } = buscarComponente(chamado.componente);
+    const palavras = nome.split(/[ ()]/).filter((p) => p.length > 3 || (p.length > 2 && p === p.toUpperCase()));
+    for (const termo of [nome, ...sinonimos, ...palavras]) {
+      assert.ok(!` ${texto.replace(/[^a-zà-ú]+/g, ' ')} `.includes(` ${termo.toLowerCase()} `), `${chamado.id}: ${termo}`);
+    }
+  }
+});
+
+test('teste decisivo muda de lugar a cada pedido', () => {
+  const lugares = new Set();
+  for (let i = 0; i < 200; i += 1) {
+    const chamado = gerarNovoChamado(pronto(), { modeloId: 'C010' });
+    assert.equal(chamado.testes.length, buscarChamado('C010').testes.length);
+    lugares.add(chamado.testes.findIndex((t) => t.decisivo));
+  }
+  assert.deepEqual([...lugares].sort(), [0, 1, 2]);
+});
+
+test('nível 4 traz casos difíceis primeiro e os níveis anteriores não', () => {
+  const dificeis = CHAMADOS.filter(ehCasoDificil);
+  assert.ok(dificeis.length >= 6);
+  for (const chamado of dificeis) assert.ok(chamado.testes.length >= 3, chamado.id);
+  const antes = pronto();
+  antes.xp = 449;
+  antes.reputacao = 50;
+  assert.ok(!chamadosNoCelular(antes).some(ehCasoDificil));
+  antes.xp = 450;
+  antes.reputacao = 60;
+  assert.ok(ehCasoDificil(chamadosNoCelular(antes)[0]));
+});
+
+test('casos difíceis podem ser resolvidos até o fim', () => {
+  for (const modelo of CHAMADOS.filter(ehCasoDificil)) {
+    const e = pronto();
+    e.xp = 450;
+    e.estoque = Object.fromEntries(COMPONENTES.map((c) => [c.id, 1]));
+    const chamado = gerarNovoChamado(e, { modeloId: modelo.id });
+    e.chamadosDisponiveis.push(chamado);
+    const recompensa = resolver(e, chamado.id);
+    assert.deepEqual([recompensa.moedas, recompensa.xp], [modelo.pagamento, 45], modelo.id);
+  }
+});
+
+test('perguntas iniciais podem ser puladas e não mudam o jogo', () => {
+  const e = criarEstadoInicial();
+  assert.equal(inicialPendente(e), true);
+  pularInicial(e);
+  assert.equal(inicialPendente(e), false);
+  assert.equal(podeCompararInicial(e), false);
+  const familias = PERGUNTAS_INICIAIS.map((p) => buscarComponente(p.correta).categoria);
+  assert.deepEqual(familias, ['entrada', 'saida', 'armazenamento']);
+  for (const p of PERGUNTAS_INICIAIS) {
+    assert.ok(p.opcoes.includes(p.correta), p.id);
+    assert.equal(p.opcoes.filter((id) => buscarComponente(id).categoria === buscarComponente(p.correta).categoria).length, 1, p.id);
+  }
+});
+
+test('perguntas iniciais permitem comparar antes e depois', () => {
+  const e = criarEstadoInicial();
+  const { saldo, xp } = e;
+  while (proximaInicial(e, 'antes')) responderInicial(e, 'antes', proximaInicial(e, 'antes').id, 'nao_sei');
+  assert.equal(inicialPendente(e), false);
+  assert.equal(acertosIniciais(e, 'antes'), 0);
+  assert.equal(podeCompararInicial(e), false);
+  e.tutorial.concluido = true;
+  e.xp = 700;
+  for (const p of PERGUNTAS) responderPergunta(e, p.id, p.correta);
+  assert.equal(podeCompararInicial(e), true);
+  const salvo = mesclarComInicial(JSON.parse(JSON.stringify(e)));
+  while (proximaInicial(salvo, 'depois')) {
+    const pergunta = proximaInicial(salvo, 'depois');
+    responderInicial(salvo, 'depois', pergunta.id, pergunta.correta);
+  }
+  assert.equal(inicialCompleta(salvo, 'depois'), true);
+  assert.deepEqual([acertosIniciais(salvo, 'antes'), acertosIniciais(salvo, 'depois')], [0, PERGUNTAS_INICIAIS.length]);
+  assert.deepEqual([salvo.saldo, xp], [saldo, 0]);
+});
+
+test('quem já começou o tutorial não recebe as perguntas iniciais', () => {
+  const antigo = criarEstadoInicial();
+  delete antigo.inicial;
+  antigo.tutorial.vistos = ['monitor'];
+  assert.equal(inicialPendente(mesclarComInicial(antigo)), false);
+  assert.equal(inicialPendente(pronto()), false);
+});
+
+test('dicas do Bit acompanham a etapa e não dizem o nome da peça', () => {
+  for (const modelo of CHAMADOS.filter((c) => !c.tutorial && !c.repetivel)) {
+    const e = pronto();
+    e.xp = 450;
+    e.estoque = Object.fromEntries(COMPONENTES.map((c) => [c.id, 1]));
+    const chamado = gerarNovoChamado(e, { modeloId: modelo.id });
+    e.chamadosDisponiveis.push(chamado);
+    assert.ok(aceitarChamado(e, chamado.id).ok);
+    const nome = buscarComponente(chamado.componente).nome;
+    const conferir = () => {
+      const dicas = dicasDaEtapa(e);
+      assert.ok(dicas.length > 0, modelo.id);
+      for (const dica of dicas) assert.ok(!dica.includes(nome), `${modelo.id}: ${dica}`);
+    };
+    conferir();
+    for (const teste of chamado.testes) {
+      fazerTeste(e, teste.id);
+      if (clienteCitouEquipamento(chamado) === false) conferir();
+    }
+    escolherDiagnostico(e, chamado.componente);
+    assert.equal(dicasDaEtapa(e).length, 2, modelo.id);
+    escolherCategoria(e, buscarComponente(chamado.componente).categoria);
+    const peca = buscarComponente(chamado.pecaSolucao ?? chamado.componente).nome;
+    for (const dica of dicasDaEtapa(e)) assert.ok(!dica.includes(peca), `${modelo.id}: ${dica}`);
+  }
+});
+
+test('dica fica mais direta ao pedir de novo e não custa nada', () => {
+  const e = pronto();
+  const chamado = { ...buscarChamado('C010'), id: 'G-dica' };
+  e.estoque.cpu = 1;
+  e.chamadosDisponiveis.push(chamado);
+  assert.ok(aceitarChamado(e, chamado.id).ok);
+  for (const teste of chamado.testes) fazerTeste(e, teste.id);
+  const { saldo, xp, reputacao } = e;
+  const primeira = pedirDica(e, 0);
+  const segunda = pedirDica(e, 1);
+  assert.notEqual(primeira, segunda);
+  assert.equal(pedirDica(e, 9), segunda);
+  assert.deepEqual([e.saldo, e.xp, e.reputacao], [saldo, xp, reputacao]);
+  assert.equal(e.estatisticas.dicas, 3);
+  assert.equal(pedirDica(pronto(), 0), null);
+});
+
+test('rosto do cliente é sempre o mesmo e varia entre clientes', () => {
+  assert.deepEqual(tracosDoCliente('Ana Lima'), tracosDoCliente('Ana Lima'));
+  const nomes = Array.from({ length: 60 }, (_, i) => `Cliente ${i}`);
+  const rostos = new Set(nomes.map((n) => JSON.stringify(tracosDoCliente(n))));
+  assert.ok(rostos.size >= 55, String(rostos.size));
+  for (const traco of ['pele', 'cabelo', 'roupa', 'penteado', 'oculos']) {
+    assert.ok(new Set(nomes.map((n) => tracosDoCliente(n)[traco])).size >= 2, traco);
+  }
+});
+
+test('cabelo e pele do cliente têm contraste', () => {
+  const luz = (cor) => [1, 3, 5].map((i) => parseInt(cor.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+    .reduce((soma, c, i) => soma + c * [0.2126, 0.7152, 0.0722][i], 0);
+  for (const pele of ROSTOS.peles) {
+    for (const cabelo of pele.cabelos) {
+      const [clara, escura] = [luz(pele.cor), luz(cabelo)].sort((a, b) => b - a);
+      assert.ok((clara + 0.05) / (escura + 0.05) >= 1.8, `${pele.cor} ${cabelo}`);
+    }
+  }
+});
+
+test('cliente agradece ou se despede de acordo com o serviço', () => {
+  for (const chamado of CHAMADOS) {
+    assert.ok(FALAS_FINAIS[chamado.acao].includes(falaFinalDoCliente(chamado, false)), chamado.id);
+    assert.ok(FALAS_FINAIS.recusado.includes(falaFinalDoCliente(chamado, true)), chamado.id);
+  }
+});
+
 test('teste interativo do teclado responde a cada clique e registra a primeira falha', () => {
   const e = pronto();
   const chamado = chamadosNoCelular(e).find((c) => c.modeloId === 'C001')
@@ -219,6 +571,22 @@ test('ajuste só conclui casos de conexão solta ou configuração, em todos os 
     assert.equal(resultado.correto, chamado.acao === 'ajustar', chamado.id);
     assert.equal(e.atendimento.etapa, chamado.acao === 'ajustar' ? 'concluido' : 'solucao', chamado.id);
     assert.deepEqual(e.estoque, antes, chamado.id);
+  }
+});
+
+test('título e foto não entregam a peça antes do diagnóstico', () => {
+  for (const chamado of CHAMADOS) {
+    const e = pronto();
+    e.atendimento = novoAtendimento(chamado.id);
+    const nome = buscarComponente(chamado.componente).nome;
+    assert.ok(!tituloDaBancada(e).includes(nome), chamado.id);
+    assert.equal(fotoMostraEquipamento(e), clienteCitouEquipamento(chamado), chamado.id);
+    for (const teste of chamado.testes) fazerTeste(e, teste.id);
+    assert.ok(escolherDiagnostico(e, chamado.componente).correto, chamado.id);
+    assert.ok(tituloDaBancada(e).includes(nome), chamado.id);
+  }
+  for (const id of ['C004', 'C005', 'C006', 'C008', 'C009', 'C010', 'C013', 'C014', 'C015', 'C016', 'C017', 'C018']) {
+    assert.equal(clienteCitouEquipamento(buscarChamado(id)), false, id);
   }
 });
 

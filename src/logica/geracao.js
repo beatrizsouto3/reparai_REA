@@ -1,6 +1,7 @@
 // Monta pedidos novos a partir de casos pedagógicos escritos pela equipe.
 // Sorteia a ordem dos casos e os clientes; não inventa diagnósticos sem pistas.
 
+import { CONFIG } from '../dados/config.js';
 import { CHAMADOS, ORIGENS } from '../dados/chamados.js';
 import { buscarComponente } from '../dados/componentes.js';
 import { nivelAtual } from './progressao.js';
@@ -13,6 +14,19 @@ const ORIGENS_IDS = Object.keys(ORIGENS).filter((id) => id !== 'cliente_recorren
 
 function sortear(lista, aleatorio) {
   return lista[Math.floor(aleatorio() * lista.length)];
+}
+
+function embaralhar(lista, aleatorio) {
+  const copia = [...lista];
+  for (let i = copia.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(aleatorio() * (i + 1));
+    [copia[i], copia[j]] = [copia[j], copia[i]];
+  }
+  return copia;
+}
+
+export function ehCasoDificil(chamado) {
+  return chamado.nivelMinimo >= CONFIG.nivelCasosDificeis;
 }
 
 function novoNome(estado, aleatorio) {
@@ -38,7 +52,9 @@ export function gerarNovoChamado(estado, { tutorial = false, modeloId = null } =
     possiveis = elegiveis;
   }
   const outros = possiveis.filter((c) => c.id !== estado.ultimoModelo && !estado.chamadosDisponiveis.some((p) => p.modeloId === c.id));
-  const modelo = modeloId ? MODELOS.find((c) => c.id === modeloId) : sortear(outros.length ? outros : possiveis, aleatorio);
+  const dificeis = outros.filter(ehCasoDificil);
+  const candidatos = [dificeis, outros, possiveis].find((lista) => lista.length);
+  const modelo = modeloId ? MODELOS.find((c) => c.id === modeloId) : sortear(candidatos, aleatorio);
   if (!modelo) throw new Error(`Modelo de chamado desconhecido: ${modeloId}`);
 
   estado.modelosUsados.push(modelo.id);
@@ -49,7 +65,8 @@ export function gerarNovoChamado(estado, { tutorial = false, modeloId = null } =
     id: `G${estado.proximoChamado++}`,
     modeloId: modelo.id,
     cliente: novoNome(estado, aleatorio),
-    origem: sortear(ORIGENS_IDS, aleatorio),
+    testes: embaralhar(modelo.testes, aleatorio),
+    origem: modelo.origemFixa ? modelo.origem : sortear(ORIGENS_IDS, aleatorio),
     tutorial,
     repetivel: false,
     dicas: tutorial ? {

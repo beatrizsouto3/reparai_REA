@@ -27,11 +27,17 @@ export function criarEstadoInicial() {
     nomesUsados: [],
     ultimoModelo: null,
     adiados: [], // ids adiados, na ordem em que foram adiados
+    tentativasGuardadas: {},
     atendimento: null, // chamado aberto na bancada (ver logica/atendimento.js)
+    melhorias: [],
+    montagem: { aceita: false, colocadas: [], concluida: false },
+    perguntas: { respondidas: [], comPista: [] },
+    inicial: { feito: false, antes: {}, depois: {} },
     recompensas: [], // chaves de XP/reputação já concedidas (antiexploração)
     conquistas: [],
     estatisticas: {
       consultasManual: 0,
+      dicas: 0,
       diagnosticos: 0,
       tentativasErradas: 0,
       atendimentos: 0,
@@ -51,6 +57,9 @@ export function mesclarComInicial(salvo) {
     tutorial: { ...base.tutorial, ...salvo.tutorial },
     estoque: { ...salvo.estoque },
     estatisticas: { ...base.estatisticas, ...salvo.estatisticas },
+    montagem: { ...base.montagem, ...salvo.montagem },
+    perguntas: { ...base.perguntas, ...salvo.perguntas },
+    inicial: { ...base.inicial, ...salvo.inicial },
     atendimento: salvo.atendimento ? {
       objetivos: salvo.atendimento.objetivos ?? [
         ...(['categoria', 'solucao', 'concluido'].includes(salvo.atendimento.etapa) ? ['interpretarTeste'] : []),

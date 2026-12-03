@@ -2,15 +2,17 @@
 // As regras de pontuação, diagnóstico e reparo continuam em logica/atendimento.js.
 
 import { h } from '../ui/h.js';
-import { botao, iconePeca, seloCategoria } from '../ui/componentes.js';
+import { botao, iconePeca, seloCategoria, avatarCliente, falaDoBit } from '../ui/componentes.js';
 import { COMPONENTES, buscarComponente } from '../dados/componentes.js';
 import { LISTA_CATEGORIAS } from '../dados/categorias.js';
 import { buscarChamado } from '../dados/chamados.js';
+import { dicasDaEtapa, pedirDica } from '../logica/dicas.js';
+import { falaFinalDoCliente } from '../logica/clientes.js';
 import { nivelAtual } from '../logica/progressao.js';
 import {
   fazerTeste, testarTecla, testeFoiFeito, pistasSuficientes,
   escolherDiagnostico, escolherCategoria, opcoesDeSolucao, escolherSolucao,
-  finalizarAtendimento, cancelarAtendimento,
+  finalizarAtendimento, cancelarAtendimento, tituloDaBancada, fotoMostraEquipamento,
 } from '../logica/atendimento.js';
 
 const TECLAS = [
@@ -19,9 +21,13 @@ const TECLAS = [
   ['Z', 32, 84], ['X', 54, 84], ['C', 76, 84],
 ];
 
+const FOTO_COMPUTADOR = 'assets/cenarios/bancada.jpg';
+
 const PASSOS = { testes: '1 · Investigar', categoria: '2 · Classificar', solucao: '3 · Consertar' };
 
-function imagemDoCaso(chamado, teste) {
+function imagemDoCaso(chamado, teste, mostraEquipamento) {
+  if (teste?.foto) return `assets/reparos/${teste.foto}.jpg`;
+  if (!mostraEquipamento) return FOTO_COMPUTADOR;
   if (chamado.pecaSolucao === 'cabo_usb') return teste?.id === 'cabo_usb' ? 'assets/reparos/cabo-usb-danificado.jpg' : 'assets/reparos/teclado-cabo-solto-mesa.jpg';
   if (chamado.pecaSolucao === 'cabo_hdmi') return teste?.id === 'cabo_hdmi' ? 'assets/reparos/cabo-hdmi-danificado.jpg' : 'assets/reparos/monitor.jpg';
   if (chamado.componente === 'teclado') {
@@ -32,10 +38,6 @@ function imagemDoCaso(chamado, teste) {
   if (chamado.componente === 'monitor' && /rach|quebr/i.test(chamado.mensagem)) return 'assets/reparos/monitor-rachado.jpg';
   if (chamado.componente === 'monitor' && teste?.id === 'cabo_video' && chamado.acao === 'ajustar') return 'assets/reparos/monitor-cabo-solto.jpg';
   if (chamado.componente === 'mouse') return chamado.acao === 'ajustar' ? 'assets/reparos/mouse.jpg' : 'assets/reparos/mouse-conectado.jpg';
-  if (chamado.componente === 'ram' && teste?.id === 'espaco') return 'assets/reparos/ssd.jpg';
-  if (chamado.componente === 'ram' && teste?.id === 'teste_cpu') return 'assets/reparos/cpu.jpg';
-  if (chamado.componente === 'cpu' && teste?.id === 'memoria') return 'assets/reparos/ram.jpg';
-  if (chamado.componente === 'cpu' && teste?.id === 'armazenamento') return 'assets/reparos/ssd.jpg';
   return `assets/reparos/${chamado.componente}.jpg`;
 }
 
@@ -63,26 +65,58 @@ function dicaDaEtapa(app, chamado, teste) {
   return chamado.dicas?.solucao ?? 'Use as observações dos testes para decidir entre ajustar e usar uma peça do estoque.';
 }
 
+function etapaDaDica(estado) {
+  const { etapa, testesFeitos } = estado.atendimento;
+  return `${etapa}:${testesFeitos.length}`;
+}
+
+function dicaVisivel(app) {
+  return app.ui.dica?.etapa === etapaDaDica(app.estado) ? app.ui.dica : null;
+}
+
+function mostrarDica(app) {
+  const grau = (dicaVisivel(app)?.grau ?? -1) + 1;
+  app.ui.dica = { etapa: etapaDaDica(app.estado), grau, texto: pedirDica(app.estado, grau) };
+  app.atualizar();
+}
+
 function responder(app, resultado) {
+  app.som(resultado.recompensa ? 'conclusao' : resultado.correto ? 'acerto' : 'erro');
   app.ui.feedback = { correto: resultado.correto, texto: resultado.mensagem };
   app.ui.focoTeste = null;
   app.ui.ultimaTecla = null;
   app.ui.escolhendoDiagnostico = false;
+  const [primeiraDica] = resultado.correto || resultado.recusado ? [] : dicasDaEtapa(app.estado);
+  app.ui.dica = primeiraDica ? { etapa: etapaDaDica(app.estado), grau: 0, texto: primeiraDica } : null;
   app.atualizar();
 }
 
 const LEITURAS = {
   teste_teclado: ['Resposta do teclado', 'SEM RESPOSTA'],
   volume: ['Áudio', 'NÍVEL ATIVO'],
-  saida_audio: ['Saída', 'CAIXAS SELECIONADAS'],
+  saida_audio: ['Saída de som', 'CORRETA'],
   som_teste: ['Sinal de áudio', 'SEM RESPOSTA'],
-  mudo: ['Microfone', 'ENTRADA ATIVA'],
+  mudo: ['Configuração', 'TUDO ATIVO'],
   gravar: ['Gravação', 'SILÊNCIO'],
-  espaco: ['Armazenamento', 'QUASE CHEIO'],
-  uso_memoria: ['Memória RAM', 'NO LIMITE'],
-  reconhece: ['SSD', 'NÃO DETECTADO'],
+  espaco: ['Espaço para arquivos', 'QUASE CHEIO'],
+  uso_memoria: ['Programas abertos', 'NO LIMITE'],
+  reconhece: ['Arquivos', 'NÃO ENCONTRADOS'],
   teste_cpu: ['Processador', 'TESTE APROVADO'],
-  processador: ['Processador', 'FALHA DETECTADA'],
+  fone: ['Som no fone', 'SOM PRESENTE'],
+  programas: ['Programas abertos', 'FUNCIONANDO'],
+  contas_ok: ['Teste de contas', 'CONCLUÍDO'],
+  contas_falha: ['Teste de contas', 'FALHA NO MEIO'],
+  salvar: ['Arquivo salvo', 'NÃO ENCONTRADO'],
+  fotos: ['Programas abertos', 'SEM ESPAÇO'],
+  arquivos_ok: ['Arquivos', 'ABREM NORMAL'],
+  lugar_ok: ['Programas abertos', 'ESPAÇO LIVRE'],
+  voz_ok: ['Gravação', 'VOZ GRAVADA'],
+  volume_ok: ['Volume', 'NÍVEL ALTO'],
+  saida_errada: ['Saída de som', 'OUTRO APARELHO'],
+  pelo_teclado: ['Programas', 'ABREM NORMAL'],
+  respostas: ['Computador', 'RESPONDE RÁPIDO'],
+  outro_clique: ['Cliques', 'SEM RESPOSTA'],
+  outro_video: ['Outro vídeo', 'SEM SOM'],
   memoria: ['Memória RAM', 'TESTE APROVADO'],
   armazenamento: ['SSD', 'RESPOSTA NORMAL'],
   liga: ['Inicialização', 'COMPUTADOR LIGADO'],
@@ -97,7 +131,6 @@ function leituraDoTeste(chamado, teste, feito) {
   if (teste.id === 'mudo' && chamado.acao === 'ajustar') resultado = 'MUDO ATIVADO';
   if (teste.id === 'espaco' && chamado.componente === 'ram') resultado = 'ESPAÇO LIVRE';
   if (teste.id === 'teste_mouse' && chamado.acao === 'ajustar') resultado = 'MOVIMENTO NORMAL';
-  if (teste.id === 'liga' && chamado.componente === 'ssd' && chamado.acao === 'substituir') resultado = 'SSD NÃO ENCONTRADO';
   const falha = /SEM |MUDO|FALHA|LIMITE|CHEIO|NÃO /.test(resultado);
   return h('div', { class: `bancada-leitura${feito ? (falha ? ' falha' : ' normal') : ' pendente'}`, 'aria-live': 'polite' },
     h('span', { class: 'bancada-leitura-cabecalho' }, 'PAINEL DE DIAGNÓSTICO'),
@@ -109,18 +142,26 @@ function leituraDoTeste(chamado, teste, feito) {
 }
 
 function fotoDaBancada(app, chamado, teste) {
-  const caminho = imagemDoCaso(chamado, teste);
+  const mostraEquipamento = fotoMostraEquipamento(app.estado);
+  const caminho = imagemDoCaso(chamado, teste, mostraEquipamento);
+  const computador = caminho === FOTO_COMPUTADOR;
   const teclasAtivas = app.estado.atendimento.etapa === 'testes' && teste?.id === 'teste_teclas' && chamado.componente === 'teclado';
   const testadas = app.estado.atendimento.teclasTestadas ?? [];
   const feito = teste && testeFoiFeito(app.estado, teste.id);
-  const ponto = teste ? pontoDeInspecao(chamado, teste) : { x: 50, y: 50 };
+  const ponto = teste && !computador ? pontoDeInspecao(chamado, teste) : { x: 50, y: 50 };
 
   const lona = h('div', { class: `bancada-foto-lona${teste && !teclasAtivas ? ' zoom' : ''}`, style: { '--origem-zoom': `${ponto.x}% ${ponto.y}%` } },
-    h('img', { src: caminho, alt: `Fotografia de ${buscarComponente(chamado.componente).nome} na mesa de trabalho`, draggable: 'false' }),
+    h('img', {
+      src: caminho,
+      class: computador && 'foto-computador',
+      alt: mostraEquipamento ? `Fotografia de ${buscarComponente(chamado.componente).nome} na mesa de trabalho` : 'Fotografia da inspeção do computador do cliente',
+      draggable: 'false',
+    }),
     teclasAtivas && TECLAS.map(([tecla, x, y]) => {
       const falha = ['A', 'S', 'D'].includes(tecla);
       const testada = testadas.includes(tecla);
       return h('button', {
+        'data-foco': `tecla-${tecla}`,
         class: `bancada-tecla-real${testada ? ` testada ${falha ? 'falhou' : 'funcionou'}` : ''}`,
         type: 'button',
         style: { left: `${x}%`, top: `${y}%` },
@@ -136,6 +177,7 @@ function fotoDaBancada(app, chamado, teste) {
     }),
     app.estado.atendimento.etapa === 'testes' && teste && !teclasAtivas && !feito && h('button', {
       class: 'bancada-ponto-investigar', type: 'button',
+      'data-foco': `teste-${teste.id}`,
       style: { left: `${ponto.x}%`, top: `${ponto.y}%` },
       'aria-label': `Examinar: ${teste.nome}`,
       onClick: () => {
@@ -153,7 +195,8 @@ function fotoDaBancada(app, chamado, teste) {
   window.requestAnimationFrame(() => {
     if (!viewport.isConnected) return;
     const disponivel = viewport.scrollWidth - viewport.clientWidth;
-    viewport.scrollLeft = app.ui.fotoScroll ?? (teclasAtivas ? Math.min(disponivel, viewport.scrollWidth * .16) : disponivel / 2);
+    const centroDoPonto = (viewport.scrollWidth * ponto.x) / 100 - viewport.clientWidth / 2;
+    viewport.scrollLeft = app.ui.fotoScroll ?? (teclasAtivas ? Math.min(disponivel, viewport.scrollWidth * .16) : centroDoPonto);
   });
   return viewport;
 }
@@ -166,6 +209,7 @@ function controlesTestes(app, chamado) {
       class: `bancada-acao-teste${app.ui.focoTeste === teste.id ? ' ativo' : ''}${feito ? ' feito' : ''}`,
       type: 'button',
       'aria-pressed': String(app.ui.focoTeste === teste.id),
+      'data-foco': `teste-${teste.id}`,
       onClick: () => {
         app.ui.focoTeste = teste.id;
         app.ui.ultimaTecla = null;
@@ -179,8 +223,8 @@ function controlesTestes(app, chamado) {
   return [
     h('div', { class: 'bancada-faixa-titulo' }, h('strong', {}, app.ui.escolhendoDiagnostico ? 'Qual equipamento apresentou o problema?' : 'Escolha o que investigar'), h('span', {}, `${estado.atendimento.testesFeitos.length}/${chamado.testes.length} testes observados`)),
     app.ui.escolhendoDiagnostico
-      ? h('div', { class: 'bancada-opcoes-rolagem' }, COMPONENTES.filter((c) => c.categoria !== 'conexao').map((c) => h('button', { class: 'bancada-opcao', type: 'button', onClick: () => responder(app, escolherDiagnostico(estado, c.id)) }, iconePeca(c.id, 42), h('span', {}, c.nome))))
-      : h('div', { class: 'bancada-opcoes-rolagem' }, testes),
+      ? h('div', { class: 'bancada-opcoes-rolagem', 'data-rolagem': 'diagnostico' }, COMPONENTES.filter((c) => c.categoria !== 'conexao').map((c) => h('button', { class: 'bancada-opcao', type: 'button', onClick: () => responder(app, escolherDiagnostico(estado, c.id)) }, iconePeca(c.id, 42), h('span', {}, c.nome))))
+      : h('div', { class: 'bancada-opcoes-rolagem', 'data-rolagem': 'testes' }, testes),
     h('div', { class: 'bancada-faixa-rodape' },
       app.ui.escolhendoDiagnostico
         ? botao('← Voltar aos testes', () => { app.ui.escolhendoDiagnostico = false; app.desenhar(); }, { tipo: 'secundario' })
@@ -193,7 +237,7 @@ function controlesTestes(app, chamado) {
 function controlesCategoria(app, chamado) {
   return [
     h('div', { class: 'bancada-faixa-titulo' }, h('strong', {}, `A qual grupo pertence ${buscarComponente(chamado.componente).nome}?`)),
-    h('div', { class: 'bancada-opcoes-rolagem' }, LISTA_CATEGORIAS.map((categoria) => h('button', {
+    h('div', { class: 'bancada-opcoes-rolagem', 'data-rolagem': 'categoria' }, LISTA_CATEGORIAS.map((categoria) => h('button', {
       class: 'bancada-opcao bancada-opcao-grupo', type: 'button',
       onClick: () => responder(app, escolherCategoria(app.estado, categoria.id)),
     }, h('span', { class: 'grupo-cor', style: { background: categoria.cor }, 'aria-hidden': 'true' }), categoria.nome))),
@@ -204,7 +248,7 @@ function controlesSolucao(app) {
   const opcoes = opcoesDeSolucao(app.estado);
   return [
     h('div', { class: 'bancada-faixa-titulo' }, h('strong', {}, 'Escolha como consertar'), h('span', {}, 'Peças disponíveis no seu estoque')),
-    h('div', { class: 'bancada-opcoes-rolagem' }, opcoes.map((opcao) => opcao.tipo === 'ajustar'
+    h('div', { class: 'bancada-opcoes-rolagem', 'data-rolagem': 'solucao' }, opcoes.map((opcao) => opcao.tipo === 'ajustar'
       ? h('button', { class: 'bancada-opcao bancada-opcao-ajustar', type: 'button', onClick: () => responder(app, escolherSolucao(app.estado, opcao)) }, h('span', { class: 'bancada-opcao-emoji', 'aria-hidden': 'true' }, '🔧'), h('span', {}, 'Ajustar sem troca'), h('small', {}, 'cabo solto ou configuração'))
       : h('button', { class: 'bancada-opcao', type: 'button', onClick: () => responder(app, escolherSolucao(app.estado, opcao)) }, iconePeca(opcao.componente, 42), h('span', {}, buscarComponente(opcao.componente).nome), h('small', {}, opcao.treinamento ? 'treinamento' : `${opcao.quantidade} no estoque`)))),
   ];
@@ -219,6 +263,8 @@ function resultadoFinal(app, chamado) {
     h('p', {}, recusado
       ? `Depois de duas respostas incorretas, ${chamado.cliente} encerrou o pedido. Você pode usar as pistas no próximo serviço.`
       : chamado.explicacao),
+    h('div', { class: 'cliente-final' }, avatarCliente(chamado.cliente, recusado ? 'triste' : 'feliz'), h('p', {}, `${chamado.cliente}: “${falaFinalDoCliente(chamado, recusado)}”`)),
+    recusado && falaDoBit('Errar faz parte de aprender. No próximo pedido, compare as pistas e me peça uma dica!'),
     !recusado && !chamado.tutorial && h('p', { class: 'bancada-recompensa' }, `🪙 +${recompensa.moedas} TechCoins   ⭐ +${recompensa.xp} XP${recompensa.reputacao ? `   👍 +${recompensa.reputacao} reputação` : ''}`),
     !recusado && recompensa.subiuDeNivel && h('p', {}, `Novo nível: ${nivelAtual(estado.xp).titulo}!`),
     !recusado && recompensa.conquistas.length > 0 && h('p', {}, `Conquista: ${recompensa.conquistas.map((c) => c.nome).join(', ')}`),
@@ -246,19 +292,21 @@ export function telaBancada(app) {
     h('div', { class: 'bancada-enunciado' },
       h('div', { class: 'bancada-enunciado-principal' },
         h('span', { class: 'bancada-etapa' }, PASSOS[etapa] ?? 'Serviço finalizado'),
-        h('h1', {}, finalizado ? 'Serviço de ' + chamado.cliente : `Na mesa: ${buscarComponente(chamado.componente).nome}`),
-        h('p', { class: 'bancada-pedido' }, `${chamado.cliente}: “${chamado.mensagem}”`),
+        h('h1', {}, tituloDaBancada(estado)),
+        h('div', { class: 'bancada-cliente' }, avatarCliente(chamado.cliente), h('p', { class: 'bancada-pedido' }, `${chamado.cliente}: “${chamado.mensagem}”`)),
         !finalizado && h('p', { class: 'bancada-instrucao' }, dicaDaEtapa(app, chamado, teste)),
         app.ui.ultimaTecla && h('p', { class: 'bancada-observacao-tecla', role: 'status' }, app.ui.ultimaTecla),
         observacao && h('p', { class: 'bancada-observacao', role: 'status' }, `Observação: ${observacao}`),
-        app.ui.feedback && h('p', { class: `bancada-feedback ${app.ui.feedback.correto ? 'correto' : 'erro'}`, role: 'status' }, app.ui.feedback.texto),
+        app.ui.feedback?.texto && h('p', { class: `bancada-feedback ${app.ui.feedback.correto ? 'correto' : 'erro'}`, role: 'status' }, app.ui.feedback.texto),
+        !finalizado && dicaVisivel(app) && h('div', { role: 'status' }, falaDoBit(dicaVisivel(app).texto)),
       ),
       !finalizado && h('div', { class: 'bancada-enunciado-acoes' },
+        botao('🤖 Dica do Bit', () => mostrarDica(app), { tipo: 'secundario' }),
         botao('Manual', () => app.abrirManual(), { tipo: 'secundario' }),
         !chamado.tutorial && botao('Cancelar serviço', () => {
           app.confirmar({
             titulo: 'Cancelar este serviço?',
-            mensagem: 'O pedido voltará para o celular. Nenhuma peça será gasta e você poderá aceitá-lo novamente.',
+            mensagem: 'O pedido voltará para o celular. Nenhuma peça será gasta e você poderá aceitá-lo novamente. Os erros que você já cometeu nele continuam contando.',
             confirmarTexto: 'Cancelar serviço',
             cancelarTexto: 'Continuar conserto',
             aoConfirmar: () => {

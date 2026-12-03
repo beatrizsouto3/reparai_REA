@@ -3,6 +3,7 @@
 import { h } from '../ui/h.js';
 import { botao } from '../ui/componentes.js';
 import { abrirModal } from '../ui/modal.js';
+import { inicialPendente } from '../logica/inicial.js';
 
 function comoJogar() {
   return h(
@@ -19,7 +20,7 @@ function comoJogar() {
 
 export function telaInicio(app) {
   const comecou = app.temProgresso();
-  const jogar = () => app.ir(app.estado.tutorial.concluido ? 'oficina' : 'tutorial');
+  const jogar = () => app.ir(app.estado.tutorial.concluido ? 'oficina' : inicialPendente(app.estado) ? 'inicial' : 'tutorial');
 
   return h(
     'section',

@@ -7,12 +7,19 @@ import { h } from '../ui/h.js';
 import { botao, iconePeca, seloCategoria, falaDoBit, caixaFeedback, avatarCliente, titulo } from '../ui/componentes.js';
 import { COMPONENTES, buscarComponente } from '../dados/componentes.js';
 import { LISTA_CATEGORIAS } from '../dados/categorias.js';
+import { ORIGENS } from '../dados/chamados.js';
 import { marcarVisto, moduloAConcluido, classificar, revisarClassificacao, moduloBConcluido } from '../logica/tutorial.js';
 import { aceitarChamado, garantirChamadoTutorial } from '../logica/chamados.js';
 
 const NA_MESA = ['monitor', 'teclado', 'mouse', 'caixas_som', 'microfone'];
 const NO_GABINETE = ['cpu', 'ram', 'ssd'];
 const CABOS = ['cabo_usb', 'cabo_hdmi'];
+
+function irParaEtapa(app, etapa) {
+  app.estado.tutorial.etapa = etapa;
+  app.ir('tutorial');
+  app.atualizar();
+}
 
 function etapas(atual) {
   const nomes = { A: '1. Conhecer as peças', B: '2. Quem faz o quê?', C: '3. Primeiro cliente' };
@@ -35,6 +42,7 @@ function moduloA(app) {
       {
         type: 'button',
         class: `cartao-peca${selecionada === id ? ' selecionado' : ''}`,
+        'data-foco': `peca-${id}`,
         onClick: () => {
           marcarVisto(estado, id);
           app.ui.pecaSelecionada = id;
@@ -50,7 +58,7 @@ function moduloA(app) {
   const info = selecionada
     ? (() => {
         const c = buscarComponente(selecionada);
-        return h('div', { class: 'cartao destaque' }, h('h3', {}, c.nome, ' ', seloCategoria(c.categoria)), h('p', {}, c.funcao));
+        return h('div', { class: 'cartao destaque tutorial-explicacao', role: 'status' }, h('h3', {}, c.nome, ' ', seloCategoria(c.categoria)), h('p', {}, c.funcao));
       })()
     : h('div', { class: 'cartao destaque apagado' }, 'Clique em uma peça para ver o que ela faz.');
 
@@ -74,11 +82,7 @@ function moduloA(app) {
       'div',
       { class: 'rodape-acoes' },
       h('span', {}, `Peças conhecidas: ${vistos} de ${total}`),
-      botao('Continuar ▶', () => {
-        estado.tutorial.etapa = 'B';
-        app.ui = {};
-        app.atualizar();
-      }, { desativado: !moduloAConcluido(estado), titulo: 'Conheça todas as peças para continuar' }),
+      botao('Continuar ▶', () => irParaEtapa(app, 'B'), { desativado: !moduloAConcluido(estado), titulo: 'Conheça todas as peças para continuar' }),
     ),
   ];
 }
@@ -129,6 +133,7 @@ function moduloB(app) {
             disabled: !selecionada || Boolean(pendente),
             onClick: () => {
               const r = classificar(estado, selecionada, cat.id);
+              app.som(r.correto ? 'acerto' : 'erro');
               app.ui.feedback = { correto: r.correto, texto: r.mensagem };
               if (r.correto) app.ui.pecaSelecionada = null;
               app.atualizar();
@@ -168,16 +173,8 @@ function moduloB(app) {
     h(
       'div',
       { class: 'rodape-acoes' },
-      botao('◀ Voltar', () => {
-        estado.tutorial.etapa = 'A';
-        app.ui = {};
-        app.atualizar();
-      }, { tipo: 'secundario' }),
-      botao('Continuar ▶', () => {
-        estado.tutorial.etapa = 'C';
-        app.ui = {};
-        app.atualizar();
-      }, { desativado: !moduloBConcluido(estado) }),
+      botao('◀ Voltar', () => irParaEtapa(app, 'A'), { tipo: 'secundario' }),
+      botao('Continuar ▶', () => irParaEtapa(app, 'C'), { desativado: !moduloBConcluido(estado) }),
     ),
   ];
 }
@@ -194,7 +191,7 @@ function moduloC(app) {
       h(
         'div',
         { class: 'chamado' },
-        h('div', { class: 'chamado-cliente' }, avatarCliente(chamado.cliente), h('div', {}, h('strong', {}, chamado.cliente), h('small', {}, 'Passou em frente à oficina'))),
+        h('div', { class: 'chamado-cliente' }, avatarCliente(chamado.cliente), h('div', {}, h('strong', {}, chamado.cliente), h('small', {}, ORIGENS[chamado.origem]))),
         h('p', { class: 'balao' }, chamado.mensagem),
         h(
           'div',
@@ -203,8 +200,10 @@ function moduloC(app) {
             // Se o atendimento guiado já estava aberto (ex.: recarregou a página), só volta para ele.
             if (!app.estado.atendimento) {
               const resultado = aceitarChamado(app.estado, chamado.id);
-              app.avisar({ ...resultado, titulo: resultado.ok ? 'Primeiro pedido aceito' : 'Atenção' });
-              if (!resultado.ok) return;
+              if (!resultado.ok) {
+                app.avisar({ ...resultado, titulo: 'Atenção' });
+                return;
+              }
             }
             app.ir('bancada');
             app.atualizar();
@@ -212,10 +211,7 @@ function moduloC(app) {
         ),
       ),
     ),
-    h('div', { class: 'rodape-acoes' }, botao('◀ Voltar', () => {
-      app.estado.tutorial.etapa = 'B';
-      app.atualizar();
-    }, { tipo: 'secundario' })),
+    h('div', { class: 'rodape-acoes' }, botao('◀ Voltar', () => irParaEtapa(app, 'B'), { tipo: 'secundario' })),
   ];
 }
 

@@ -7,7 +7,7 @@ import { buscarChamado } from '../dados/chamados.js';
 import { temPeca } from './estoque.js';
 import { nivelAtual, limiteChamados } from './progressao.js';
 import { novoAtendimento } from './atendimento.js';
-import { gerarNovoChamado } from './geracao.js';
+import { gerarNovoChamado, ehCasoDificil } from './geracao.js';
 
 export function ehViavel(estado, chamado) {
   if (chamado.acao === 'ajustar') return true;
@@ -23,7 +23,9 @@ export function chamadosNoCelular(estado) {
   if (!estado.tutorial.concluido || todosConcluidos(estado)) return [];
   const emAtendimento = estado.atendimento?.chamadoId;
   while (estado.chamadosDisponiveis.length < limiteChamados(estado)) {
-    estado.chamadosDisponiveis.push(gerarNovoChamado(estado));
+    const novo = gerarNovoChamado(estado);
+    if (ehCasoDificil(novo)) estado.chamadosDisponiveis.unshift(novo);
+    else estado.chamadosDisponiveis.push(novo);
   }
   const lista = estado.chamadosDisponiveis.filter((c) => c.id !== emAtendimento);
   // Sempre há um pedido que pode ser resolvido sem comprar peça.
@@ -52,7 +54,7 @@ export function aceitarChamado(estado, chamadoId) {
       mensagem: 'Falta peça no estoque para este pedido. Adie e passe na loja, ou escolha outro chamado.',
     };
   }
-  estado.atendimento = novoAtendimento(chamadoId);
+  estado.atendimento = novoAtendimento(chamadoId, estado.tentativasGuardadas[chamadoId]);
   return { ok: true, mensagem: `Você aceitou o pedido de ${chamado.cliente}. Siga para a bancada!` };
 }
 
