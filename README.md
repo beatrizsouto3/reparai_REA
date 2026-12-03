@@ -41,7 +41,7 @@ penalidades, recusa do cliente, salvamento e progressão até o nível máximo.
 2. **Tutorial**: conheça os 8 equipamentos e os 2 cabos, classifique cada item na família certa e faça o primeiro
    atendimento guiado.
 3. **Celular**: leia os pedidos e aceite um que a oficina consegue resolver (ou adie).
-4. **Bancada**: depois de aceitar uma conversa no celular, observe o equipamento na mesa, faça os testes, identifique o equipamento, diga a família dele e escolha a peça que resolve o problema. Em alguns casos, o monitor ou o teclado está bom e só o cabo HDMI ou USB precisa ser trocado. No caso das teclas com defeito, pressione as teclas para comparar quais respondem.
+4. **Bancada**: depois de aceitar uma conversa no celular, observe o equipamento na mesa, faça os testes, identifique o equipamento, diga a família dele e escolha a peça que resolve o problema. Em alguns casos, o monitor ou o teclado está bom e só o cabo HDMI ou USB precisa ser trocado. No caso das teclas com defeito, pressione as teclas para comparar quais respondem. Se precisar, peça uma **dica ao Bit**: é grátis e não diz o nome da peça.
 5. **Recompensas**: TechCoins (dinheiro do jogo), XP (aprendizado, sobe de nível) e reputação
    (mais clientes no celular).
 6. **Loja e estoque**: compre peças para atender novos pedidos.
@@ -68,6 +68,8 @@ Na bancada, a primeira resposta incorreta em uma etapa custa até 5 TechCoins e 
 | Perguntas iniciais, com comparação no fim | ✅ 3 perguntas |
 | Perguntas finais, sem nota | ✅ 6 perguntas |
 | Casos difíceis | ✅ 6 casos no nível 4 |
+| Dicas do Bit nos consertos | ✅ grátis, mais diretas a cada pedido |
+| Clientes com rosto e mensagem no fim | ✅ desenhados por código |
 | Melhorias visuais da oficina | ✅ 4 melhorias |
 | Sons com botão de ligar e desligar | ✅ |
 | Guia docente | ✅ [GUIA_DOCENTE.md](GUIA_DOCENTE.md) |
@@ -115,6 +117,7 @@ src/
     chamados.js         pedidos dos clientes e testes da bancada
     niveis.js           níveis e faixas de reputação
     conquistas.js       conquistas
+    clientes.js         traços dos rostos e falas finais
     montagem.js         missão de montagem do computador
     inicial.js          perguntas de antes do tutorial
     perguntas.js        perguntas finais
@@ -128,6 +131,8 @@ src/
     geracao.js          sorteio de novos clientes e casos
     atendimento.js      etapas da bancada e pagamento
     tutorial.js         regras do tutorial
+    dicas.js            dicas do Bit em cada etapa
+    clientes.js         rosto e fala final de cada cliente
     conquistas.js       verificar conquistas
     montagem.js         regras da missão de montagem
     inicial.js          respostas iniciais e comparação

@@ -24,6 +24,7 @@ Controle de origem e licença de todos os recursos do Reparaí (seção 21.4 do 
 | Fonte da interface | Fonte padrão do sistema operacional (nenhum arquivo de fonte é distribuído) | — | — | — | Não | OK |
 | Emojis da interface (🪙 ⭐ 📱 etc.) | Renderizados pela fonte de emoji do sistema (nenhum arquivo é distribuído) | — | — | — | Não | OK |
 | Sons do jogo (`src/ui/som.js`) | Equipe Reparaí: gerados por código no navegador (Web Audio API), sem arquivos de áudio | — | MIT (código) | Não | Sim, à equipe | OK |
+| Rostos dos clientes (`src/ui/rosto.js`) | Equipe Reparaí: desenhados por código em SVG; pessoas fictícias | — | MIT (código) | Não | Sim, à equipe | OK |
 | Decorações da oficina | Equipe Reparaí: desenhadas em HTML e CSS, com os ícones das peças do projeto | — | MIT (código) e CC BY-NC-SA 4.0 (ícones) | Não | Sim, à equipe | OK |
 | Bibliotecas de código | Nenhuma: HTML, CSS e JavaScript puros | — | — | — | — | OK |
 

@@ -2,10 +2,12 @@
 // As regras de pontuação, diagnóstico e reparo continuam em logica/atendimento.js.
 
 import { h } from '../ui/h.js';
-import { botao, iconePeca, seloCategoria } from '../ui/componentes.js';
+import { botao, iconePeca, seloCategoria, avatarCliente, falaDoBit } from '../ui/componentes.js';
 import { COMPONENTES, buscarComponente } from '../dados/componentes.js';
 import { LISTA_CATEGORIAS } from '../dados/categorias.js';
 import { buscarChamado } from '../dados/chamados.js';
+import { dicasDaEtapa, pedirDica } from '../logica/dicas.js';
+import { falaFinalDoCliente } from '../logica/clientes.js';
 import { nivelAtual } from '../logica/progressao.js';
 import {
   fazerTeste, testarTecla, testeFoiFeito, pistasSuficientes,
@@ -63,12 +65,29 @@ function dicaDaEtapa(app, chamado, teste) {
   return chamado.dicas?.solucao ?? 'Use as observações dos testes para decidir entre ajustar e usar uma peça do estoque.';
 }
 
+function etapaDaDica(estado) {
+  const { etapa, testesFeitos } = estado.atendimento;
+  return `${etapa}:${testesFeitos.length}`;
+}
+
+function dicaVisivel(app) {
+  return app.ui.dica?.etapa === etapaDaDica(app.estado) ? app.ui.dica : null;
+}
+
+function mostrarDica(app) {
+  const grau = (dicaVisivel(app)?.grau ?? -1) + 1;
+  app.ui.dica = { etapa: etapaDaDica(app.estado), grau, texto: pedirDica(app.estado, grau) };
+  app.atualizar();
+}
+
 function responder(app, resultado) {
   app.som(resultado.recompensa ? 'conclusao' : resultado.correto ? 'acerto' : 'erro');
   app.ui.feedback = { correto: resultado.correto, texto: resultado.mensagem };
   app.ui.focoTeste = null;
   app.ui.ultimaTecla = null;
   app.ui.escolhendoDiagnostico = false;
+  const [primeiraDica] = resultado.correto || resultado.recusado ? [] : dicasDaEtapa(app.estado);
+  app.ui.dica = primeiraDica ? { etapa: etapaDaDica(app.estado), grau: 0, texto: primeiraDica } : null;
   app.atualizar();
 }
 
@@ -244,6 +263,8 @@ function resultadoFinal(app, chamado) {
     h('p', {}, recusado
       ? `Depois de duas respostas incorretas, ${chamado.cliente} encerrou o pedido. Você pode usar as pistas no próximo serviço.`
       : chamado.explicacao),
+    h('div', { class: 'cliente-final' }, avatarCliente(chamado.cliente, recusado ? 'triste' : 'feliz'), h('p', {}, `${chamado.cliente}: “${falaFinalDoCliente(chamado, recusado)}”`)),
+    recusado && falaDoBit('Errar faz parte de aprender. No próximo pedido, compare as pistas e me peça uma dica!'),
     !recusado && !chamado.tutorial && h('p', { class: 'bancada-recompensa' }, `🪙 +${recompensa.moedas} TechCoins   ⭐ +${recompensa.xp} XP${recompensa.reputacao ? `   👍 +${recompensa.reputacao} reputação` : ''}`),
     !recusado && recompensa.subiuDeNivel && h('p', {}, `Novo nível: ${nivelAtual(estado.xp).titulo}!`),
     !recusado && recompensa.conquistas.length > 0 && h('p', {}, `Conquista: ${recompensa.conquistas.map((c) => c.nome).join(', ')}`),
@@ -272,13 +293,15 @@ export function telaBancada(app) {
       h('div', { class: 'bancada-enunciado-principal' },
         h('span', { class: 'bancada-etapa' }, PASSOS[etapa] ?? 'Serviço finalizado'),
         h('h1', {}, tituloDaBancada(estado)),
-        h('p', { class: 'bancada-pedido' }, `${chamado.cliente}: “${chamado.mensagem}”`),
+        h('div', { class: 'bancada-cliente' }, avatarCliente(chamado.cliente), h('p', { class: 'bancada-pedido' }, `${chamado.cliente}: “${chamado.mensagem}”`)),
         !finalizado && h('p', { class: 'bancada-instrucao' }, dicaDaEtapa(app, chamado, teste)),
         app.ui.ultimaTecla && h('p', { class: 'bancada-observacao-tecla', role: 'status' }, app.ui.ultimaTecla),
         observacao && h('p', { class: 'bancada-observacao', role: 'status' }, `Observação: ${observacao}`),
-        app.ui.feedback && h('p', { class: `bancada-feedback ${app.ui.feedback.correto ? 'correto' : 'erro'}`, role: 'status' }, app.ui.feedback.texto),
+        app.ui.feedback?.texto && h('p', { class: `bancada-feedback ${app.ui.feedback.correto ? 'correto' : 'erro'}`, role: 'status' }, app.ui.feedback.texto),
+        !finalizado && dicaVisivel(app) && h('div', { role: 'status' }, falaDoBit(dicaVisivel(app).texto)),
       ),
       !finalizado && h('div', { class: 'bancada-enunciado-acoes' },
+        botao('🤖 Dica do Bit', () => mostrarDica(app), { tipo: 'secundario' }),
         botao('Manual', () => app.abrirManual(), { tipo: 'secundario' }),
         !chamado.tutorial && botao('Cancelar serviço', () => {
           app.confirmar({

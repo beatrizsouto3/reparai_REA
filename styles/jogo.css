@@ -773,3 +773,15 @@ body { background-color: #fff7e9; }
 .perguntas-comparacao { margin: .8rem 0; padding: .6rem .8rem; border-radius: 10px; background: #fff2cf; }
 .perguntas-comparacao p { margin: 0 0 .4rem; font-weight: 700; }
 .montagem-painel .btn-link { color: #1d5f8a; text-shadow: none; }
+.avatar { overflow: hidden; }
+.avatar .rosto { display: block; width: 100%; height: 100%; }
+.avatar-simbolo { background: #f7e3c3; font-size: 1.4rem; }
+.bancada-cliente { display: flex; align-items: center; gap: .6rem; }
+.bancada-cliente .avatar { flex: 0 0 44px; width: 44px; height: 44px; }
+.bancada-enunciado .fala-bit { max-width: 72ch; margin: .45rem 0 .1rem; }
+.bancada-enunciado .bit-avatar { font-size: 1.5rem; }
+.bancada-enunciado .bit-balao { padding: .35rem .7rem; font-size: .9rem; }
+.cliente-final { display: flex; align-items: center; gap: .9rem; margin: .7rem 0; }
+.cliente-final .avatar { flex: 0 0 76px; width: 76px; height: 76px; }
+.cliente-final p { margin: 0; padding: .6rem .85rem; border-radius: 14px 14px 14px 2px; background: #e6f0f7; color: #253d3e; font-weight: 650; }
+.bancada-resultado-final .fala-bit { margin: .6rem 0; }

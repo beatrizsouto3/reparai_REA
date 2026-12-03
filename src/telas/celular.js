@@ -56,7 +56,7 @@ function cartaoMontagem(app) {
   const { estado } = app;
   return h('article', { class: 'chamado' },
     h('div', { class: 'chamado-cliente' },
-      avatarCliente(MONTAGEM.cliente),
+      h('div', { class: 'avatar avatar-simbolo', 'aria-hidden': 'true' }, '📚'),
       h('div', {}, h('strong', {}, MONTAGEM.cliente), h('small', {}, MONTAGEM.origem)),
       h('span', { class: 'chamado-pagamento' }, `🪙 ${MONTAGEM.pagamento}`),
     ),

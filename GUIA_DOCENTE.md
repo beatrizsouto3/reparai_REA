@@ -50,7 +50,7 @@ O jogo também faz três perguntas rápidas antes do tutorial. Elas não valem n
 - Em dupla, um estudante usa o mouse e o outro explica a escolha. Troquem a cada cliente.
 - Os testes mostram o que aconteceu, mas não dizem qual é a peça. A ordem deles muda a cada pedido.
 - Peça que digam qual teste mostrou o problema antes de responder.
-- Quando errarem, pergunte: "O que a pista disse?". Oriente a abrir o manual, que é gratuito.
+- Quando errarem, pergunte: "O que a pista disse?". Oriente a abrir o manual ou a pedir uma dica ao Bit. Os dois são gratuitos.
 
 ### 3. Depois de jogar
 
@@ -80,7 +80,7 @@ Observe a explicação do estudante, não a quantidade de TechCoins.
 | Aplicação | Usa o resultado de um teste para escolher a peça |
 | Autonomia | Consulta o manual e revisa a própria escolha |
 
-O quadro **Progresso** mostra diagnósticos com testes, consultas ao manual e tentativas que ensinaram. Esses números servem para conversar com o estudante, não para dar nota.
+O quadro **Progresso** mostra diagnósticos com testes, consultas ao manual, dicas pedidas e tentativas que ensinaram. Esses números servem para conversar com o estudante, não para dar nota.
 
 ### Perguntas finais
 

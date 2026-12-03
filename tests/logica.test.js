@@ -9,6 +9,9 @@ import { chamadosNoCelular, aceitarChamado, adiarChamado, garantirChamadoTutoria
 import { novoAtendimento, fazerTeste, testarTecla, escolherDiagnostico, escolherCategoria, escolherSolucao, cancelarAtendimento, finalizarAtendimento, clienteCitouEquipamento, tituloDaBancada, fotoMostraEquipamento, encerrarServicoTerminado } from '../src/logica/atendimento.js';
 import { CHAMADOS, buscarChamado } from '../src/dados/chamados.js';
 import { buscarComponente, COMPONENTES } from '../src/dados/componentes.js';
+import { ROSTOS, FALAS_FINAIS } from '../src/dados/clientes.js';
+import { tracosDoCliente, falaFinalDoCliente } from '../src/logica/clientes.js';
+import { dicasDaEtapa, pedirDica } from '../src/logica/dicas.js';
 import { PERGUNTAS_INICIAIS } from '../src/dados/inicial.js';
 import { inicialPendente, proximaInicial, responderInicial, pularInicial, acertosIniciais, inicialCompleta, podeCompararInicial } from '../src/logica/inicial.js';
 import { gerarNovoChamado, ehCasoDificil } from '../src/logica/geracao.js';
@@ -431,6 +434,79 @@ test('quem já começou o tutorial não recebe as perguntas iniciais', () => {
   antigo.tutorial.vistos = ['monitor'];
   assert.equal(inicialPendente(mesclarComInicial(antigo)), false);
   assert.equal(inicialPendente(pronto()), false);
+});
+
+test('dicas do Bit acompanham a etapa e não dizem o nome da peça', () => {
+  for (const modelo of CHAMADOS.filter((c) => !c.tutorial && !c.repetivel)) {
+    const e = pronto();
+    e.xp = 450;
+    e.estoque = Object.fromEntries(COMPONENTES.map((c) => [c.id, 1]));
+    const chamado = gerarNovoChamado(e, { modeloId: modelo.id });
+    e.chamadosDisponiveis.push(chamado);
+    assert.ok(aceitarChamado(e, chamado.id).ok);
+    const nome = buscarComponente(chamado.componente).nome;
+    const conferir = () => {
+      const dicas = dicasDaEtapa(e);
+      assert.ok(dicas.length > 0, modelo.id);
+      for (const dica of dicas) assert.ok(!dica.includes(nome), `${modelo.id}: ${dica}`);
+    };
+    conferir();
+    for (const teste of chamado.testes) {
+      fazerTeste(e, teste.id);
+      if (clienteCitouEquipamento(chamado) === false) conferir();
+    }
+    escolherDiagnostico(e, chamado.componente);
+    assert.equal(dicasDaEtapa(e).length, 2, modelo.id);
+    escolherCategoria(e, buscarComponente(chamado.componente).categoria);
+    const peca = buscarComponente(chamado.pecaSolucao ?? chamado.componente).nome;
+    for (const dica of dicasDaEtapa(e)) assert.ok(!dica.includes(peca), `${modelo.id}: ${dica}`);
+  }
+});
+
+test('dica fica mais direta ao pedir de novo e não custa nada', () => {
+  const e = pronto();
+  const chamado = { ...buscarChamado('C010'), id: 'G-dica' };
+  e.estoque.cpu = 1;
+  e.chamadosDisponiveis.push(chamado);
+  assert.ok(aceitarChamado(e, chamado.id).ok);
+  for (const teste of chamado.testes) fazerTeste(e, teste.id);
+  const { saldo, xp, reputacao } = e;
+  const primeira = pedirDica(e, 0);
+  const segunda = pedirDica(e, 1);
+  assert.notEqual(primeira, segunda);
+  assert.equal(pedirDica(e, 9), segunda);
+  assert.deepEqual([e.saldo, e.xp, e.reputacao], [saldo, xp, reputacao]);
+  assert.equal(e.estatisticas.dicas, 3);
+  assert.equal(pedirDica(pronto(), 0), null);
+});
+
+test('rosto do cliente é sempre o mesmo e varia entre clientes', () => {
+  assert.deepEqual(tracosDoCliente('Ana Lima'), tracosDoCliente('Ana Lima'));
+  const nomes = Array.from({ length: 60 }, (_, i) => `Cliente ${i}`);
+  const rostos = new Set(nomes.map((n) => JSON.stringify(tracosDoCliente(n))));
+  assert.ok(rostos.size >= 55, String(rostos.size));
+  for (const traco of ['pele', 'cabelo', 'roupa', 'penteado', 'oculos']) {
+    assert.ok(new Set(nomes.map((n) => tracosDoCliente(n)[traco])).size >= 2, traco);
+  }
+});
+
+test('cabelo e pele do cliente têm contraste', () => {
+  const luz = (cor) => [1, 3, 5].map((i) => parseInt(cor.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+    .reduce((soma, c, i) => soma + c * [0.2126, 0.7152, 0.0722][i], 0);
+  for (const pele of ROSTOS.peles) {
+    for (const cabelo of pele.cabelos) {
+      const [clara, escura] = [luz(pele.cor), luz(cabelo)].sort((a, b) => b - a);
+      assert.ok((clara + 0.05) / (escura + 0.05) >= 1.8, `${pele.cor} ${cabelo}`);
+    }
+  }
+});
+
+test('cliente agradece ou se despede de acordo com o serviço', () => {
+  for (const chamado of CHAMADOS) {
+    assert.ok(FALAS_FINAIS[chamado.acao].includes(falaFinalDoCliente(chamado, false)), chamado.id);
+    assert.ok(FALAS_FINAIS.recusado.includes(falaFinalDoCliente(chamado, true)), chamado.id);
+  }
 });
 
 test('teste interativo do teclado responde a cada clique e registra a primeira falha', () => {

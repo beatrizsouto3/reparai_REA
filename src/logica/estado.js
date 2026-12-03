@@ -37,6 +37,7 @@ export function criarEstadoInicial() {
     conquistas: [],
     estatisticas: {
       consultasManual: 0,
+      dicas: 0,
       diagnosticos: 0,
       tentativasErradas: 0,
       atendimentos: 0,

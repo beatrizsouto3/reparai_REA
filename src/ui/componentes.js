@@ -1,6 +1,7 @@
 // Pedaços de interface reutilizados em várias telas.
 
 import { h } from './h.js';
+import { rostoDoCliente } from './rosto.js';
 import { CATEGORIAS } from '../dados/categorias.js';
 import { buscarComponente } from '../dados/componentes.js';
 
@@ -80,12 +81,8 @@ export function caixaFeedback(feedback) {
   );
 }
 
-export function avatarCliente(nome) {
-  const inicial = nome.replace(/^(Seu|Dona)\s+/, '').charAt(0);
-  // Cor estável a partir do nome, só para diferenciar os clientes.
-  const soma = [...nome].reduce((total, letra) => total + letra.charCodeAt(0), 0);
-  const cores = ['#0e7490', '#7c3aed', '#be185d', '#15803d', '#b45309', '#1d4ed8'];
-  return h('div', { class: 'avatar', style: { background: cores[soma % cores.length] }, 'aria-hidden': 'true' }, inicial);
+export function avatarCliente(nome, expressao = 'normal') {
+  return h('div', { class: 'avatar', 'aria-hidden': 'true' }, rostoDoCliente(nome, expressao));
 }
 
 export function titulo(texto, subtitulo) {

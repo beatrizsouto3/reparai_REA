@@ -61,6 +61,7 @@ export function telaConquistas(app) {
           h('h2', {}, 'Aprendizado'),
           h('dl', {},
             dado('Consultas ao manual', s.consultasManual),
+            dado('Dicas do Bit', s.dicas),
             dado('Tentativas que ensinaram', s.tentativasErradas),
           ),
           h('p', {}, 'Consultar e tentar de novo também faz parte de aprender.'),
