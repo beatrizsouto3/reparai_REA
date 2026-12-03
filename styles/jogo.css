@@ -264,7 +264,7 @@ body { background-color: #fff7e9; }
 .objeto-loja { top: 23%; left: 92.5%; width: 13%; height: 33%; }
 .objeto-celular { top: 76%; left: 21%; width: 17%; height: 22%; }
 .objeto-manual { top: 77%; left: 81%; width: 28%; height: 24%; }
-.bancada-dica, .bancada-conquista {
+.bancada-dica {
   position: absolute;
   z-index: 2;
   margin: 0;
@@ -276,7 +276,6 @@ body { background-color: #fff7e9; }
   box-shadow: 1px 2px 5px #32241550;
 }
 .bancada-dica { bottom: .8rem; left: clamp(1rem, 4vw, 4rem); }
-.bancada-conquista { top: 23%; left: clamp(1rem, 4vw, 4rem); max-width: 32ch; }
 
 /* Fora da cena, o retorno à bancada e o manual ficam no topo. */
 .cabecalho-acoes {
@@ -308,7 +307,6 @@ body { background-color: #fff7e9; }
   .objeto-celular { top: 83%; left: 13%; width: 25%; height: 15%; }
   .objeto-manual { top: 81%; left: 81%; width: 37%; height: 19%; }
   .bancada-dica { bottom: .4rem; left: .5rem; max-width: calc(100% - 1rem); font-size: .68rem; }
-  .bancada-conquista { top: 29%; left: 1rem; max-width: 42%; font-size: .7rem; }
   .cabecalho-acoes { top: 8rem; right: .45rem; }
   .cabecalho-acoes .nav-btn { min-height: 38px; padding: .25rem .5rem; font-size: .75rem; }
   #tela > .cena-interna { padding-top: 12rem; }
@@ -660,6 +658,8 @@ body { background-color: #fff7e9; }
   .bancada-ponto-investigar { animation: none; }
 }
 
+[tabindex='-1']:focus { outline: none; }
+.tutorial-explicacao { position: sticky; bottom: .8rem; z-index: 2; }
 .tela-bancada-vazia { color: #f8f8f2; }
 .tela-bancada-vazia h1, .tela-bancada-vazia p { text-shadow: 0 2px 7px #000c; }
 
@@ -685,13 +685,16 @@ body { background-color: #fff7e9; }
 .aviso-icone { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: #d3eee5; color: #15684f; font-weight: 900; }
 .aviso-conteudo { display: grid; gap: .15rem; min-width: 0; font-size: .82rem; line-height: 1.35; }
 .aviso-conteudo strong { color: #174d53; font-size: .9rem; }
-.aviso-fechar { display: grid; place-items: center; width: 1.7rem; height: 1.7rem; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #466c70; cursor: pointer; font: inherit; font-size: 1.4rem; line-height: 1; }
+.aviso-fechar { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; margin: -.4rem -.4rem 0 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #466c70; cursor: pointer; font: inherit; font-size: 1.4rem; line-height: 1; }
 .aviso-fechar:hover, .aviso-fechar:focus-visible { background: #dcebea; outline: 2px solid #2b777b; }
 .aviso-erro { border-color: #e8ae8f; background: #fff8f1; }
 .aviso-erro .aviso-icone { background: #ffdfc9; color: #8a3d2b; }
 .aviso-erro .aviso-conteudo strong { color: #803a34; }
 .aviso-info { border-color: #a6bfdc; background: #f5faff; }
 .aviso-info .aviso-icone { background: #dceafc; color: #245a8a; }
+@media (max-width: 740px) {
+  .aviso { top: .6rem; bottom: auto; transform: translateY(-130%); }
+}
 @media (max-width: 600px) {
   .modal-confirmacao .confirmacao-acoes { flex-direction: column-reverse; }
   .modal-confirmacao .confirmacao-acoes .btn { flex-basis: auto; width: 100%; }

@@ -49,7 +49,7 @@ export function gerarNovoChamado(estado, { tutorial = false, modeloId = null } =
     id: `G${estado.proximoChamado++}`,
     modeloId: modelo.id,
     cliente: novoNome(estado, aleatorio),
-    origem: sortear(ORIGENS_IDS, aleatorio),
+    origem: modelo.origemFixa ? modelo.origem : sortear(ORIGENS_IDS, aleatorio),
     tutorial,
     repetivel: false,
     dicas: tutorial ? {

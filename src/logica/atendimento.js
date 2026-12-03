@@ -16,15 +16,15 @@ import { consumirPeca, pecasEmEstoque, temPeca } from './estoque.js';
 import { concederXp, concederReputacao, nivelAtual } from './progressao.js';
 import { verificarConquistas } from './conquistas.js';
 
-export function novoAtendimento(chamadoId) {
+export function novoAtendimento(chamadoId, guardado = null) {
   return {
     chamadoId,
     etapa: 'testes',
     testesFeitos: [],
     teclasTestadas: [],
-    erros: { diagnostico: 0, categoria: 0, solucao: 0 },
+    erros: { diagnostico: 0, categoria: 0, solucao: 0, ...guardado?.erros },
     objetivos: [],
-    moedasPerdidas: 0,
+    moedasPerdidas: guardado?.moedasPerdidas ?? 0,
     xpGanho: 0,
     recompensa: null,
   };
@@ -237,12 +237,28 @@ export function finalizarAtendimento(estado) {
   if (id && ['concluido', 'recusado'].includes(estado.atendimento.etapa)) {
     estado.chamadosDisponiveis = estado.chamadosDisponiveis.filter((c) => c.id !== id);
     if (estado.chamadoTutorial?.id === id) estado.chamadoTutorial = null;
+    delete estado.tentativasGuardadas[id];
   }
   estado.atendimento = null;
 }
 
+export function encerrarServicoTerminado(estado) {
+  if (!['concluido', 'recusado'].includes(estado.atendimento?.etapa)) return false;
+  finalizarAtendimento(estado);
+  return true;
+}
+
 // Desiste do chamado: nenhuma peça é gasta e o pedido volta ao celular.
 export function cancelarAtendimento(estado) {
-  if (estado.atendimento?.etapa === 'concluido') return;
+  const { atendimento } = estado;
+  if (!atendimento || atendimento.etapa === 'concluido') return;
+  if (atendimento.etapa === 'recusado') {
+    finalizarAtendimento(estado);
+    return;
+  }
+  estado.tentativasGuardadas[atendimento.chamadoId] = {
+    erros: { ...atendimento.erros },
+    moedasPerdidas: atendimento.moedasPerdidas,
+  };
   estado.atendimento = null;
 }

@@ -81,7 +81,7 @@ A demo gera clientes e alterna casos pedagógicos escritos pela equipe até o jo
 | Arte e apoio | Arte final, mascote, perspectiva visual mais completa, narração opcional e guia docente. | Depois da demo | Baixa |
 | Contas e sincronização | Considerar apenas se houver necessidade de usar o progresso em vários dispositivos; avaliar privacidade antes de projetar. | Fora da demo | Baixa |
 
-O progresso local não acompanha a criança em outro navegador ou dispositivo e pode desaparecer se os dados do navegador forem apagados. A hora mostrada no celular faz parte do cenário. As falas do Bit aparecem letra por letra e os avisos breves somem após 4 segundos; isso não limita o tempo para jogar.
+O progresso local não acompanha a criança em outro navegador ou dispositivo e pode desaparecer se os dados do navegador forem apagados. A hora mostrada no celular faz parte do cenário. As falas do Bit aparecem letra por letra e os avisos breves somem após 5 segundos; isso não limita o tempo para jogar.
 
 ## Estrutura do projeto
 

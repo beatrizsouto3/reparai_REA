@@ -7,17 +7,6 @@ import { COMPONENTES, buscarComponente } from '../dados/componentes.js';
 import { LISTA_CATEGORIAS, CATEGORIAS } from '../dados/categorias.js';
 import { CONFIG } from '../dados/config.js';
 
-const DETALHES = {
-  teclado: { onde: 'Sobre a mesa, ligado ao computador.', observar: 'Se as teclas não respondem, confira a conexão e teste antes de pensar em trocar.' },
-  mouse: { onde: 'Ao lado do teclado, ligado ao computador.', observar: 'Se o ponteiro não se move, verifique a conexão e faça um teste.' },
-  monitor: { onde: 'À frente de quem usa o computador.', observar: 'Uma tela apagada pede uma checagem de energia, cabos e sinal de vídeo.' },
-  caixas_som: { onde: 'Perto do monitor ou da bancada.', observar: 'Sem som? Confira volume, conexão e saída de áudio antes da troca.' },
-  microfone: { onde: 'Na mesa, no headset ou no próprio aparelho.', observar: 'Se a voz não chega à chamada, confira a entrada de áudio e a conexão.' },
-  ssd: { onde: 'Dentro do computador ou em uma unidade externa.', observar: 'Quando arquivos ou programas não abrem, investigue o armazenamento com testes.' },
-  ram: { onde: 'Encaixada na placa principal do computador.', observar: 'Travamentos e lentidão podem ter várias causas; use testes para investigar a memória.' },
-  cpu: { onde: 'Encaixado na placa principal, sob o sistema de resfriamento.', observar: 'Se o computador não processa tarefas como esperado, investigue antes de mexer nessa peça.' },
-};
-
 const PAGINAS = [
   { tipo: 'capa', nome: 'Capa' },
   { tipo: 'inicio', nome: 'Comece por aqui' },
@@ -102,7 +91,6 @@ function folhasDaPagina(pagina, indice, irPara) {
 
   if (pagina.tipo === 'peca') {
     const c = pagina.componente;
-    const detalhes = DETALHES[c.id];
     return [
       folha('esquerda', esquerda, 'PEÇAS · IDENTIFICAÇÃO',
         h('figure', { class: 'manual-peca-ilustracao' }, iconePeca(c.id, 130), h('figcaption', {}, `FIGURA · ${c.nome}`)),
@@ -111,7 +99,7 @@ function folhasDaPagina(pagina, indice, irPara) {
         c.sinonimos.length > 0 && h('p', { class: 'manual-sinonimos' }, h('strong', {}, 'Outros nomes: '), c.sinonimos.join(', ')),
         h('dl', { class: 'manual-ficha' },
           h('dt', {}, 'Onde você encontra'),
-          h('dd', {}, detalhes.onde),
+          h('dd', {}, c.onde),
           h('dt', {}, 'Na loja do jogo'),
           h('dd', {}, `${c.preco} TechCoins · disponível a partir do nível ${c.nivelLoja}`),
         ),
@@ -120,7 +108,7 @@ function folhasDaPagina(pagina, indice, irPara) {
         h('h2', {}, 'Na prática'),
         h('section', { class: 'manual-bloco' }, h('h3', {}, 'Para que serve'), h('p', {}, c.funcao)),
         h('section', { class: 'manual-bloco' }, h('h3', {}, 'No dia a dia'), h('p', {}, c.exemplo)),
-        h('section', { class: 'manual-bloco' }, h('h3', {}, 'O que observar'), h('p', {}, detalhes.observar)),
+        h('section', { class: 'manual-bloco' }, h('h3', {}, 'O que observar'), h('p', {}, c.observar)),
         c.atencao && h('aside', { class: 'manual-alerta' }, h('strong', {}, 'Atenção'), h('p', {}, c.atencao)),
         h('p', { class: 'manual-familia-rodape' }, `Família ${CATEGORIAS[c.categoria].nome}: ${CATEGORIAS[c.categoria].resumo}`),
       ),

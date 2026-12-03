@@ -52,7 +52,7 @@ export function aceitarChamado(estado, chamadoId) {
       mensagem: 'Falta peça no estoque para este pedido. Adie e passe na loja, ou escolha outro chamado.',
     };
   }
-  estado.atendimento = novoAtendimento(chamadoId);
+  estado.atendimento = novoAtendimento(chamadoId, estado.tentativasGuardadas[chamadoId]);
   return { ok: true, mensagem: `Você aceitou o pedido de ${chamado.cliente}. Siga para a bancada!` };
 }
 

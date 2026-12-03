@@ -33,11 +33,12 @@ function cartaoChamado(app, chamado) {
       { class: 'chamado-acoes' },
       botao('✔ Aceitar', () => {
         const r = aceitarChamado(estado, chamado.id);
-        app.avisar({ ...r, titulo: r.ok ? 'Pedido aceito' : 'Atenção' });
-        if (r.ok) {
-          app.ir('bancada');
-          app.atualizar();
+        if (!r.ok) {
+          app.avisar({ ...r, titulo: 'Atenção' });
+          return;
         }
+        app.ir('bancada');
+        app.atualizar();
       }, { tipo: 'sucesso', desativado: !viavel || Boolean(estado.atendimento) }),
       !chamado.repetivel &&
         botao('⏸ Adiar', () => {

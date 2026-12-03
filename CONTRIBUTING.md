@@ -34,7 +34,7 @@ botão na tela (telas/loja.js)
 ### Adicionar uma peça nova
 
 1. Em `src/dados/componentes.js`, copie um bloco e troque `id`, `nome`, `categoria`, `funcao`,
-   `exemplo`, `preco` e `nivelLoja`.
+   `exemplo`, `onde` e `observar` (textos do manual), `preco` e `nivelLoja`.
 2. Desenhe o ícone em `assets/componentes/<id>.svg` (64×64, formas simples). Se usar arte de
    outra pessoa, ela precisa ter licença aberta e ser registrada no `CREDITS.md`.
 3. Pronto: a peça aparece sozinha no tutorial, manual, estoque, loja e bancada.
@@ -49,6 +49,7 @@ Em `src/dados/chamados.js`, copie um bloco e ajuste. Exemplo:
 
 Cada bloco é um **modelo de problema**. O jogo sorteia o modelo e cria um novo identificador,
 nome de cliente e origem para cada pedido. O campo `cliente` do modelo serve apenas como exemplo.
+Se a mensagem contar como a pessoa conheceu a oficina, use `origemFixa: true` para a origem não ser sorteada.
 
 ```js
 {

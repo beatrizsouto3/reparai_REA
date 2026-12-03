@@ -27,6 +27,7 @@ export function criarEstadoInicial() {
     nomesUsados: [],
     ultimoModelo: null,
     adiados: [], // ids adiados, na ordem em que foram adiados
+    tentativasGuardadas: {},
     atendimento: null, // chamado aberto na bancada (ver logica/atendimento.js)
     recompensas: [], // chaves de XP/reputação já concedidas (antiexploração)
     conquistas: [],

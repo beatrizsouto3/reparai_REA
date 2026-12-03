@@ -133,6 +133,7 @@ function fotoDaBancada(app, chamado, teste) {
       const falha = ['A', 'S', 'D'].includes(tecla);
       const testada = testadas.includes(tecla);
       return h('button', {
+        'data-foco': `tecla-${tecla}`,
         class: `bancada-tecla-real${testada ? ` testada ${falha ? 'falhou' : 'funcionou'}` : ''}`,
         type: 'button',
         style: { left: `${x}%`, top: `${y}%` },
@@ -148,6 +149,7 @@ function fotoDaBancada(app, chamado, teste) {
     }),
     app.estado.atendimento.etapa === 'testes' && teste && !teclasAtivas && !feito && h('button', {
       class: 'bancada-ponto-investigar', type: 'button',
+      'data-foco': `teste-${teste.id}`,
       style: { left: `${ponto.x}%`, top: `${ponto.y}%` },
       'aria-label': `Examinar: ${teste.nome}`,
       onClick: () => {
@@ -165,7 +167,8 @@ function fotoDaBancada(app, chamado, teste) {
   window.requestAnimationFrame(() => {
     if (!viewport.isConnected) return;
     const disponivel = viewport.scrollWidth - viewport.clientWidth;
-    viewport.scrollLeft = app.ui.fotoScroll ?? (teclasAtivas ? Math.min(disponivel, viewport.scrollWidth * .16) : disponivel / 2);
+    const centroDoPonto = (viewport.scrollWidth * ponto.x) / 100 - viewport.clientWidth / 2;
+    viewport.scrollLeft = app.ui.fotoScroll ?? (teclasAtivas ? Math.min(disponivel, viewport.scrollWidth * .16) : centroDoPonto);
   });
   return viewport;
 }
@@ -178,6 +181,7 @@ function controlesTestes(app, chamado) {
       class: `bancada-acao-teste${app.ui.focoTeste === teste.id ? ' ativo' : ''}${feito ? ' feito' : ''}`,
       type: 'button',
       'aria-pressed': String(app.ui.focoTeste === teste.id),
+      'data-foco': `teste-${teste.id}`,
       onClick: () => {
         app.ui.focoTeste = teste.id;
         app.ui.ultimaTecla = null;
@@ -191,8 +195,8 @@ function controlesTestes(app, chamado) {
   return [
     h('div', { class: 'bancada-faixa-titulo' }, h('strong', {}, app.ui.escolhendoDiagnostico ? 'Qual equipamento apresentou o problema?' : 'Escolha o que investigar'), h('span', {}, `${estado.atendimento.testesFeitos.length}/${chamado.testes.length} testes observados`)),
     app.ui.escolhendoDiagnostico
-      ? h('div', { class: 'bancada-opcoes-rolagem' }, COMPONENTES.filter((c) => c.categoria !== 'conexao').map((c) => h('button', { class: 'bancada-opcao', type: 'button', onClick: () => responder(app, escolherDiagnostico(estado, c.id)) }, iconePeca(c.id, 42), h('span', {}, c.nome))))
-      : h('div', { class: 'bancada-opcoes-rolagem' }, testes),
+      ? h('div', { class: 'bancada-opcoes-rolagem', 'data-rolagem': 'diagnostico' }, COMPONENTES.filter((c) => c.categoria !== 'conexao').map((c) => h('button', { class: 'bancada-opcao', type: 'button', onClick: () => responder(app, escolherDiagnostico(estado, c.id)) }, iconePeca(c.id, 42), h('span', {}, c.nome))))
+      : h('div', { class: 'bancada-opcoes-rolagem', 'data-rolagem': 'testes' }, testes),
     h('div', { class: 'bancada-faixa-rodape' },
       app.ui.escolhendoDiagnostico
         ? botao('← Voltar aos testes', () => { app.ui.escolhendoDiagnostico = false; app.desenhar(); }, { tipo: 'secundario' })
@@ -205,7 +209,7 @@ function controlesTestes(app, chamado) {
 function controlesCategoria(app, chamado) {
   return [
     h('div', { class: 'bancada-faixa-titulo' }, h('strong', {}, `A qual grupo pertence ${buscarComponente(chamado.componente).nome}?`)),
-    h('div', { class: 'bancada-opcoes-rolagem' }, LISTA_CATEGORIAS.map((categoria) => h('button', {
+    h('div', { class: 'bancada-opcoes-rolagem', 'data-rolagem': 'categoria' }, LISTA_CATEGORIAS.map((categoria) => h('button', {
       class: 'bancada-opcao bancada-opcao-grupo', type: 'button',
       onClick: () => responder(app, escolherCategoria(app.estado, categoria.id)),
     }, h('span', { class: 'grupo-cor', style: { background: categoria.cor }, 'aria-hidden': 'true' }), categoria.nome))),
@@ -216,7 +220,7 @@ function controlesSolucao(app) {
   const opcoes = opcoesDeSolucao(app.estado);
   return [
     h('div', { class: 'bancada-faixa-titulo' }, h('strong', {}, 'Escolha como consertar'), h('span', {}, 'Peças disponíveis no seu estoque')),
-    h('div', { class: 'bancada-opcoes-rolagem' }, opcoes.map((opcao) => opcao.tipo === 'ajustar'
+    h('div', { class: 'bancada-opcoes-rolagem', 'data-rolagem': 'solucao' }, opcoes.map((opcao) => opcao.tipo === 'ajustar'
       ? h('button', { class: 'bancada-opcao bancada-opcao-ajustar', type: 'button', onClick: () => responder(app, escolherSolucao(app.estado, opcao)) }, h('span', { class: 'bancada-opcao-emoji', 'aria-hidden': 'true' }, '🔧'), h('span', {}, 'Ajustar sem troca'), h('small', {}, 'cabo solto ou configuração'))
       : h('button', { class: 'bancada-opcao', type: 'button', onClick: () => responder(app, escolherSolucao(app.estado, opcao)) }, iconePeca(opcao.componente, 42), h('span', {}, buscarComponente(opcao.componente).nome), h('small', {}, opcao.treinamento ? 'treinamento' : `${opcao.quantidade} no estoque`)))),
   ];
@@ -270,7 +274,7 @@ export function telaBancada(app) {
         !chamado.tutorial && botao('Cancelar serviço', () => {
           app.confirmar({
             titulo: 'Cancelar este serviço?',
-            mensagem: 'O pedido voltará para o celular. Nenhuma peça será gasta e você poderá aceitá-lo novamente.',
+            mensagem: 'O pedido voltará para o celular. Nenhuma peça será gasta e você poderá aceitá-lo novamente. Os erros que você já cometeu nele continuam contando.',
             confirmarTexto: 'Cancelar serviço',
             cancelarTexto: 'Continuar conserto',
             aoConfirmar: () => {

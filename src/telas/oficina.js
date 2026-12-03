@@ -27,7 +27,9 @@ export function telaOficina(app) {
     ? `O serviço de ${atendimento.cliente} está em andamento. Abra o celular para voltar à mesa de reparo.`
     : chamados.length
       ? `${chamados.length} ${chamados.length === 1 ? 'notificação espera' : 'notificações esperam'} no celular. Abra as conversas para escolher um serviço.`
-      : 'Sua oficina está em dia. Explore os objetos da bancada para se preparar.';
+      : todosConcluidos(estado)
+        ? '🎉 Você alcançou o nível máximo desta versão! Abra o quadro de progresso para ver suas conquistas.'
+        : 'Sua oficina está em dia. Explore os objetos da bancada para se preparar.';
 
   return h(
     'section',
@@ -38,7 +40,6 @@ export function telaOficina(app) {
         h('h1', {}, 'Bancada de trabalho'),
         h('p', {}, orientacao),
       ),
-      todosConcluidos(estado) && h('p', { class: 'bancada-conquista' }, '🎉 Você alcançou o nível máximo desta versão! Abra o quadro de progresso para ver suas conquistas.'),
       h('nav', { class: 'bancada-objetos', 'aria-label': 'Objetos da bancada de trabalho' },
         objeto('Progresso', `${estado.concluidos.length} consertos`, 'progresso', () => app.ir('conquistas')),
         objeto('Estoque', `${pecasNoEstoque} peças`, 'estoque', () => app.ir('estoque')),

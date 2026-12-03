@@ -6,9 +6,10 @@ import { nivelAtual, concederXp } from '../src/logica/progressao.js';
 import { quantidade, consumirPeca } from '../src/logica/estoque.js';
 import { comprar } from '../src/logica/loja.js';
 import { chamadosNoCelular, aceitarChamado, adiarChamado, garantirChamadoTutorial, todosConcluidos } from '../src/logica/chamados.js';
-import { novoAtendimento, fazerTeste, testarTecla, escolherDiagnostico, escolherCategoria, escolherSolucao, cancelarAtendimento, finalizarAtendimento, clienteCitouEquipamento, tituloDaBancada, fotoMostraEquipamento } from '../src/logica/atendimento.js';
+import { novoAtendimento, fazerTeste, testarTecla, escolherDiagnostico, escolherCategoria, escolherSolucao, cancelarAtendimento, finalizarAtendimento, clienteCitouEquipamento, tituloDaBancada, fotoMostraEquipamento, encerrarServicoTerminado } from '../src/logica/atendimento.js';
 import { CHAMADOS, buscarChamado } from '../src/dados/chamados.js';
 import { buscarComponente, COMPONENTES } from '../src/dados/componentes.js';
+import { gerarNovoChamado } from '../src/logica/geracao.js';
 import { marcarVisto, moduloAConcluido, classificar, revisarClassificacao, moduloBConcluido } from '../src/logica/tutorial.js';
 
 function pronto() {
@@ -155,6 +156,53 @@ test('cancelar atendimento não gasta peça e mantém o pedido', () => {
   assert.equal(e.atendimento, null);
   assert.equal(quantidade(e, chamado.componente), 1);
   assert.ok(chamadosNoCelular(e).some((c) => c.id === chamado.id));
+});
+
+test('cancelar e aceitar de novo mantém os erros já cometidos', () => {
+  const e = pronto();
+  e.estoque = Object.fromEntries(COMPONENTES.map((c) => [c.id, 2]));
+  const chamado = chamadosNoCelular(e)[0];
+  const errado = COMPONENTES.find((c) => c.id !== chamado.componente).id;
+  aceitarChamado(e, chamado.id);
+  for (const teste of chamado.testes) fazerTeste(e, teste.id);
+  assert.equal(escolherDiagnostico(e, errado).recusado, false);
+  cancelarAtendimento(e);
+  const salvo = mesclarComInicial(JSON.parse(JSON.stringify(e)));
+  assert.ok(aceitarChamado(salvo, chamado.id).ok);
+  for (const teste of chamado.testes) fazerTeste(salvo, teste.id);
+  assert.equal(escolherDiagnostico(salvo, errado).recusado, true);
+  cancelarAtendimento(salvo);
+  assert.ok(!chamadosNoCelular(salvo).some((c) => c.id === chamado.id));
+  assert.deepEqual(salvo.tentativasGuardadas, {});
+});
+
+test('serviço terminado é encerrado ao sair da bancada', () => {
+  const e = pronto();
+  e.estoque = Object.fromEntries(COMPONENTES.map((c) => [c.id, 2]));
+  const chamado = chamadosNoCelular(e)[0];
+  aceitarChamado(e, chamado.id);
+  assert.equal(encerrarServicoTerminado(e), false);
+  for (const teste of chamado.testes) fazerTeste(e, teste.id);
+  const errado = COMPONENTES.find((c) => c.id !== chamado.componente).id;
+  escolherDiagnostico(e, errado);
+  escolherDiagnostico(e, errado);
+  assert.equal(encerrarServicoTerminado(e), true);
+  assert.equal(e.atendimento, null);
+  assert.ok(!chamadosNoCelular(e).some((c) => c.id === chamado.id));
+});
+
+test('origem do cliente combina com a mensagem', () => {
+  for (const [id, origem] of [['C003', 'indicacao'], ['C005', 'comercio_local'], ['C007', 'indicacao'], ['C008', 'comercio_local']]) {
+    for (const sorteio of [0, 0.5, 0.99]) {
+      assert.equal(gerarNovoChamado(pronto(), { modeloId: id }, () => sorteio).origem, origem, id);
+    }
+  }
+});
+
+test('todas as peças têm os textos usados no manual', () => {
+  for (const componente of COMPONENTES) {
+    for (const campo of ['funcao', 'exemplo', 'onde', 'observar']) assert.ok(componente[campo], `${componente.id}: ${campo}`);
+  }
 });
 
 test('teste interativo do teclado responde a cada clique e registra a primeira falha', () => {
