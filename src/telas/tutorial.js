@@ -12,6 +12,7 @@ import { aceitarChamado, garantirChamadoTutorial } from '../logica/chamados.js';
 
 const NA_MESA = ['monitor', 'teclado', 'mouse', 'caixas_som', 'microfone'];
 const NO_GABINETE = ['cpu', 'ram', 'ssd'];
+const CABOS = ['cabo_usb', 'cabo_hdmi'];
 
 function etapas(atual) {
   const nomes = { A: '1. Conhecer as peças', B: '2. Quem faz o quê?', C: '3. Primeiro cliente' };
@@ -66,6 +67,8 @@ function moduloA(app) {
     h('div', { class: 'grade-pecas' }, NA_MESA.map(cartao)),
     h('h2', {}, '📦 Dentro do gabinete (a caixa do computador)'),
     h('div', { class: 'grade-pecas' }, NO_GABINETE.map(cartao)),
+    h('h2', {}, '🔌 Cabos para conectar os equipamentos'),
+    h('div', { class: 'grade-pecas' }, CABOS.map(cartao)),
     info,
     h(
       'div',
@@ -198,7 +201,11 @@ function moduloC(app) {
           { class: 'chamado-acoes' },
           botao('✔ Aceitar', () => {
             // Se o atendimento guiado já estava aberto (ex.: recarregou a página), só volta para ele.
-            if (!app.estado.atendimento) app.avisar(aceitarChamado(app.estado, chamado.id).mensagem);
+            if (!app.estado.atendimento) {
+              const resultado = aceitarChamado(app.estado, chamado.id);
+              app.avisar({ ...resultado, titulo: resultado.ok ? 'Primeiro pedido aceito' : 'Atenção' });
+              if (!resultado.ok) return;
+            }
             app.ir('bancada');
             app.atualizar();
           }, { tipo: 'sucesso' }),

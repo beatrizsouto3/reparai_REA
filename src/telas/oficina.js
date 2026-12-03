@@ -13,6 +13,7 @@ function objeto(nome, detalhe, destino, aoClicar, destaque = false) {
       onClick: aoClicar,
       'aria-label': `${nome}: ${detalhe}`,
     },
+    destino === 'celular' && Number(detalhe.match(/^\d+/)?.[0]) > 0 && h('span', { class: 'objeto-notificacoes', 'aria-hidden': 'true' }, detalhe.match(/^\d+/)[0]),
     h('span', { class: 'objeto-legenda' }, h('strong', {}, nome), h('small', {}, detalhe)),
   );
 }
@@ -23,9 +24,9 @@ export function telaOficina(app) {
   const atendimento = estado.atendimento ? buscarChamado(estado.atendimento.chamadoId, estado) : null;
   const pecasNoEstoque = Object.values(estado.estoque).reduce((total, quantidade) => total + quantidade, 0);
   const orientacao = atendimento
-    ? `O computador de ${atendimento.cliente} espera pelo conserto. Clique no computador da bancada.`
+    ? `O serviço de ${atendimento.cliente} está em andamento. Abra o celular para voltar à mesa de reparo.`
     : chamados.length
-      ? `${chamados.length} ${chamados.length === 1 ? 'pedido espera' : 'pedidos esperam'} no celular. Clique nele para começar.`
+      ? `${chamados.length} ${chamados.length === 1 ? 'notificação espera' : 'notificações esperam'} no celular. Abra as conversas para escolher um serviço.`
       : 'Sua oficina está em dia. Explore os objetos da bancada para se preparar.';
 
   return h(
@@ -42,8 +43,7 @@ export function telaOficina(app) {
         objeto('Progresso', `${estado.concluidos.length} consertos`, 'progresso', () => app.ir('conquistas')),
         objeto('Estoque', `${pecasNoEstoque} peças`, 'estoque', () => app.ir('estoque')),
         objeto('Loja', 'Comprar peças', 'loja', () => app.ir('loja')),
-        objeto('Celular', `${chamados.length} ${chamados.length === 1 ? 'pedido' : 'pedidos'}`, 'celular', () => app.ir('celular'), !atendimento && chamados.length > 0),
-        objeto('Computador', atendimento ? `Conserto de ${atendimento.cliente}` : 'Área de consertos', 'computador', () => app.ir('bancada'), !!atendimento),
+        objeto('Celular', `${chamados.length} ${chamados.length === 1 ? 'notificação' : 'notificações'}`, 'celular', () => app.ir('celular'), chamados.length > 0 || !!atendimento),
         objeto('Manual', 'Consultar as peças', 'manual', () => app.abrirManual()),
       ),
       h('p', { class: 'bancada-dica' }, 'Toque em um objeto para explorar a oficina.'),

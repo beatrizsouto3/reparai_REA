@@ -46,7 +46,14 @@ export function telaInicio(app) {
       h('p', {}, 'Um jogo para aprender brincando · 5º ano'),
       botao('Créditos e licença', () => app.ir('creditos'), { tipo: 'link' }),
       comecou && botao('↺ Começar do zero', () => {
-        if (confirm('Apagar todo o progresso salvo neste navegador?')) app.reiniciar();
+        app.confirmar({
+          titulo: 'Começar do zero?',
+          mensagem: 'Todo o progresso salvo nesta oficina será apagado. Você voltará à primeira missão.',
+          confirmarTexto: 'Apagar progresso',
+          cancelarTexto: 'Continuar jogando',
+          tipo: 'perigo',
+          aoConfirmar: () => app.reiniciar(),
+        });
       }, { tipo: 'link' }),
     ),
   );

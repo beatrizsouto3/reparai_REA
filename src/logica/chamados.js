@@ -11,7 +11,7 @@ import { gerarNovoChamado } from './geracao.js';
 
 export function ehViavel(estado, chamado) {
   if (chamado.acao === 'ajustar') return true;
-  return temPeca(estado, chamado.componente);
+  return temPeca(estado, chamado.pecaSolucao ?? chamado.componente);
 }
 
 export function garantirChamadoTutorial(estado) {

@@ -33,7 +33,7 @@ function cartaoChamado(app, chamado) {
       { class: 'chamado-acoes' },
       botao('✔ Aceitar', () => {
         const r = aceitarChamado(estado, chamado.id);
-        app.avisar(r.mensagem);
+        app.avisar({ ...r, titulo: r.ok ? 'Pedido aceito' : 'Atenção' });
         if (r.ok) {
           app.ir('bancada');
           app.atualizar();
@@ -41,7 +41,7 @@ function cartaoChamado(app, chamado) {
       }, { tipo: 'sucesso', desativado: !viavel || Boolean(estado.atendimento) }),
       !chamado.repetivel &&
         botao('⏸ Adiar', () => {
-          app.avisar(adiarChamado(estado, chamado.id).mensagem);
+          app.avisar({ ...adiarChamado(estado, chamado.id), titulo: 'Pedido adiado' });
           app.atualizar();
         }, { tipo: 'secundario' }),
     ),
@@ -62,7 +62,7 @@ export function telaCelular(app) {
       h('div', { class: 'celular-status', 'aria-hidden': 'true' }, new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date()), h('span', {}, '●●●  ▰')),
       h('div', { class: 'celular-topo' },
         h('strong', {}, 'Pedidos da oficina'),
-        h('small', {}, `${chamados.length} conversa(s)`),
+        h('small', {}, `${chamados.length} ${chamados.length === 1 ? 'conversa' : 'conversas'}`),
       ),
       chamados.length > 1 && h('div', { class: 'conversas-abas', 'aria-label': 'Escolher conversa' },
         chamados.map((c) => h('button', {

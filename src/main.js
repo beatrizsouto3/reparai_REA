@@ -13,7 +13,7 @@
 import { criarEstadoInicial } from './logica/estado.js';
 import { salvarProgresso, carregarProgresso, apagarProgresso } from './armazenamento.js';
 import { mostrarAviso } from './ui/aviso.js';
-import { fecharModal } from './ui/modal.js';
+import { fecharModal, abrirConfirmacao } from './ui/modal.js';
 import { desenharCabecalho } from './ui/cabecalho.js';
 import { abrirManual } from './telas/manual.js';
 
@@ -74,6 +74,10 @@ const app = {
 
   avisar(texto) {
     mostrarAviso(texto);
+  },
+
+  confirmar(opcoes) {
+    abrirConfirmacao(opcoes);
   },
 
   temProgresso() {

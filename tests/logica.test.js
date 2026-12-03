@@ -6,10 +6,10 @@ import { nivelAtual, concederXp } from '../src/logica/progressao.js';
 import { quantidade, consumirPeca } from '../src/logica/estoque.js';
 import { comprar } from '../src/logica/loja.js';
 import { chamadosNoCelular, aceitarChamado, adiarChamado, garantirChamadoTutorial, todosConcluidos } from '../src/logica/chamados.js';
-import { fazerTeste, escolherDiagnostico, escolherCategoria, escolherSolucao, cancelarAtendimento, finalizarAtendimento } from '../src/logica/atendimento.js';
-import { buscarChamado } from '../src/dados/chamados.js';
+import { novoAtendimento, fazerTeste, testarTecla, escolherDiagnostico, escolherCategoria, escolherSolucao, cancelarAtendimento, finalizarAtendimento } from '../src/logica/atendimento.js';
+import { CHAMADOS, buscarChamado } from '../src/dados/chamados.js';
 import { buscarComponente, COMPONENTES } from '../src/dados/componentes.js';
-import { classificar, revisarClassificacao } from '../src/logica/tutorial.js';
+import { marcarVisto, moduloAConcluido, classificar, revisarClassificacao, moduloBConcluido } from '../src/logica/tutorial.js';
 
 function pronto() {
   const estado = criarEstadoInicial();
@@ -24,7 +24,7 @@ function resolver(estado, chamadoId) {
   for (const teste of chamado.testes) fazerTeste(estado, teste.id);
   assert.ok(escolherDiagnostico(estado, chamado.componente).correto);
   assert.ok(escolherCategoria(estado, buscarComponente(chamado.componente).categoria).correto);
-  const opcao = chamado.acao === 'ajustar' ? { tipo: 'ajustar' } : { tipo: 'peca', componente: chamado.componente };
+  const opcao = chamado.acao === 'ajustar' ? { tipo: 'ajustar' } : { tipo: 'peca', componente: chamado.pecaSolucao ?? chamado.componente };
   const resultado = escolherSolucao(estado, opcao);
   assert.ok(resultado.correto, resultado.mensagem);
   finalizarAtendimento(estado);
@@ -48,6 +48,16 @@ test('compras respeitam saldo, nível e estoque', () => {
   assert.equal(e.saldo, 50);
   assert.equal(quantidade(e, 'monitor'), 2);
   assert.equal(comprar(e, 'cpu').ok, false);
+});
+
+test('cabos entram no aprendizado e pertencem ao grupo conexão', () => {
+  const e = criarEstadoInicial();
+  for (const componente of COMPONENTES) marcarVisto(e, componente.id);
+  assert.ok(moduloAConcluido(e));
+  for (const componente of COMPONENTES) assert.ok(classificar(e, componente.id, componente.categoria).correto);
+  assert.ok(moduloBConcluido(e));
+  assert.equal(buscarComponente('cabo_hdmi').categoria, 'conexao');
+  assert.equal(buscarComponente('cabo_usb').categoria, 'conexao');
 });
 
 test('fila gera clientes únicos, varia problemas e mantém pedidos após recarregar', () => {
@@ -147,6 +157,71 @@ test('cancelar atendimento não gasta peça e mantém o pedido', () => {
   assert.ok(chamadosNoCelular(e).some((c) => c.id === chamado.id));
 });
 
+test('teste interativo do teclado responde a cada clique e registra a primeira falha', () => {
+  const e = pronto();
+  const chamado = chamadosNoCelular(e).find((c) => c.modeloId === 'C001')
+    ?? (() => { const c = buscarChamado('C001'); e.chamadosDisponiveis.push({ ...c, id: 'G-teclado' }); return e.chamadosDisponiveis.at(-1); })();
+  assert.ok(aceitarChamado(e, chamado.id).ok);
+  assert.equal(testarTecla(e, 'Q').falhou, false);
+  assert.equal(e.atendimento.testesFeitos.includes('teste_teclas'), false);
+  assert.equal(testarTecla(e, 'A').concluido, true);
+  assert.equal(e.atendimento.testesFeitos.includes('teste_teclas'), true);
+  assert.equal(testarTecla(e, 'S').falhou, true);
+  assert.equal(testarTecla(e, 'D').falhou, true);
+  const salvo = mesclarComInicial(JSON.parse(JSON.stringify(e)));
+  assert.deepEqual(salvo.atendimento.teclasTestadas, ['Q', 'A', 'S', 'D']);
+  assert.equal(escolherDiagnostico(salvo, 'teclado').correto, true);
+});
+
+test('cabo HDMI resolve monitor sem imagem sem consumir o monitor', () => {
+  const e = pronto();
+  const chamado = { ...buscarChamado('C011'), id: 'G-hdmi' };
+  e.chamadosDisponiveis.push(chamado);
+  e.estoque.cabo_hdmi = 1;
+  e.estoque.monitor = 1;
+  assert.ok(aceitarChamado(e, chamado.id).ok);
+  for (const teste of chamado.testes) fazerTeste(e, teste.id);
+  assert.ok(escolherDiagnostico(e, 'monitor').correto);
+  assert.ok(escolherCategoria(e, 'saida').correto);
+  assert.equal(escolherSolucao(e, { tipo: 'peca', componente: 'monitor' }).correto, false);
+  assert.ok(escolherSolucao(e, { tipo: 'peca', componente: 'cabo_hdmi' }).correto);
+  assert.equal(quantidade(e, 'cabo_hdmi'), 0);
+  assert.equal(quantidade(e, 'monitor'), 1);
+});
+
+test('cabo USB pode ser comprado e resolve teclado sem consumir o teclado', () => {
+  const e = pronto();
+  const chamado = { ...buscarChamado('C012'), id: 'G-usb' };
+  e.chamadosDisponiveis.push(chamado);
+  e.estoque.cabo_usb = 0;
+  assert.equal(aceitarChamado(e, chamado.id).ok, false);
+  assert.ok(comprar(e, 'cabo_usb').ok);
+  assert.ok(aceitarChamado(e, chamado.id).ok);
+  for (const teste of chamado.testes) fazerTeste(e, teste.id);
+  assert.ok(escolherDiagnostico(e, 'teclado').correto);
+  assert.ok(escolherCategoria(e, 'entrada').correto);
+  const antes = quantidade(e, 'teclado');
+  assert.ok(escolherSolucao(e, { tipo: 'peca', componente: 'cabo_usb' }).correto);
+  assert.equal(quantidade(e, 'cabo_usb'), 0);
+  assert.equal(quantidade(e, 'teclado'), antes);
+});
+
+test('ajuste só conclui casos de conexão solta ou configuração, em todos os modelos', () => {
+  for (const chamado of CHAMADOS) {
+    const e = pronto();
+    e.estoque = Object.fromEntries(COMPONENTES.map((c) => [c.id, 2]));
+    e.atendimento = novoAtendimento(chamado.id);
+    for (const teste of chamado.testes) fazerTeste(e, teste.id);
+    assert.ok(escolherDiagnostico(e, chamado.componente).correto, chamado.id);
+    assert.ok(escolherCategoria(e, buscarComponente(chamado.componente).categoria).correto, chamado.id);
+    const antes = { ...e.estoque };
+    const resultado = escolherSolucao(e, { tipo: 'ajustar' });
+    assert.equal(resultado.correto, chamado.acao === 'ajustar', chamado.id);
+    assert.equal(e.atendimento.etapa, chamado.acao === 'ajustar' ? 'concluido' : 'solucao', chamado.id);
+    assert.deepEqual(e.estoque, antes, chamado.id);
+  }
+});
+
 test('sem peças nem moedas surge pedido de ajuste que permite continuar', () => {
   const e = pronto();
   e.saldo = 0;
@@ -171,7 +246,7 @@ test('progresso antigo em atendimento continua após recarregar', () => {
   const carregado = mesclarComInicial(salvo);
   assert.deepEqual(carregado.atendimento.objetivos, ['interpretarTeste']);
   escolherCategoria(carregado, buscarComponente(chamado.componente).categoria);
-  const opcao = chamado.acao === 'ajustar' ? { tipo: 'ajustar' } : { tipo: 'peca', componente: chamado.componente };
+  const opcao = chamado.acao === 'ajustar' ? { tipo: 'ajustar' } : { tipo: 'peca', componente: chamado.pecaSolucao ?? chamado.componente };
   assert.equal(escolherSolucao(carregado, opcao).recompensa.xp, 45);
 });
 

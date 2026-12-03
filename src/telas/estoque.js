@@ -5,7 +5,7 @@ import { botao, seloCategoria } from '../ui/componentes.js';
 import { COMPONENTES } from '../dados/componentes.js';
 import { quantidade } from '../logica/estoque.js';
 
-const OBJETOS_NA_CENA = new Set(['monitor', 'caixas_som', 'microfone', 'teclado', 'mouse', 'ssd', 'ram', 'cpu']);
+const OBJETOS_NA_CENA = new Set(['monitor', 'caixas_som', 'microfone', 'teclado', 'mouse', 'ssd', 'ram', 'cpu', 'cabo_usb', 'cabo_hdmi']);
 
 function detalhePeca(app, componente, fechar) {
   const qtd = quantidade(app.estado, componente.id);
@@ -15,6 +15,7 @@ function detalhePeca(app, componente, fechar) {
       h('button', { class: 'estoque-fechar', type: 'button', onClick: fechar, 'aria-label': 'Fechar detalhes da peça' }, '×'),
     ),
     h('h2', {}, componente.nome),
+    componente.categoria === 'conexao' && h('img', { class: 'cabo-ficha-imagem', src: `assets/componentes/${componente.id}.webp`, alt: `Foto de ${componente.nome}` }),
     seloCategoria(componente.categoria),
     h('p', { class: `estoque-ficha-quantidade${qtd === 0 ? ' esgotado' : ''}` },
       h('strong', {}, qtd),

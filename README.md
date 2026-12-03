@@ -37,10 +37,10 @@ penalidades, recusa do cliente, salvamento e progressão até o nível máximo.
 
 ## Como jogar
 
-1. **Tutorial**: conheça as 8 peças, classifique cada uma na família certa e faça o primeiro
+1. **Tutorial**: conheça os 8 equipamentos e os 2 cabos, classifique cada item na família certa e faça o primeiro
    atendimento guiado.
 2. **Celular**: leia os pedidos e aceite um que a oficina consegue resolver (ou adie).
-3. **Bancada**: faça os testes, descubra a peça envolvida, diga a família dela e escolha o reparo.
+3. **Bancada**: depois de aceitar uma conversa no celular, observe o equipamento na mesa, faça os testes, identifique o equipamento, diga a família dele e escolha a peça que resolve o problema. Em alguns casos, o monitor ou o teclado está bom e só o cabo HDMI ou USB precisa ser trocado. No caso das teclas com defeito, pressione as teclas para comparar quais respondem.
 4. **Recompensas**: TechCoins (dinheiro do jogo), XP (aprendizado, sobe de nível) e reputação
    (mais clientes no celular).
 5. **Loja e estoque**: compre peças para atender novos pedidos.
@@ -57,7 +57,7 @@ Na bancada, a primeira resposta incorreta em uma etapa custa até 5 TechCoins e 
 | Manual consultável em qualquer tela | ✅ |
 | Celular com chamados, aceitar e adiar | ✅ clientes gerados a partir de casos variados |
 | Bancada: testes, diagnóstico, família da peça, reparo | ✅ |
-| Estoque e loja (com confirmação de compra) | ✅ 8 peças |
+| Estoque e loja (com confirmação de compra) | ✅ 8 equipamentos e 2 cabos |
 | TechCoins, XP, níveis 1–5, reputação, limite de chamados | ✅ |
 | Conquistas e resumo de aprendizagem | ✅ 5 conquistas |
 | Salvamento local no navegador | ✅ |
