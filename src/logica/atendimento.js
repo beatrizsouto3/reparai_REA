@@ -105,6 +105,25 @@ export function pistasSuficientes(estado) {
   return chamado.testes.filter((t) => t.decisivo).every((t) => atendimento.testesFeitos.includes(t.id));
 }
 
+export function clienteCitouEquipamento(chamado) {
+  const { nome, sinonimos } = buscarComponente(chamado.componente);
+  const mensagem = chamado.mensagem.toLowerCase();
+  return [nome, ...sinonimos].some((termo) => mensagem.includes(termo.toLowerCase()));
+}
+
+export function tituloDaBancada(estado) {
+  const { atendimento, chamado } = atendimentoAtual(estado);
+  if (atendimento.etapa === 'testes') return `Computador de ${chamado.cliente}`;
+  if (['concluido', 'recusado'].includes(atendimento.etapa)) return `Serviço de ${chamado.cliente}`;
+  return `Na mesa: ${buscarComponente(chamado.componente).nome}`;
+}
+
+export function fotoMostraEquipamento(estado, testeId) {
+  const { atendimento, chamado } = atendimentoAtual(estado);
+  if (atendimento.etapa !== 'testes' || clienteCitouEquipamento(chamado)) return true;
+  return Boolean(chamado.testes.find((t) => t.id === testeId)?.decisivo);
+}
+
 // Etapa 1: qual peça está envolvida no problema?
 export function escolherDiagnostico(estado, componenteId) {
   const { atendimento, chamado } = atendimentoAtual(estado);

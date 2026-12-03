@@ -10,7 +10,7 @@ import { nivelAtual } from '../logica/progressao.js';
 import {
   fazerTeste, testarTecla, testeFoiFeito, pistasSuficientes,
   escolherDiagnostico, escolherCategoria, opcoesDeSolucao, escolherSolucao,
-  finalizarAtendimento, cancelarAtendimento,
+  finalizarAtendimento, cancelarAtendimento, tituloDaBancada, fotoMostraEquipamento,
 } from '../logica/atendimento.js';
 
 const TECLAS = [
@@ -19,9 +19,18 @@ const TECLAS = [
   ['Z', 32, 84], ['X', 54, 84], ['C', 76, 84],
 ];
 
+const FOTO_COMPUTADOR = 'assets/cenarios/bancada.jpg';
+const FOTOS_DE_OUTRAS_PECAS = {
+  ram: { espaco: 'assets/reparos/ssd.jpg', teste_cpu: 'assets/reparos/cpu.jpg' },
+  cpu: { memoria: 'assets/reparos/ram.jpg', armazenamento: 'assets/reparos/ssd.jpg' },
+};
+
 const PASSOS = { testes: '1 · Investigar', categoria: '2 · Classificar', solucao: '3 · Consertar' };
 
-function imagemDoCaso(chamado, teste) {
+function imagemDoCaso(chamado, teste, mostraEquipamento) {
+  const outraPeca = FOTOS_DE_OUTRAS_PECAS[chamado.componente]?.[teste?.id];
+  if (outraPeca) return outraPeca;
+  if (!mostraEquipamento) return FOTO_COMPUTADOR;
   if (chamado.pecaSolucao === 'cabo_usb') return teste?.id === 'cabo_usb' ? 'assets/reparos/cabo-usb-danificado.jpg' : 'assets/reparos/teclado-cabo-solto-mesa.jpg';
   if (chamado.pecaSolucao === 'cabo_hdmi') return teste?.id === 'cabo_hdmi' ? 'assets/reparos/cabo-hdmi-danificado.jpg' : 'assets/reparos/monitor.jpg';
   if (chamado.componente === 'teclado') {
@@ -32,10 +41,6 @@ function imagemDoCaso(chamado, teste) {
   if (chamado.componente === 'monitor' && /rach|quebr/i.test(chamado.mensagem)) return 'assets/reparos/monitor-rachado.jpg';
   if (chamado.componente === 'monitor' && teste?.id === 'cabo_video' && chamado.acao === 'ajustar') return 'assets/reparos/monitor-cabo-solto.jpg';
   if (chamado.componente === 'mouse') return chamado.acao === 'ajustar' ? 'assets/reparos/mouse.jpg' : 'assets/reparos/mouse-conectado.jpg';
-  if (chamado.componente === 'ram' && teste?.id === 'espaco') return 'assets/reparos/ssd.jpg';
-  if (chamado.componente === 'ram' && teste?.id === 'teste_cpu') return 'assets/reparos/cpu.jpg';
-  if (chamado.componente === 'cpu' && teste?.id === 'memoria') return 'assets/reparos/ram.jpg';
-  if (chamado.componente === 'cpu' && teste?.id === 'armazenamento') return 'assets/reparos/ssd.jpg';
   return `assets/reparos/${chamado.componente}.jpg`;
 }
 
@@ -109,14 +114,21 @@ function leituraDoTeste(chamado, teste, feito) {
 }
 
 function fotoDaBancada(app, chamado, teste) {
-  const caminho = imagemDoCaso(chamado, teste);
+  const mostraEquipamento = fotoMostraEquipamento(app.estado, teste?.id);
+  const caminho = imagemDoCaso(chamado, teste, mostraEquipamento);
+  const computador = caminho === FOTO_COMPUTADOR;
   const teclasAtivas = app.estado.atendimento.etapa === 'testes' && teste?.id === 'teste_teclas' && chamado.componente === 'teclado';
   const testadas = app.estado.atendimento.teclasTestadas ?? [];
   const feito = teste && testeFoiFeito(app.estado, teste.id);
-  const ponto = teste ? pontoDeInspecao(chamado, teste) : { x: 50, y: 50 };
+  const ponto = teste && !computador ? pontoDeInspecao(chamado, teste) : { x: 50, y: 50 };
 
   const lona = h('div', { class: `bancada-foto-lona${teste && !teclasAtivas ? ' zoom' : ''}`, style: { '--origem-zoom': `${ponto.x}% ${ponto.y}%` } },
-    h('img', { src: caminho, alt: `Fotografia de ${buscarComponente(chamado.componente).nome} na mesa de trabalho`, draggable: 'false' }),
+    h('img', {
+      src: caminho,
+      class: computador && 'foto-computador',
+      alt: mostraEquipamento ? `Fotografia de ${buscarComponente(chamado.componente).nome} na mesa de trabalho` : 'Fotografia da inspeção do computador do cliente',
+      draggable: 'false',
+    }),
     teclasAtivas && TECLAS.map(([tecla, x, y]) => {
       const falha = ['A', 'S', 'D'].includes(tecla);
       const testada = testadas.includes(tecla);
@@ -246,7 +258,7 @@ export function telaBancada(app) {
     h('div', { class: 'bancada-enunciado' },
       h('div', { class: 'bancada-enunciado-principal' },
         h('span', { class: 'bancada-etapa' }, PASSOS[etapa] ?? 'Serviço finalizado'),
-        h('h1', {}, finalizado ? 'Serviço de ' + chamado.cliente : `Na mesa: ${buscarComponente(chamado.componente).nome}`),
+        h('h1', {}, tituloDaBancada(estado)),
         h('p', { class: 'bancada-pedido' }, `${chamado.cliente}: “${chamado.mensagem}”`),
         !finalizado && h('p', { class: 'bancada-instrucao' }, dicaDaEtapa(app, chamado, teste)),
         app.ui.ultimaTecla && h('p', { class: 'bancada-observacao-tecla', role: 'status' }, app.ui.ultimaTecla),

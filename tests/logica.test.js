@@ -6,7 +6,7 @@ import { nivelAtual, concederXp } from '../src/logica/progressao.js';
 import { quantidade, consumirPeca } from '../src/logica/estoque.js';
 import { comprar } from '../src/logica/loja.js';
 import { chamadosNoCelular, aceitarChamado, adiarChamado, garantirChamadoTutorial, todosConcluidos } from '../src/logica/chamados.js';
-import { novoAtendimento, fazerTeste, testarTecla, escolherDiagnostico, escolherCategoria, escolherSolucao, cancelarAtendimento, finalizarAtendimento } from '../src/logica/atendimento.js';
+import { novoAtendimento, fazerTeste, testarTecla, escolherDiagnostico, escolherCategoria, escolherSolucao, cancelarAtendimento, finalizarAtendimento, clienteCitouEquipamento, tituloDaBancada, fotoMostraEquipamento } from '../src/logica/atendimento.js';
 import { CHAMADOS, buscarChamado } from '../src/dados/chamados.js';
 import { buscarComponente, COMPONENTES } from '../src/dados/componentes.js';
 import { marcarVisto, moduloAConcluido, classificar, revisarClassificacao, moduloBConcluido } from '../src/logica/tutorial.js';
@@ -219,6 +219,24 @@ test('ajuste só conclui casos de conexão solta ou configuração, em todos os 
     assert.equal(resultado.correto, chamado.acao === 'ajustar', chamado.id);
     assert.equal(e.atendimento.etapa, chamado.acao === 'ajustar' ? 'concluido' : 'solucao', chamado.id);
     assert.deepEqual(e.estoque, antes, chamado.id);
+  }
+});
+
+test('título e foto não entregam a peça antes do diagnóstico', () => {
+  for (const chamado of CHAMADOS) {
+    const e = pronto();
+    e.atendimento = novoAtendimento(chamado.id);
+    const nome = buscarComponente(chamado.componente).nome;
+    assert.ok(!tituloDaBancada(e).includes(nome), chamado.id);
+    assert.equal(fotoMostraEquipamento(e), clienteCitouEquipamento(chamado), chamado.id);
+    const decisivo = chamado.testes.find((t) => t.decisivo);
+    assert.equal(fotoMostraEquipamento(e, decisivo.id), true, chamado.id);
+    for (const teste of chamado.testes) fazerTeste(e, teste.id);
+    assert.ok(escolherDiagnostico(e, chamado.componente).correto, chamado.id);
+    assert.ok(tituloDaBancada(e).includes(nome), chamado.id);
+  }
+  for (const id of ['C004', 'C005', 'C006', 'C008', 'C009', 'C010']) {
+    assert.equal(clienteCitouEquipamento(buscarChamado(id)), false, id);
   }
 });
 
