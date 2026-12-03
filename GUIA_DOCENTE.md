@@ -36,10 +36,19 @@ Uma sugestão em três momentos. Ajuste o tempo à sua turma e jogue antes de ap
 
 Pergunte: "O que faz um computador ligar, mostrar uma imagem e guardar um trabalho?". Anote as respostas para comparar no final.
 
+O jogo também faz três perguntas rápidas antes do tutorial. Elas não valem nota, têm a opção "Ainda não sei" e podem ser puladas. O jogo não diz se a resposta está certa, para não interferir na comparação.
+
+| Pergunta inicial | Resposta |
+| --- | --- |
+| Manda informações para o computador | Teclado |
+| Mostra o resultado para a pessoa | Monitor |
+| Guarda arquivos com o computador desligado | SSD |
+
 ### 2. Durante o jogo
 
 - Comece pelo tutorial.
 - Em dupla, um estudante usa o mouse e o outro explica a escolha. Troquem a cada cliente.
+- Os testes mostram o que aconteceu, mas não dizem qual é a peça. A ordem deles muda a cada pedido.
 - Peça que digam qual teste mostrou o problema antes de responder.
 - Quando errarem, pergunte: "O que a pista disse?". Oriente a abrir o manual, que é gratuito.
 
@@ -75,7 +84,7 @@ O quadro **Progresso** mostra diagnósticos com testes, consultas ao manual e te
 
 ### Perguntas finais
 
-Aparecem no quadro **Progresso** depois da missão de montagem ou no nível 5. O estudante pode tentar de novo, e o resumo indica o que rever no manual.
+Aparecem no quadro **Progresso** depois da missão de montagem ou no nível 5. O estudante pode tentar de novo, e o resumo indica o que rever no manual. Quem respondeu às perguntas iniciais pode refazê-las ali e ver o antes e o depois.
 
 | Pergunta | Resposta |
 | --- | --- |

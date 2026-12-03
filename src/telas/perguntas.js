@@ -2,10 +2,26 @@ import { h } from '../ui/h.js';
 import { botao, caixaFeedback } from '../ui/componentes.js';
 import { PERGUNTAS } from '../dados/perguntas.js';
 import { buscarComponente } from '../dados/componentes.js';
+import { PERGUNTAS_INICIAIS } from '../dados/inicial.js';
+import { podeCompararInicial, acertosIniciais, inicialCompleta } from '../logica/inicial.js';
 import { perguntasLiberadas, perguntaAtual, responderPergunta, resumoDasPerguntas, recomecarPerguntas } from '../logica/perguntas.js';
 
 function painel(...conteudo) {
   return h('section', { class: 'tela-perguntas cena-interna' }, h('div', { class: 'montagem-painel perguntas-painel' }, conteudo));
+}
+
+function comparacao(app) {
+  const { estado } = app;
+  if (!podeCompararInicial(estado)) return null;
+  const total = PERGUNTAS_INICIAIS.length;
+  return h('div', { class: 'perguntas-comparacao' },
+    inicialCompleta(estado, 'depois')
+      ? h('p', {}, `🌱 Nas três perguntas do começo: antes, ${acertosIniciais(estado, 'antes')} de ${total}. Agora, ${acertosIniciais(estado, 'depois')} de ${total}.`)
+      : [
+        h('p', {}, '🌱 Responda de novo às três perguntas do começo e veja o que mudou.'),
+        botao('Comparar com o começo', () => app.ir('inicial'), { tipo: 'secundario' }),
+      ],
+  );
 }
 
 function resumo(app) {
@@ -20,6 +36,7 @@ function resumo(app) {
         ? '✔ Acertou tudo na primeira tentativa.'
         : `💡 ${t.deCara} de ${t.total} na primeira tentativa. O resto você acertou com a pista.`),
     ))),
+    comparacao(app),
     revisar.length > 0 && h('div', {},
       h('p', {}, 'Vale a pena rever no manual:'),
       h('div', { class: 'linha-botoes' }, revisar.map((id) => botao(`📖 ${buscarComponente(id).nome}`, () => app.abrirManual(id), { tipo: 'secundario' }))),

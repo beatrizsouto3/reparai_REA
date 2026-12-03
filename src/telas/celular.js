@@ -5,6 +5,7 @@ import { botao, avatarCliente } from '../ui/componentes.js';
 import { ORIGENS, buscarChamado } from '../dados/chamados.js';
 import { MONTAGEM } from '../dados/montagem.js';
 import { montagemDisponivel, aceitarMontagem } from '../logica/montagem.js';
+import { ehCasoDificil } from '../logica/geracao.js';
 import { chamadosNoCelular, aceitarChamado, adiarChamado, ehViavel } from '../logica/chamados.js';
 
 function cartaoChamado(app, chamado) {
@@ -18,7 +19,7 @@ function cartaoChamado(app, chamado) {
       'div',
       { class: 'chamado-cliente' },
       avatarCliente(chamado.cliente),
-      h('div', {}, h('strong', {}, chamado.cliente), h('small', {}, ORIGENS[chamado.origem])),
+      h('div', {}, h('strong', {}, chamado.cliente), h('small', {}, ORIGENS[chamado.origem]), ehCasoDificil(chamado) && h('small', { class: 'chamado-dificil' }, '🔎 Caso difícil')),
       h('span', { class: 'chamado-pagamento' }, `🪙 ${chamado.pagamento}`),
     ),
     h('p', { class: 'balao' }, chamado.mensagem),
@@ -28,7 +29,7 @@ function cartaoChamado(app, chamado) {
       { class: viavel ? 'ok pequeno' : 'alerta pequeno' },
       viavel
         ? '✔ A oficina tem o que precisa para este pedido.'
-        : '⚠ Falta peça no estoque. Pense em qual peça pode ser, consulte o manual e passe na loja.',
+        : '⚠ Falta a peça no estoque. Veja o manual e passe na loja.',
     ),
     h(
       'div',

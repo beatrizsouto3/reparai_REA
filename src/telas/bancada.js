@@ -20,16 +20,11 @@ const TECLAS = [
 ];
 
 const FOTO_COMPUTADOR = 'assets/cenarios/bancada.jpg';
-const FOTOS_DE_OUTRAS_PECAS = {
-  ram: { espaco: 'assets/reparos/ssd.jpg', teste_cpu: 'assets/reparos/cpu.jpg' },
-  cpu: { memoria: 'assets/reparos/ram.jpg', armazenamento: 'assets/reparos/ssd.jpg' },
-};
 
 const PASSOS = { testes: '1 · Investigar', categoria: '2 · Classificar', solucao: '3 · Consertar' };
 
 function imagemDoCaso(chamado, teste, mostraEquipamento) {
-  const outraPeca = FOTOS_DE_OUTRAS_PECAS[chamado.componente]?.[teste?.id];
-  if (outraPeca) return outraPeca;
+  if (teste?.foto) return `assets/reparos/${teste.foto}.jpg`;
   if (!mostraEquipamento) return FOTO_COMPUTADOR;
   if (chamado.pecaSolucao === 'cabo_usb') return teste?.id === 'cabo_usb' ? 'assets/reparos/cabo-usb-danificado.jpg' : 'assets/reparos/teclado-cabo-solto-mesa.jpg';
   if (chamado.pecaSolucao === 'cabo_hdmi') return teste?.id === 'cabo_hdmi' ? 'assets/reparos/cabo-hdmi-danificado.jpg' : 'assets/reparos/monitor.jpg';
@@ -80,15 +75,29 @@ function responder(app, resultado) {
 const LEITURAS = {
   teste_teclado: ['Resposta do teclado', 'SEM RESPOSTA'],
   volume: ['Áudio', 'NÍVEL ATIVO'],
-  saida_audio: ['Saída', 'CAIXAS SELECIONADAS'],
+  saida_audio: ['Saída de som', 'CORRETA'],
   som_teste: ['Sinal de áudio', 'SEM RESPOSTA'],
-  mudo: ['Microfone', 'ENTRADA ATIVA'],
+  mudo: ['Configuração', 'TUDO ATIVO'],
   gravar: ['Gravação', 'SILÊNCIO'],
-  espaco: ['Armazenamento', 'QUASE CHEIO'],
-  uso_memoria: ['Memória RAM', 'NO LIMITE'],
-  reconhece: ['SSD', 'NÃO DETECTADO'],
+  espaco: ['Espaço para arquivos', 'QUASE CHEIO'],
+  uso_memoria: ['Programas abertos', 'NO LIMITE'],
+  reconhece: ['Arquivos', 'NÃO ENCONTRADOS'],
   teste_cpu: ['Processador', 'TESTE APROVADO'],
-  processador: ['Processador', 'FALHA DETECTADA'],
+  fone: ['Som no fone', 'SOM PRESENTE'],
+  programas: ['Programas abertos', 'FUNCIONANDO'],
+  contas_ok: ['Teste de contas', 'CONCLUÍDO'],
+  contas_falha: ['Teste de contas', 'FALHA NO MEIO'],
+  salvar: ['Arquivo salvo', 'NÃO ENCONTRADO'],
+  fotos: ['Programas abertos', 'SEM ESPAÇO'],
+  arquivos_ok: ['Arquivos', 'ABREM NORMAL'],
+  lugar_ok: ['Programas abertos', 'ESPAÇO LIVRE'],
+  voz_ok: ['Gravação', 'VOZ GRAVADA'],
+  volume_ok: ['Volume', 'NÍVEL ALTO'],
+  saida_errada: ['Saída de som', 'OUTRO APARELHO'],
+  pelo_teclado: ['Programas', 'ABREM NORMAL'],
+  respostas: ['Computador', 'RESPONDE RÁPIDO'],
+  outro_clique: ['Cliques', 'SEM RESPOSTA'],
+  outro_video: ['Outro vídeo', 'SEM SOM'],
   memoria: ['Memória RAM', 'TESTE APROVADO'],
   armazenamento: ['SSD', 'RESPOSTA NORMAL'],
   liga: ['Inicialização', 'COMPUTADOR LIGADO'],
@@ -103,7 +112,6 @@ function leituraDoTeste(chamado, teste, feito) {
   if (teste.id === 'mudo' && chamado.acao === 'ajustar') resultado = 'MUDO ATIVADO';
   if (teste.id === 'espaco' && chamado.componente === 'ram') resultado = 'ESPAÇO LIVRE';
   if (teste.id === 'teste_mouse' && chamado.acao === 'ajustar') resultado = 'MOVIMENTO NORMAL';
-  if (teste.id === 'liga' && chamado.componente === 'ssd' && chamado.acao === 'substituir') resultado = 'SSD NÃO ENCONTRADO';
   const falha = /SEM |MUDO|FALHA|LIMITE|CHEIO|NÃO /.test(resultado);
   return h('div', { class: `bancada-leitura${feito ? (falha ? ' falha' : ' normal') : ' pendente'}`, 'aria-live': 'polite' },
     h('span', { class: 'bancada-leitura-cabecalho' }, 'PAINEL DE DIAGNÓSTICO'),
@@ -115,7 +123,7 @@ function leituraDoTeste(chamado, teste, feito) {
 }
 
 function fotoDaBancada(app, chamado, teste) {
-  const mostraEquipamento = fotoMostraEquipamento(app.estado, teste?.id);
+  const mostraEquipamento = fotoMostraEquipamento(app.estado);
   const caminho = imagemDoCaso(chamado, teste, mostraEquipamento);
   const computador = caminho === FOTO_COMPUTADOR;
   const teclasAtivas = app.estado.atendimento.etapa === 'testes' && teste?.id === 'teste_teclas' && chamado.componente === 'teclado';

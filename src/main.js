@@ -27,6 +27,7 @@ import { telaCelular } from './telas/celular.js';
 import { telaBancada } from './telas/bancada.js';
 import { telaEstoque } from './telas/estoque.js';
 import { telaLoja } from './telas/loja.js';
+import { telaInicial } from './telas/inicial.js';
 import { telaMontagem } from './telas/montagem.js';
 import { telaPerguntas } from './telas/perguntas.js';
 import { telaMelhorias } from './telas/melhorias.js';
@@ -41,6 +42,7 @@ const TELAS = {
   bancada: telaBancada,
   estoque: telaEstoque,
   loja: telaLoja,
+  inicial: telaInicial,
   montagem: telaMontagem,
   perguntas: telaPerguntas,
   melhorias: telaMelhorias,
@@ -74,7 +76,7 @@ const app = {
     const proximoAntes = this.estado.proximoChamado;
     const posicao = guardarPosicao();
     const cabecalho = document.getElementById('cabecalho');
-    cabecalho.replaceChildren(['inicio', 'creditos'].includes(this.tela) ? '' : desenharCabecalho(this));
+    cabecalho.replaceChildren(['inicio', 'inicial', 'creditos'].includes(this.tela) ? '' : desenharCabecalho(this));
     document.getElementById('tela').replaceChildren(TELAS[this.tela](this));
     restaurarPosicao(posicao);
     if (this.estado.proximoChamado !== proximoAntes) salvarProgresso(this.estado);

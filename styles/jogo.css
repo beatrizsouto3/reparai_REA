@@ -766,3 +766,10 @@ body { background-color: #fff7e9; }
 .melhoria p { margin: 0 0 .7rem; }
 .melhoria small { display: block; margin-top: .5rem; color: #3d544c; }
 .melhoria-icone { font-size: 2.2rem; }
+.chamado-dificil { display: block; color: #8a4b12; font-weight: 750; }
+.tela-inicial.cena-interna { padding: 4.8rem clamp(1rem, 4vw, 3rem) 2rem; background: linear-gradient(#162d2dcc, #162d2dcc), url('../assets/cenarios/bancada-principal.jpg') center / cover fixed no-repeat; }
+.inicial-opcoes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem; margin: 1rem 0; }
+.inicial-opcoes .pergunta-opcao { display: grid; justify-items: center; align-content: center; gap: .4rem; min-height: 120px; }
+.perguntas-comparacao { margin: .8rem 0; padding: .6rem .8rem; border-radius: 10px; background: #fff2cf; }
+.perguntas-comparacao p { margin: 0 0 .4rem; font-weight: 700; }
+.montagem-painel .btn-link { color: #1d5f8a; text-shadow: none; }

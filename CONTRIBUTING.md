@@ -73,6 +73,11 @@ Cuidados pedagógicos (seções 8.3 e 9):
 
 - Marque `decisivo: true` no teste que **confirma** o problema. O aluno só consegue diagnosticar
   depois de fazer esse teste, então ele nunca "chuta" a peça.
+- O resultado conta o que foi **observado** ("com um fone, o som aparece"). Não escreva a conclusão
+  ("as caixas estão com defeito"): quem conclui é o aluno.
+- O jogo sorteia a ordem dos testes. Escreva cada um para fazer sentido em qualquer posição.
+- `foto: 'ssd'` mostra a foto de outra peça durante o teste. Use só em testes que descartam uma hipótese.
+- `nivelMinimo: 4` marca um caso difícil: ele passa na frente dos outros no nível 4.
 - Sintomas como "sem som", "sem imagem" e "lento" têm várias causas: inclua testes que
   descartam outras possibilidades.
 - Linguagem curta, de 5º ano. Nada de reparo elétrico real.

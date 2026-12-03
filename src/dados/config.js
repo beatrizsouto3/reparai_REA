@@ -29,6 +29,8 @@ export const CONFIG = {
   reputacaoPrimeiraConclusao: 5,
   reputacaoMaxima: 100,
 
+  nivelCasosDificeis: 4,
+
   penalidadePrimeiroErro: 5,
   penalidadeRecusa: 10,
 

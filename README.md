@@ -37,17 +37,18 @@ penalidades, recusa do cliente, salvamento e progressão até o nível máximo.
 
 ## Como jogar
 
-1. **Tutorial**: conheça os 8 equipamentos e os 2 cabos, classifique cada item na família certa e faça o primeiro
+1. **Perguntas iniciais**: três perguntas rápidas, sem nota, que podem ser puladas. No fim do jogo dá para responder de novo e comparar.
+2. **Tutorial**: conheça os 8 equipamentos e os 2 cabos, classifique cada item na família certa e faça o primeiro
    atendimento guiado.
-2. **Celular**: leia os pedidos e aceite um que a oficina consegue resolver (ou adie).
-3. **Bancada**: depois de aceitar uma conversa no celular, observe o equipamento na mesa, faça os testes, identifique o equipamento, diga a família dele e escolha a peça que resolve o problema. Em alguns casos, o monitor ou o teclado está bom e só o cabo HDMI ou USB precisa ser trocado. No caso das teclas com defeito, pressione as teclas para comparar quais respondem.
-4. **Recompensas**: TechCoins (dinheiro do jogo), XP (aprendizado, sobe de nível) e reputação
+3. **Celular**: leia os pedidos e aceite um que a oficina consegue resolver (ou adie).
+4. **Bancada**: depois de aceitar uma conversa no celular, observe o equipamento na mesa, faça os testes, identifique o equipamento, diga a família dele e escolha a peça que resolve o problema. Em alguns casos, o monitor ou o teclado está bom e só o cabo HDMI ou USB precisa ser trocado. No caso das teclas com defeito, pressione as teclas para comparar quais respondem.
+5. **Recompensas**: TechCoins (dinheiro do jogo), XP (aprendizado, sobe de nível) e reputação
    (mais clientes no celular).
-5. **Loja e estoque**: compre peças para atender novos pedidos.
-6. **Missão da comunidade** (nível 4): complete o computador da biblioteca escolhendo a peça certa para cada necessidade. A base já vem montada e errar não custa TechCoins.
-7. **Perguntas finais**: depois da missão, ou no nível 5, seis perguntas curtas sobre reconhecer peças, entender funções e resolver problemas. Não valem nota.
-8. **Melhorar a oficina**: use TechCoins para pôr uma placa, um cartaz das famílias, uma prateleira de peças e luzes na bancada. Não muda os consertos.
-9. **Manual**: livro virtual com páginas sobre o jogo, famílias de peças e cada componente; disponível o tempo todo, sem custo.
+6. **Loja e estoque**: compre peças para atender novos pedidos.
+7. **Missão da comunidade** (nível 4): complete o computador da biblioteca escolhendo a peça certa para cada necessidade. A base já vem montada e errar não custa TechCoins.
+8. **Perguntas finais**: depois da missão, ou no nível 5, seis perguntas curtas sobre reconhecer peças, entender funções e resolver problemas. Não valem nota.
+9. **Melhorar a oficina**: use TechCoins para pôr uma placa, um cartaz das famílias, uma prateleira de peças e luzes na bancada. Não muda os consertos.
+10. **Manual**: livro virtual com páginas sobre o jogo, famílias de peças e cada componente; disponível o tempo todo, sem custo.
 
 Na bancada, a primeira resposta incorreta em uma etapa custa até 5 TechCoins e permite tentar de novo. A segunda custa até 10 TechCoins e o cliente encerra o atendimento, sem pagamento nem XP. O saldo nunca fica negativo. Outro cliente aparece com um novo pedido. No tutorial de classificar peças, os dois primeiros erros por peça têm os mesmos custos; depois a função da peça é destacada para revisão. Consultar o manual é gratuito. O XP de um pedido é concedido apenas quando o reparo termina com sucesso.
 
@@ -64,7 +65,9 @@ Na bancada, a primeira resposta incorreta em uma etapa custa até 5 TechCoins e 
 | TechCoins, XP, níveis 1–5, reputação, limite de chamados | ✅ |
 | Conquistas e resumo de aprendizagem | ✅ 6 conquistas |
 | Desafio de montagem do computador | ✅ nível 4 |
+| Perguntas iniciais, com comparação no fim | ✅ 3 perguntas |
 | Perguntas finais, sem nota | ✅ 6 perguntas |
+| Casos difíceis | ✅ 6 casos no nível 4 |
 | Melhorias visuais da oficina | ✅ 4 melhorias |
 | Sons com botão de ligar e desligar | ✅ |
 | Guia docente | ✅ [GUIA_DOCENTE.md](GUIA_DOCENTE.md) |
@@ -85,7 +88,7 @@ A demo gera clientes e alterna casos pedagógicos escritos pela equipe até o jo
 | Experiência de leitura | Permitir mostrar a fala do Bit de uma vez e manter avisos importantes visíveis; verificar uso com teclado e leitor de tela. | Avaliar para a demo | Alta |
 | Balanceamento | Observar se a perda de TechCoins motiva sem causar frustração e ajustar valores com crianças da faixa etária. | Validação da demo | Alta |
 | Avaliação de aprendizagem | Verificação final curta, sem nota punitiva. | Feito na demo | — |
-| Diagnóstico inicial | Três perguntas curtas antes do tutorial. | Depois da demo | Média |
+| Diagnóstico inicial | Três perguntas curtas antes do tutorial, comparadas no fim. | Feito na demo | — |
 | Desafio de montagem | Completar um computador básico para a comunidade. | Feito na demo | — |
 | Conteúdo extra | Mais modelos de problemas e personagens. | Depois da demo | Baixa |
 | Guia docente, sons e melhorias da oficina | Objetivos, mediação e avaliação para professores; sons opcionais; decoração comprada com TechCoins. | Feito na demo | — |
@@ -113,6 +116,7 @@ src/
     niveis.js           níveis e faixas de reputação
     conquistas.js       conquistas
     montagem.js         missão de montagem do computador
+    inicial.js          perguntas de antes do tutorial
     perguntas.js        perguntas finais
     melhorias.js        melhorias visuais da oficina
   logica/             REGRAS do jogo (sem nada de tela, por isso dá para testar)
@@ -126,6 +130,7 @@ src/
     tutorial.js         regras do tutorial
     conquistas.js       verificar conquistas
     montagem.js         regras da missão de montagem
+    inicial.js          respostas iniciais e comparação
     perguntas.js        respostas e resumo das perguntas finais
     melhorias.js        compra das melhorias da oficina
   ui/                 pedaços de interface reutilizáveis

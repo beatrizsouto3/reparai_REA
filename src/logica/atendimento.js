@@ -118,10 +118,9 @@ export function tituloDaBancada(estado) {
   return `Na mesa: ${buscarComponente(chamado.componente).nome}`;
 }
 
-export function fotoMostraEquipamento(estado, testeId) {
+export function fotoMostraEquipamento(estado) {
   const { atendimento, chamado } = atendimentoAtual(estado);
-  if (atendimento.etapa !== 'testes' || clienteCitouEquipamento(chamado)) return true;
-  return Boolean(chamado.testes.find((t) => t.id === testeId)?.decisivo);
+  return atendimento.etapa !== 'testes' || clienteCitouEquipamento(chamado);
 }
 
 // Etapa 1: qual peça está envolvida no problema?

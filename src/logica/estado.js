@@ -32,6 +32,7 @@ export function criarEstadoInicial() {
     melhorias: [],
     montagem: { aceita: false, colocadas: [], concluida: false },
     perguntas: { respondidas: [], comPista: [] },
+    inicial: { feito: false, antes: {}, depois: {} },
     recompensas: [], // chaves de XP/reputação já concedidas (antiexploração)
     conquistas: [],
     estatisticas: {
@@ -57,6 +58,7 @@ export function mesclarComInicial(salvo) {
     estatisticas: { ...base.estatisticas, ...salvo.estatisticas },
     montagem: { ...base.montagem, ...salvo.montagem },
     perguntas: { ...base.perguntas, ...salvo.perguntas },
+    inicial: { ...base.inicial, ...salvo.inicial },
     atendimento: salvo.atendimento ? {
       objetivos: salvo.atendimento.objetivos ?? [
         ...(['categoria', 'solucao', 'concluido'].includes(salvo.atendimento.etapa) ? ['interpretarTeste'] : []),

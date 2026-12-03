@@ -9,7 +9,9 @@ import { chamadosNoCelular, aceitarChamado, adiarChamado, garantirChamadoTutoria
 import { novoAtendimento, fazerTeste, testarTecla, escolherDiagnostico, escolherCategoria, escolherSolucao, cancelarAtendimento, finalizarAtendimento, clienteCitouEquipamento, tituloDaBancada, fotoMostraEquipamento, encerrarServicoTerminado } from '../src/logica/atendimento.js';
 import { CHAMADOS, buscarChamado } from '../src/dados/chamados.js';
 import { buscarComponente, COMPONENTES } from '../src/dados/componentes.js';
-import { gerarNovoChamado } from '../src/logica/geracao.js';
+import { PERGUNTAS_INICIAIS } from '../src/dados/inicial.js';
+import { inicialPendente, proximaInicial, responderInicial, pularInicial, acertosIniciais, inicialCompleta, podeCompararInicial } from '../src/logica/inicial.js';
+import { gerarNovoChamado, ehCasoDificil } from '../src/logica/geracao.js';
 import { MONTAGEM } from '../src/dados/montagem.js';
 import { PERGUNTAS } from '../src/dados/perguntas.js';
 import { montagemDisponivel, aceitarMontagem, colocarPeca, montagemCompleta, concluirMontagem } from '../src/logica/montagem.js';
@@ -338,6 +340,99 @@ test('progresso antigo começa sem melhorias', () => {
   assert.deepEqual(mesclarComInicial(antigo).melhorias, []);
 });
 
+test('teste decisivo mostra a pista sem dizer a resposta', () => {
+  for (const chamado of CHAMADOS) {
+    const decisivo = chamado.testes.find((t) => t.decisivo);
+    const texto = `${decisivo.nome} ${decisivo.resultado}`.toLowerCase();
+    assert.ok(!/defeito|problema está/.test(texto), chamado.id);
+    assert.ok(!decisivo.foto, chamado.id);
+    if (clienteCitouEquipamento(chamado)) continue;
+    const { nome, sinonimos } = buscarComponente(chamado.componente);
+    const palavras = nome.split(/[ ()]/).filter((p) => p.length > 3 || (p.length > 2 && p === p.toUpperCase()));
+    for (const termo of [nome, ...sinonimos, ...palavras]) {
+      assert.ok(!` ${texto.replace(/[^a-zà-ú]+/g, ' ')} `.includes(` ${termo.toLowerCase()} `), `${chamado.id}: ${termo}`);
+    }
+  }
+});
+
+test('teste decisivo muda de lugar a cada pedido', () => {
+  const lugares = new Set();
+  for (let i = 0; i < 200; i += 1) {
+    const chamado = gerarNovoChamado(pronto(), { modeloId: 'C010' });
+    assert.equal(chamado.testes.length, buscarChamado('C010').testes.length);
+    lugares.add(chamado.testes.findIndex((t) => t.decisivo));
+  }
+  assert.deepEqual([...lugares].sort(), [0, 1, 2]);
+});
+
+test('nível 4 traz casos difíceis primeiro e os níveis anteriores não', () => {
+  const dificeis = CHAMADOS.filter(ehCasoDificil);
+  assert.ok(dificeis.length >= 6);
+  for (const chamado of dificeis) assert.ok(chamado.testes.length >= 3, chamado.id);
+  const antes = pronto();
+  antes.xp = 449;
+  antes.reputacao = 50;
+  assert.ok(!chamadosNoCelular(antes).some(ehCasoDificil));
+  antes.xp = 450;
+  antes.reputacao = 60;
+  assert.ok(ehCasoDificil(chamadosNoCelular(antes)[0]));
+});
+
+test('casos difíceis podem ser resolvidos até o fim', () => {
+  for (const modelo of CHAMADOS.filter(ehCasoDificil)) {
+    const e = pronto();
+    e.xp = 450;
+    e.estoque = Object.fromEntries(COMPONENTES.map((c) => [c.id, 1]));
+    const chamado = gerarNovoChamado(e, { modeloId: modelo.id });
+    e.chamadosDisponiveis.push(chamado);
+    const recompensa = resolver(e, chamado.id);
+    assert.deepEqual([recompensa.moedas, recompensa.xp], [modelo.pagamento, 45], modelo.id);
+  }
+});
+
+test('perguntas iniciais podem ser puladas e não mudam o jogo', () => {
+  const e = criarEstadoInicial();
+  assert.equal(inicialPendente(e), true);
+  pularInicial(e);
+  assert.equal(inicialPendente(e), false);
+  assert.equal(podeCompararInicial(e), false);
+  const familias = PERGUNTAS_INICIAIS.map((p) => buscarComponente(p.correta).categoria);
+  assert.deepEqual(familias, ['entrada', 'saida', 'armazenamento']);
+  for (const p of PERGUNTAS_INICIAIS) {
+    assert.ok(p.opcoes.includes(p.correta), p.id);
+    assert.equal(p.opcoes.filter((id) => buscarComponente(id).categoria === buscarComponente(p.correta).categoria).length, 1, p.id);
+  }
+});
+
+test('perguntas iniciais permitem comparar antes e depois', () => {
+  const e = criarEstadoInicial();
+  const { saldo, xp } = e;
+  while (proximaInicial(e, 'antes')) responderInicial(e, 'antes', proximaInicial(e, 'antes').id, 'nao_sei');
+  assert.equal(inicialPendente(e), false);
+  assert.equal(acertosIniciais(e, 'antes'), 0);
+  assert.equal(podeCompararInicial(e), false);
+  e.tutorial.concluido = true;
+  e.xp = 700;
+  for (const p of PERGUNTAS) responderPergunta(e, p.id, p.correta);
+  assert.equal(podeCompararInicial(e), true);
+  const salvo = mesclarComInicial(JSON.parse(JSON.stringify(e)));
+  while (proximaInicial(salvo, 'depois')) {
+    const pergunta = proximaInicial(salvo, 'depois');
+    responderInicial(salvo, 'depois', pergunta.id, pergunta.correta);
+  }
+  assert.equal(inicialCompleta(salvo, 'depois'), true);
+  assert.deepEqual([acertosIniciais(salvo, 'antes'), acertosIniciais(salvo, 'depois')], [0, PERGUNTAS_INICIAIS.length]);
+  assert.deepEqual([salvo.saldo, xp], [saldo, 0]);
+});
+
+test('quem já começou o tutorial não recebe as perguntas iniciais', () => {
+  const antigo = criarEstadoInicial();
+  delete antigo.inicial;
+  antigo.tutorial.vistos = ['monitor'];
+  assert.equal(inicialPendente(mesclarComInicial(antigo)), false);
+  assert.equal(inicialPendente(pronto()), false);
+});
+
 test('teste interativo do teclado responde a cada clique e registra a primeira falha', () => {
   const e = pronto();
   const chamado = chamadosNoCelular(e).find((c) => c.modeloId === 'C001')
@@ -410,13 +505,11 @@ test('título e foto não entregam a peça antes do diagnóstico', () => {
     const nome = buscarComponente(chamado.componente).nome;
     assert.ok(!tituloDaBancada(e).includes(nome), chamado.id);
     assert.equal(fotoMostraEquipamento(e), clienteCitouEquipamento(chamado), chamado.id);
-    const decisivo = chamado.testes.find((t) => t.decisivo);
-    assert.equal(fotoMostraEquipamento(e, decisivo.id), true, chamado.id);
     for (const teste of chamado.testes) fazerTeste(e, teste.id);
     assert.ok(escolherDiagnostico(e, chamado.componente).correto, chamado.id);
     assert.ok(tituloDaBancada(e).includes(nome), chamado.id);
   }
-  for (const id of ['C004', 'C005', 'C006', 'C008', 'C009', 'C010']) {
+  for (const id of ['C004', 'C005', 'C006', 'C008', 'C009', 'C010', 'C013', 'C014', 'C015', 'C016', 'C017', 'C018']) {
     assert.equal(clienteCitouEquipamento(buscarChamado(id)), false, id);
   }
 });
