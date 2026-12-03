@@ -10,6 +10,10 @@ import { novoAtendimento, fazerTeste, testarTecla, escolherDiagnostico, escolher
 import { CHAMADOS, buscarChamado } from '../src/dados/chamados.js';
 import { buscarComponente, COMPONENTES } from '../src/dados/componentes.js';
 import { gerarNovoChamado } from '../src/logica/geracao.js';
+import { MONTAGEM } from '../src/dados/montagem.js';
+import { PERGUNTAS } from '../src/dados/perguntas.js';
+import { montagemDisponivel, aceitarMontagem, colocarPeca, montagemCompleta, concluirMontagem } from '../src/logica/montagem.js';
+import { perguntasLiberadas, perguntaAtual, responderPergunta, resumoDasPerguntas, recomecarPerguntas } from '../src/logica/perguntas.js';
 import { marcarVisto, moduloAConcluido, classificar, revisarClassificacao, moduloBConcluido } from '../src/logica/tutorial.js';
 
 function pronto() {
@@ -203,6 +207,93 @@ test('todas as peças têm os textos usados no manual', () => {
   for (const componente of COMPONENTES) {
     for (const campo of ['funcao', 'exemplo', 'onde', 'observar']) assert.ok(componente[campo], `${componente.id}: ${campo}`);
   }
+});
+
+test('montagem abre no nível 4 e só pode ser concluída completa', () => {
+  const e = pronto();
+  e.xp = 449;
+  assert.equal(montagemDisponivel(e), false);
+  assert.equal(aceitarMontagem(e).ok, false);
+  e.xp = 450;
+  assert.equal(montagemDisponivel(e), true);
+  assert.ok(aceitarMontagem(e).ok);
+  const antes = { ...e.estoque };
+  const saldo = e.saldo;
+  assert.equal(colocarPeca(e, 'escrever', 'microfone').correto, false);
+  assert.equal(e.saldo, saldo);
+  assert.equal(concluirMontagem(e), null);
+  for (const vaga of MONTAGEM.vagas) assert.ok(colocarPeca(e, vaga.id, vaga.componente).correto, vaga.id);
+  assert.ok(montagemCompleta(e));
+  assert.deepEqual(e.estoque, antes);
+});
+
+test('montagem dá a recompensa uma única vez', () => {
+  const e = pronto();
+  e.xp = 450;
+  aceitarMontagem(e);
+  for (const vaga of MONTAGEM.vagas) colocarPeca(e, vaga.id, vaga.componente);
+  const recompensa = concluirMontagem(e);
+  assert.deepEqual([recompensa.moedas, recompensa.xp, recompensa.reputacao], [180, 50, 10]);
+  assert.deepEqual([e.saldo, e.xp, e.reputacao], [280, 500, 10]);
+  assert.ok(e.conquistas.includes('computador_completo'));
+  assert.equal(concluirMontagem(e), null);
+  assert.equal(montagemDisponivel(e), false);
+  assert.equal(e.saldo, 280);
+});
+
+test('montagem continua disponível no nível 5', () => {
+  const e = pronto();
+  e.xp = 720;
+  assert.ok(todosConcluidos(e));
+  assert.deepEqual(chamadosNoCelular(e), []);
+  assert.equal(montagemDisponivel(e), true);
+});
+
+test('montagem cobre os grupos pedidos na proposta', () => {
+  const grupos = MONTAGEM.vagas.map((v) => buscarComponente(v.componente).categoria);
+  for (const grupo of ['entrada', 'saida', 'processamento', 'armazenamento', 'memoria', 'conexao']) assert.ok(grupos.includes(grupo), grupo);
+  assert.equal(new Set(MONTAGEM.vagas.map((v) => v.componente)).size, MONTAGEM.vagas.length);
+});
+
+test('perguntas finais dão pista, aceitam nova tentativa e não mudam moedas nem XP', () => {
+  const e = pronto();
+  assert.equal(perguntasLiberadas(e), false);
+  e.xp = 700;
+  assert.equal(perguntasLiberadas(e), true);
+  const { saldo, xp } = e;
+  const primeira = perguntaAtual(e);
+  const errada = primeira.opcoes.find((o) => o !== primeira.correta);
+  assert.equal(responderPergunta(e, primeira.id, errada).correto, false);
+  assert.equal(perguntaAtual(e).id, primeira.id);
+  for (const p of PERGUNTAS) assert.ok(responderPergunta(e, p.id, p.correta).correto);
+  assert.equal(perguntaAtual(e), null);
+  assert.deepEqual([e.saldo, e.xp], [saldo, xp]);
+  const { temas, revisar } = resumoDasPerguntas(e);
+  assert.deepEqual(revisar, [primeira.correta]);
+  assert.equal(temas.reduce((soma, t) => soma + t.deCara, 0), PERGUNTAS.length - 1);
+  recomecarPerguntas(e);
+  assert.equal(perguntaAtual(e).id, primeira.id);
+});
+
+test('perguntas finais são válidas e variam o lugar da resposta', () => {
+  assert.ok(PERGUNTAS.length >= 4 && PERGUNTAS.length <= 6);
+  assert.equal(new Set(PERGUNTAS.map((p) => p.tema)).size, 3);
+  for (const p of PERGUNTAS) {
+    assert.ok(p.opcoes.includes(p.correta), p.id);
+    assert.equal(new Set(p.opcoes).size, p.opcoes.length, p.id);
+    for (const id of p.opcoes) buscarComponente(id);
+    if (p.imagem) assert.ok(!p.descricaoImagem.toLowerCase().includes(buscarComponente(p.correta).nome.toLowerCase()), p.id);
+  }
+  assert.equal(new Set(PERGUNTAS.map((p) => p.opcoes.indexOf(p.correta))).size, 3);
+});
+
+test('progresso antigo ganha os campos da montagem e das perguntas', () => {
+  const antigo = criarEstadoInicial();
+  delete antigo.montagem;
+  delete antigo.perguntas;
+  const e = mesclarComInicial(antigo);
+  assert.equal(e.montagem.concluida, false);
+  assert.deepEqual(e.perguntas, { respondidas: [], comPista: [] });
 });
 
 test('teste interativo do teclado responde a cada clique e registra a primeira falha', () => {

@@ -2,6 +2,8 @@
 
 import { h } from '../ui/h.js';
 import { CONQUISTAS } from '../dados/conquistas.js';
+import { botao } from '../ui/componentes.js';
+import { perguntasLiberadas, perguntaAtual } from '../logica/perguntas.js';
 import { todosConcluidos } from '../logica/chamados.js';
 import { nivelAtual } from '../logica/progressao.js';
 import { NIVEIS } from '../dados/niveis.js';
@@ -30,6 +32,10 @@ export function telaConquistas(app) {
         h('p', {}, 'Cada conserto conta uma parte da sua história como técnico.'),
       ),
       todosConcluidos(estado) && h('p', { class: 'quadro-conclusao' }, '🎉 Você alcançou o nível máximo desta versão do Reparaí!'),
+      perguntasLiberadas(estado) && h('div', { class: 'quadro-conclusao quadro-perguntas' },
+        h('span', {}, '🎓 Perguntas finais: veja o que você aprendeu. Não valem nota.'),
+        botao(perguntaAtual(estado) ? 'Responder' : 'Ver resumo', () => app.ir('perguntas')),
+      ),
       h('div', { class: 'progresso-paineis' },
         h('article', { class: 'papel-progresso papel-nivel' },
           h('h2', {}, 'Nível técnico'),

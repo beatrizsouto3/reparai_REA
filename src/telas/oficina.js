@@ -2,6 +2,8 @@
 
 import { h } from '../ui/h.js';
 import { chamadosNoCelular, todosConcluidos } from '../logica/chamados.js';
+import { montagemDisponivel } from '../logica/montagem.js';
+import { perguntasLiberadas, perguntaAtual } from '../logica/perguntas.js';
 import { buscarChamado } from '../dados/chamados.js';
 
 function objeto(nome, detalhe, destino, aoClicar, destaque = false) {
@@ -23,12 +25,13 @@ export function telaOficina(app) {
   const chamados = chamadosNoCelular(estado);
   const atendimento = estado.atendimento ? buscarChamado(estado.atendimento.chamadoId, estado) : null;
   const pecasNoEstoque = Object.values(estado.estoque).reduce((total, quantidade) => total + quantidade, 0);
+  const notificacoes = chamados.length + (montagemDisponivel(estado) ? 1 : 0);
   const orientacao = atendimento
     ? `O serviço de ${atendimento.cliente} está em andamento. Abra o celular para voltar à mesa de reparo.`
-    : chamados.length
-      ? `${chamados.length} ${chamados.length === 1 ? 'notificação espera' : 'notificações esperam'} no celular. Abra as conversas para escolher um serviço.`
+    : notificacoes
+      ? `${notificacoes} ${notificacoes === 1 ? 'notificação espera' : 'notificações esperam'} no celular. Abra as conversas para escolher um serviço.`
       : todosConcluidos(estado)
-        ? '🎉 Você alcançou o nível máximo desta versão! Abra o quadro de progresso para ver suas conquistas.'
+        ? `🎉 Você alcançou o nível máximo desta versão! Abra o quadro de progresso para ${perguntasLiberadas(estado) && perguntaAtual(estado) ? 'responder às perguntas finais' : 'ver suas conquistas'}.`
         : 'Sua oficina está em dia. Explore os objetos da bancada para se preparar.';
 
   return h(
@@ -44,7 +47,7 @@ export function telaOficina(app) {
         objeto('Progresso', `${estado.concluidos.length} consertos`, 'progresso', () => app.ir('conquistas')),
         objeto('Estoque', `${pecasNoEstoque} peças`, 'estoque', () => app.ir('estoque')),
         objeto('Loja', 'Comprar peças', 'loja', () => app.ir('loja')),
-        objeto('Celular', `${chamados.length} ${chamados.length === 1 ? 'notificação' : 'notificações'}`, 'celular', () => app.ir('celular'), chamados.length > 0 || !!atendimento),
+        objeto('Celular', `${notificacoes} ${notificacoes === 1 ? 'notificação' : 'notificações'}`, 'celular', () => app.ir('celular'), notificacoes > 0 || !!atendimento),
         objeto('Manual', 'Consultar as peças', 'manual', () => app.abrirManual()),
       ),
       h('p', { class: 'bancada-dica' }, 'Toque em um objeto para explorar a oficina.'),

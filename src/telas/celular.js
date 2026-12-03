@@ -3,6 +3,8 @@
 import { h } from '../ui/h.js';
 import { botao, avatarCliente } from '../ui/componentes.js';
 import { ORIGENS, buscarChamado } from '../dados/chamados.js';
+import { MONTAGEM } from '../dados/montagem.js';
+import { montagemDisponivel, aceitarMontagem } from '../logica/montagem.js';
 import { chamadosNoCelular, aceitarChamado, adiarChamado, ehViavel } from '../logica/chamados.js';
 
 function cartaoChamado(app, chamado) {
@@ -49,11 +51,37 @@ function cartaoChamado(app, chamado) {
   );
 }
 
+function cartaoMontagem(app) {
+  const { estado } = app;
+  return h('article', { class: 'chamado' },
+    h('div', { class: 'chamado-cliente' },
+      avatarCliente(MONTAGEM.cliente),
+      h('div', {}, h('strong', {}, MONTAGEM.cliente), h('small', {}, MONTAGEM.origem)),
+      h('span', { class: 'chamado-pagamento' }, `🪙 ${MONTAGEM.pagamento}`),
+    ),
+    h('p', { class: 'balao' }, MONTAGEM.mensagem),
+    h('p', { class: 'ok pequeno' }, '⭐ A biblioteca já tem as peças.'),
+    h('div', { class: 'chamado-acoes' },
+      botao(estado.montagem.aceita ? '▶ Continuar montagem' : '✔ Aceitar missão', () => {
+        const r = aceitarMontagem(estado);
+        if (!r.ok) {
+          app.avisar({ ...r, titulo: 'Atenção' });
+          return;
+        }
+        app.ir('montagem');
+        app.atualizar();
+      }, { tipo: 'sucesso' }),
+    ),
+  );
+}
+
 export function telaCelular(app) {
   const { estado } = app;
   const chamados = chamadosNoCelular(estado);
   const emAtendimento = estado.atendimento ? buscarChamado(estado.atendimento.chamadoId, estado) : null;
-  const selecionado = chamados.find((c) => c.id === app.ui.chamadoSelecionado) ?? chamados[0];
+  const missao = montagemDisponivel(estado) ? { id: MONTAGEM.id, cliente: `⭐ ${MONTAGEM.cliente}` } : null;
+  const conversas = [missao, ...chamados].filter(Boolean);
+  const selecionado = conversas.find((c) => c.id === app.ui.chamadoSelecionado) ?? conversas[0];
 
   return h(
     'section',
@@ -63,10 +91,10 @@ export function telaCelular(app) {
       h('div', { class: 'celular-status', 'aria-hidden': 'true' }, new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date()), h('span', {}, '●●●  ▰')),
       h('div', { class: 'celular-topo' },
         h('strong', {}, 'Pedidos da oficina'),
-        h('small', {}, `${chamados.length} ${chamados.length === 1 ? 'conversa' : 'conversas'}`),
+        h('small', {}, `${conversas.length} ${conversas.length === 1 ? 'conversa' : 'conversas'}`),
       ),
-      chamados.length > 1 && h('div', { class: 'conversas-abas', 'aria-label': 'Escolher conversa' },
-        chamados.map((c) => h('button', {
+      conversas.length > 1 && h('div', { class: 'conversas-abas', 'aria-label': 'Escolher conversa' },
+        conversas.map((c) => h('button', {
           type: 'button',
           class: `conversa-aba${c.id === selecionado.id ? ' ativa' : ''}`,
           'aria-pressed': c.id === selecionado.id,
@@ -82,10 +110,10 @@ export function telaCelular(app) {
         ),
       h('div', { class: 'celular-conversa' },
         selecionado
-          ? cartaoChamado(app, selecionado)
+          ? selecionado === missao ? cartaoMontagem(app) : cartaoChamado(app, selecionado)
           : h('p', { class: 'apagado' }, 'Nenhum pedido novo agora. Veja seu progresso ou volte à oficina.'),
       ),
-      h('div', { class: 'celular-rodape' }, 'Escolha aceitar ou adiar o pedido acima.'),
+      h('div', { class: 'celular-rodape' }, selecionado ? 'Leia o pedido e escolha o que fazer.' : 'Nenhum pedido esperando.'),
       ),
     ),
   );

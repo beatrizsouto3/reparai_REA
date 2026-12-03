@@ -702,3 +702,40 @@ body { background-color: #fff7e9; }
 @media (prefers-reduced-motion: reduce) {
   .aviso { transition: none; }
 }
+.tela-montagem.cena-interna, .tela-perguntas.cena-interna {
+  padding: 4.8rem clamp(1rem, 4vw, 3rem) 2rem;
+  background: linear-gradient(#162d2dcc, #162d2dcc), url('../assets/cenarios/bancada-principal.jpg') center / cover fixed no-repeat;
+}
+.montagem-painel { width: min(1140px, 100%); margin: 0 auto; padding: 1.2rem 1.6rem 1.5rem; border-radius: 16px; background: #f6f3e9; box-shadow: 0 20px 40px #06110c9e; color: #263a35; }
+.montagem-painel h1 { margin: .15rem 0 .3rem; font-size: 1.7rem; }
+.montagem-painel h2 { margin: .2rem 0 .6rem; font-size: 1.05rem; }
+.montagem-topo { margin-bottom: .8rem; padding-bottom: .6rem; border-bottom: 2px solid #d9cfb4; }
+.montagem-topo p { margin: 0; }
+.montagem-colunas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 1.6rem; }
+.montagem-vagas { display: grid; gap: .45rem; }
+.montagem-vaga { display: flex; align-items: center; gap: .5rem; width: 100%; min-height: 54px; padding: .25rem .7rem; border: 2px dashed #8aa39a; border-radius: 12px; background: #fff; color: #263a35; font: inherit; text-align: left; cursor: pointer; }
+.montagem-vaga.selecionada { border-style: solid; border-color: #1d5f8a; background: #e4f1fb; }
+.montagem-vaga.completa { border-style: solid; border-color: #2c7a51; background: #e2f3d9; cursor: default; }
+.montagem-vaga-imagem { display: grid; place-items: center; flex: 0 0 44px; height: 44px; font-size: 1.4rem; font-weight: 800; }
+.montagem-vaga-texto { display: flex; flex: 1; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .1rem .5rem; font-size: .93rem; }
+.montagem-vaga-texto small { flex-basis: 100%; color: #3d544c; }
+.montagem-pecas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; }
+.montagem-peca { display: grid; justify-items: center; align-content: center; gap: .25rem; min-height: 104px; padding: .4rem .2rem; border: 2px solid #b9c6bf; border-radius: 12px; background: #fff; color: #263a35; font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; }
+.montagem-peca:hover:not(:disabled), .montagem-vaga:hover:not(:disabled), .pergunta-opcao:hover:not(:disabled) { border-color: #1d5f8a; }
+.montagem-peca:disabled { opacity: .4; cursor: default; }
+.montagem-nota { margin: .8rem 0 0; color: #3d544c; font-size: .88rem; }
+.montagem-resumo { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem 1.2rem; margin: .8rem 0; padding: 0; list-style: none; }
+.montagem-resumo li { display: flex; gap: .7rem; }
+.montagem-resumo p { margin: .1rem 0 0; font-size: .88rem; }
+.montagem-lembrete { padding: .6rem .8rem; border-radius: 10px; background: #fff2cf; }
+.montagem-recompensa { margin: .5rem 0; font-weight: 750; }
+.perguntas-painel { width: min(820px, 100%); }
+.montagem-painel .pergunta-texto { font-size: 1.35rem; line-height: 1.4; }
+.pergunta-imagem { display: block; width: min(440px, 100%); margin: .7rem auto; border-radius: 12px; }
+.pergunta-opcoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; margin: 1rem 0; }
+.pergunta-opcao { min-height: 60px; padding: .5rem; border: 2px solid #8aa39a; border-radius: 12px; background: #fff; color: #263a35; font: inherit; font-weight: 700; cursor: pointer; }
+.pergunta-opcao:disabled { cursor: default; opacity: .6; }
+.pergunta-opcao.certa { border-color: #2c7a51; background: #e2f3d9; opacity: 1; }
+.perguntas-resumo { display: grid; gap: .5rem; padding: 0; list-style: none; }
+.perguntas-resumo li { display: grid; padding: .6rem .8rem; border-radius: 10px; background: #fff; }
+.quadro-perguntas { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }

@@ -26,6 +26,8 @@ import { telaCelular } from './telas/celular.js';
 import { telaBancada } from './telas/bancada.js';
 import { telaEstoque } from './telas/estoque.js';
 import { telaLoja } from './telas/loja.js';
+import { telaMontagem } from './telas/montagem.js';
+import { telaPerguntas } from './telas/perguntas.js';
 import { telaConquistas } from './telas/conquistas.js';
 import { telaCreditos } from './telas/creditos.js';
 
@@ -37,6 +39,8 @@ const TELAS = {
   bancada: telaBancada,
   estoque: telaEstoque,
   loja: telaLoja,
+  montagem: telaMontagem,
+  perguntas: telaPerguntas,
   conquistas: telaConquistas,
   creditos: telaCreditos,
 };

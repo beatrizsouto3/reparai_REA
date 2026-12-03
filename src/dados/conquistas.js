@@ -44,4 +44,11 @@ export const CONQUISTAS = [
     descricao: 'Chegou ao nível 3.',
     condicao: (e) => nivelDoXp(e.xp) >= 3,
   },
+  {
+    id: 'computador_completo',
+    nome: 'Computador Completo',
+    icone: '🖥️',
+    descricao: 'Concluiu a missão de montagem da comunidade.',
+    condicao: (e) => e.montagem.concluida,
+  },
 ];

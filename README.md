@@ -44,7 +44,9 @@ penalidades, recusa do cliente, salvamento e progressão até o nível máximo.
 4. **Recompensas**: TechCoins (dinheiro do jogo), XP (aprendizado, sobe de nível) e reputação
    (mais clientes no celular).
 5. **Loja e estoque**: compre peças para atender novos pedidos.
-6. **Manual**: livro virtual com páginas sobre o jogo, famílias de peças e cada componente; disponível o tempo todo, sem custo.
+6. **Missão da comunidade** (nível 4): complete o computador da biblioteca escolhendo a peça certa para cada necessidade. A base já vem montada e errar não custa TechCoins.
+7. **Perguntas finais**: depois da missão, ou no nível 5, seis perguntas curtas sobre reconhecer peças, entender funções e resolver problemas. Não valem nota.
+8. **Manual**: livro virtual com páginas sobre o jogo, famílias de peças e cada componente; disponível o tempo todo, sem custo.
 
 Na bancada, a primeira resposta incorreta em uma etapa custa até 5 TechCoins e permite tentar de novo. A segunda custa até 10 TechCoins e o cliente encerra o atendimento, sem pagamento nem XP. O saldo nunca fica negativo. Outro cliente aparece com um novo pedido. No tutorial de classificar peças, os dois primeiros erros por peça têm os mesmos custos; depois a função da peça é destacada para revisão. Consultar o manual é gratuito. O XP de um pedido é concedido apenas quando o reparo termina com sucesso.
 
@@ -59,7 +61,9 @@ Na bancada, a primeira resposta incorreta em uma etapa custa até 5 TechCoins e 
 | Bancada: testes, diagnóstico, família da peça, reparo | ✅ |
 | Estoque e loja (com confirmação de compra) | ✅ 8 equipamentos e 2 cabos |
 | TechCoins, XP, níveis 1–5, reputação, limite de chamados | ✅ |
-| Conquistas e resumo de aprendizagem | ✅ 5 conquistas |
+| Conquistas e resumo de aprendizagem | ✅ 6 conquistas |
+| Desafio de montagem do computador | ✅ nível 4 |
+| Perguntas finais, sem nota | ✅ 6 perguntas |
 | Salvamento local no navegador | ✅ |
 | Interface com perspectiva do técnico na oficina, no celular e na bancada | ✅ primeira versão |
 
@@ -76,8 +80,10 @@ A demo gera clientes e alterna casos pedagógicos escritos pela equipe até o jo
 | Linguagem | Títulos, instruções e narração dirigidos ao jogador em segunda pessoa. Primeira pessoa apenas nas falas do Bit e nas mensagens dos clientes. | Feito na demo | — |
 | Experiência de leitura | Permitir mostrar a fala do Bit de uma vez e manter avisos importantes visíveis; verificar uso com teclado e leitor de tela. | Avaliar para a demo | Alta |
 | Balanceamento | Observar se a perda de TechCoins motiva sem causar frustração e ajustar valores com crianças da faixa etária. | Validação da demo | Alta |
-| Avaliação de aprendizagem | Diagnóstico inicial e verificação final curtos, sem nota punitiva. | Depois da demo | Média |
-| Conteúdo e desafio extra | Mais modelos de problemas, personagens e desafio de montagem de PC. | Depois da demo | Baixa |
+| Avaliação de aprendizagem | Verificação final curta, sem nota punitiva. | Feito na demo | — |
+| Diagnóstico inicial | Três perguntas curtas antes do tutorial. | Depois da demo | Média |
+| Desafio de montagem | Completar um computador básico para a comunidade. | Feito na demo | — |
+| Conteúdo extra | Mais modelos de problemas e personagens. | Depois da demo | Baixa |
 | Arte e apoio | Arte final, mascote, perspectiva visual mais completa, narração opcional e guia docente. | Depois da demo | Baixa |
 | Contas e sincronização | Considerar apenas se houver necessidade de usar o progresso em vários dispositivos; avaliar privacidade antes de projetar. | Fora da demo | Baixa |
 
@@ -101,6 +107,8 @@ src/
     chamados.js         pedidos dos clientes e testes da bancada
     niveis.js           níveis e faixas de reputação
     conquistas.js       conquistas
+    montagem.js         missão de montagem do computador
+    perguntas.js        perguntas finais
   logica/             REGRAS do jogo (sem nada de tela, por isso dá para testar)
     estado.js           formato do progresso do jogador
     progressao.js       XP, níveis, reputação
@@ -111,6 +119,8 @@ src/
     atendimento.js      etapas da bancada e pagamento
     tutorial.js         regras do tutorial
     conquistas.js       verificar conquistas
+    montagem.js         regras da missão de montagem
+    perguntas.js        respostas e resumo das perguntas finais
   ui/                 pedaços de interface reutilizáveis
   telas/              uma tela por arquivo (oficina, celular, bancada, loja...)
 ```

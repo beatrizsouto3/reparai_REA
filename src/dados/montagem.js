@@ -1,0 +1,21 @@
+export const MONTAGEM = {
+  id: 'M001',
+  cliente: 'Biblioteca',
+  origem: 'Missão da comunidade',
+  mensagem: 'Oi! Queremos um computador para pesquisar, escrever e guardar trabalhos. Ajuda a montar?',
+  nivelMinimo: 4,
+  pagamento: 180,
+  xp: 50,
+  reputacao: 5,
+  reputacaoMissao: 5,
+  base: ['Gabinete', 'Placa-mãe', 'Fonte de energia', 'Sistema de resfriamento'],
+  vagas: [
+    { id: 'escrever', componente: 'teclado', pedido: 'Escrever textos e números' },
+    { id: 'apontar', componente: 'mouse', pedido: 'Apontar e clicar na tela' },
+    { id: 'ver', componente: 'monitor', pedido: 'Ver imagens, textos e vídeos' },
+    { id: 'executar', componente: 'cpu', pedido: 'Executar as instruções dos programas' },
+    { id: 'guardar', componente: 'ssd', pedido: 'Guardar trabalhos, mesmo desligado' },
+    { id: 'abrir', componente: 'ram', pedido: 'Guardar por pouco tempo o que está aberto' },
+    { id: 'ligar_video', componente: 'cabo_hdmi', pedido: 'Levar a imagem até a tela' },
+  ],
+};
