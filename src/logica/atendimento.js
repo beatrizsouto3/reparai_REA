@@ -6,7 +6,7 @@
 //   'solucao'    -> escolhe no estoque o que fazer (trocar, instalar, ajustar)
 //   'concluido'  -> recebe pagamento, XP e reputação
 //
-// O primeiro erro da etapa desconta moedas; o segundo encerra o atendimento.
+// Os erros contam no atendimento inteiro: aviso, desconto e encerramento.
 
 import { CONFIG } from '../dados/config.js';
 import { buscarChamado } from '../dados/chamados.js';
@@ -47,8 +47,9 @@ function darXp(estado, chamado, objetivo) {
 function registrarErro(estado, etapa) {
   estado.atendimento.erros[etapa] += 1;
   estado.estatisticas.tentativasErradas += 1;
-  const recusado = estado.atendimento.erros[etapa] >= 2;
-  const valor = recusado ? CONFIG.penalidadeRecusa : CONFIG.penalidadePrimeiroErro;
+  const totalErros = Object.values(estado.atendimento.erros).reduce((total, erros) => total + erros, 0);
+  const recusado = totalErros >= 3;
+  const valor = totalErros >= 2 ? CONFIG.penalidadePorErro : 0;
   const desconto = Math.min(estado.saldo, valor);
   estado.saldo -= desconto;
   estado.atendimento.moedasPerdidas += desconto;
@@ -58,19 +59,22 @@ function registrarErro(estado, etapa) {
     estado.recusados.push(chamadoId);
     estado.estatisticas.recusas += 1;
   }
-  return { recusado, desconto };
+  return { recusado, desconto, totalErros };
 }
 
 function falha(estado, etapa, pista) {
-  const { recusado, desconto } = registrarErro(estado, etapa);
-  const custo = desconto ? ` Perdeu ${desconto} TechCoins.` : ' Seu saldo já está em zero.';
+  const { recusado, desconto, totalErros } = registrarErro(estado, etapa);
+  const custo = desconto ? ` Perdeu ${desconto} TechCoins.` : ' Seu saldo já está em zero, então nenhuma moeda foi descontada.';
   return {
     correto: false,
     recusado,
     desconto,
+    avisoBit: totalErros === 1 ? `Observe a pista com calma. Se errar mais uma vez neste conserto, perderá até ${CONFIG.penalidadePorErro} TechCoins. Você pode consultar o manual ou me pedir uma dica.` : null,
     mensagem: recusado
-      ? `O cliente encerrou este atendimento após duas respostas incorretas nesta etapa.${custo} Um novo pedido vai aparecer.`
-      : `${pista}${custo} Você tem mais uma tentativa nesta etapa.`,
+      ? `O cliente encerrou este atendimento após três respostas incorretas neste conserto.${custo} Um novo pedido vai aparecer.`
+      : totalErros === 1
+        ? `${pista} Este foi seu primeiro erro neste conserto; nenhuma TechCoin foi descontada.`
+        : `${pista}${custo} Se errar mais uma vez neste conserto, o cliente encerrará o atendimento.`,
   };
 }
 

@@ -51,6 +51,7 @@ body {
   margin-left: auto;
 }
 .tela-creditos > .titulo-tela { margin-bottom: 1.5rem; color: #f3eadb; }
+.tela-guia-docente > .titulo-tela p { color: #e4e9de; }
 .tela-creditos > .cartao { margin-top: 1rem; margin-bottom: 1rem; }
 .tela-creditos > .cartao { color: #263044; }
 .tela-creditos .btn-link { color: #205b85; }

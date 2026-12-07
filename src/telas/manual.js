@@ -129,7 +129,7 @@ function folhasDaPagina(pagina, indice, irPara) {
     folha('direita', direita, 'GUIA DE OFICINA',
       h('h2', {}, 'Cuide do seu trabalho'),
       h('p', {}, 'Consultar este livro é gratuito. Você pode voltar a ele sempre que precisar comparar peças e famílias.'),
-      h('p', {}, 'Na bancada, uma primeira resposta incorreta pode custar até ', h('strong', {}, `${CONFIG.penalidadePrimeiroErro} TechCoins`), '. Uma segunda na mesma etapa pode custar mais ', h('strong', {}, `${CONFIG.penalidadeRecusa} TechCoins`), ' e encerrar o atendimento.'),
+      h('p', {}, 'Na bancada, o primeiro erro do conserto é gratuito e o Bit dá uma dica. O segundo custa até ', h('strong', {}, `${CONFIG.penalidadePorErro} TechCoins`), '. O terceiro custa até mais ', h('strong', {}, `${CONFIG.penalidadePorErro} TechCoins`), ' e encerra o atendimento. Os erros contam durante o conserto inteiro.'),
       h('div', { class: 'manual-comparacao' },
         h('strong', {}, 'Seu próximo passo'),
         h('p', {}, 'Volte ao chamado, observe os testes e explique por que aquela peça combina com as pistas.'),

@@ -952,6 +952,11 @@ button:focus-visible {
   border-color: #ae855b;
   background: #fff4d9;
 }
+.inicio-botoes .btn-reiniciar {
+  border-color: #f3d89c;
+  background: #593524;
+  color: #fff4d9;
+}
 .passos li {
   margin: 0.4rem 0;
 }
