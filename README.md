@@ -38,26 +38,27 @@ penalidades, recusa do cliente, salvamento e progressão até o nível máximo.
 ## Como jogar
 
 1. **Perguntas iniciais**: três perguntas rápidas, sem nota, que podem ser puladas. No fim do jogo dá para responder de novo e comparar.
-2. **Tutorial**: conheça os 8 equipamentos e os 2 cabos, classifique cada item na família certa e faça o primeiro
-   atendimento guiado.
+2. **Primeiro conserto**: o jogo não começa com uma aula sobre as peças. O primeiro cliente chega logo, e o Bit
+   mostra só onde clicar. Qual é a peça e de que família ela é, você descobre pelos testes.
 3. **Celular**: leia os pedidos e aceite um que a oficina consegue resolver (ou adie).
 4. **Bancada**: depois de aceitar uma conversa no celular, observe o equipamento na mesa, faça os testes, identifique o equipamento, diga a família dele e escolha a peça que resolve o problema. Em alguns casos, o monitor ou o teclado está bom e só o cabo HDMI ou USB precisa ser trocado. No caso das teclas com defeito, pressione as teclas para comparar quais respondem. Se precisar, peça uma **dica ao Bit**: é grátis e não diz o nome da peça.
 5. **Recompensas**: TechCoins (dinheiro do jogo), XP (aprendizado, sobe de nível) e reputação
-   (mais clientes no celular).
-6. **Loja e estoque**: compre peças para atender novos pedidos.
+   (mais clientes no celular). Cada conserto também revela a peça no quadro **Peças descobertas**, no Progresso.
+6. **Loja e estoque**: compre peças para atender novos pedidos. No estoque, a peça que acabou aparece em preto e branco.
 7. **Missão da comunidade** (nível 4): complete o computador da biblioteca escolhendo a peça certa para cada necessidade. A base já vem montada e errar não custa TechCoins.
 8. **Perguntas finais**: depois da missão, ou no nível 5, seis perguntas curtas sobre reconhecer peças, entender funções e resolver problemas. Não valem nota.
 9. **Melhorar a oficina**: use TechCoins para pôr uma placa, um cartaz das famílias, uma prateleira de peças e luzes na bancada. Não muda os consertos.
 10. **Manual**: livro virtual com páginas sobre o jogo, famílias de peças e cada componente; disponível o tempo todo, sem custo.
 
-Na bancada, a primeira resposta incorreta em uma etapa custa até 5 TechCoins e permite tentar de novo. A segunda custa até 10 TechCoins e o cliente encerra o atendimento, sem pagamento nem XP. O saldo nunca fica negativo. Outro cliente aparece com um novo pedido. No tutorial de classificar peças, os dois primeiros erros por peça têm os mesmos custos; depois a função da peça é destacada para revisão. Consultar o manual é gratuito. O XP de um pedido é concedido apenas quando o reparo termina com sucesso.
+Na bancada, a primeira resposta incorreta em uma etapa custa até 5 TechCoins e permite tentar de novo. A segunda custa até 10 TechCoins e o cliente encerra o atendimento, sem pagamento nem XP. O saldo nunca fica negativo. Outro cliente aparece com um novo pedido. Consultar o manual é gratuito. O XP de um pedido é concedido apenas quando o reparo termina com sucesso.
 
 ## O que a versão demonstrativa já tem
 
 | Parte | Situação |
 | --- | --- |
 | Tela inicial, como jogar, créditos | ✅ |
-| Tutorial (conhecer peças, classificar, 1º atendimento guiado) | ✅ |
+| Primeiro conserto guiado, sem aula antes sobre as peças | ✅ |
+| Peças descobertas nos consertos | ✅ 10 peças |
 | Manual consultável em qualquer tela | ✅ |
 | Celular com chamados, aceitar e adiar | ✅ clientes gerados a partir de casos variados |
 | Bancada: testes, diagnóstico, família da peça, reparo | ✅ |
@@ -90,7 +91,9 @@ A demo gera clientes e alterna casos pedagógicos escritos pela equipe até o jo
 | Experiência de leitura | Permitir mostrar a fala do Bit de uma vez e manter avisos importantes visíveis; verificar uso com teclado e leitor de tela. | Avaliar para a demo | Alta |
 | Balanceamento | Observar se a perda de TechCoins motiva sem causar frustração e ajustar valores com crianças da faixa etária. | Validação da demo | Alta |
 | Avaliação de aprendizagem | Verificação final curta, sem nota punitiva. | Feito na demo | — |
-| Diagnóstico inicial | Três perguntas curtas antes do tutorial, comparadas no fim. | Feito na demo | — |
+| Diagnóstico inicial | Três perguntas curtas antes do primeiro conserto, comparadas no fim. | Feito na demo | — |
+| Aprender na prática | O tutorial que apresentava todas as peças antes de jogar virou o primeiro conserto: a peça e a família são descobertas pelos testes. | Feito na demo | — |
+| Estoque fiel | A peça esgotada aparece em preto e branco na prateleira, e cada peça mostra quantas unidades restam. | Feito na demo | — |
 | Desafio de montagem | Completar um computador básico para a comunidade. | Feito na demo | — |
 | Conteúdo extra | Mais modelos de problemas e personagens. | Depois da demo | Baixa |
 | Guia docente, sons e melhorias da oficina | Objetivos, mediação e avaliação para professores; sons opcionais; decoração comprada com TechCoins. | Feito na demo | — |
@@ -119,7 +122,7 @@ src/
     conquistas.js       conquistas
     clientes.js         traços dos rostos e falas finais
     montagem.js         missão de montagem do computador
-    inicial.js          perguntas de antes do tutorial
+    inicial.js          perguntas de antes do primeiro conserto
     perguntas.js        perguntas finais
     melhorias.js        melhorias visuais da oficina
   logica/             REGRAS do jogo (sem nada de tela, por isso dá para testar)
@@ -130,7 +133,7 @@ src/
     chamados.js         o que aparece no celular, aceitar, adiar
     geracao.js          sorteio de novos clientes e casos
     atendimento.js      etapas da bancada e pagamento
-    tutorial.js         regras do tutorial
+    descobertas.js      peças descobertas nos consertos
     dicas.js            dicas do Bit em cada etapa
     clientes.js         rosto e fala final de cada cliente
     conquistas.js       verificar conquistas
