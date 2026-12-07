@@ -2,7 +2,7 @@ import { PERGUNTAS_INICIAIS } from '../dados/inicial.js';
 import { perguntaAtual, perguntasLiberadas } from './perguntas.js';
 
 export function inicialPendente(estado) {
-  return !estado.inicial.feito && !estado.tutorial.concluido && estado.tutorial.vistos.length === 0;
+  return !estado.inicial.feito && !estado.tutorial.concluido && !estado.tutorial.vistos?.length;
 }
 
 export function proximaInicial(estado, momento) {

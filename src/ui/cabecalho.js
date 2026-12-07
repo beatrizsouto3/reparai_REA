@@ -15,7 +15,7 @@ export function desenharCabecalho(app) {
     h('div', { class: 'linha-status', 'aria-label': 'Estado do jogo' },
       h('span', { class: 'marca' }, 'Reparaí'),
       tutorial
-        ? h('span', { class: 'status-chip' }, 'Tutorial')
+        ? h('span', { class: 'status-chip' }, 'Primeiro conserto')
         : h('span', { class: 'status-chip', title: 'TechCoins: dinheiro do jogo para comprar peças' }, '🪙 ', h('strong', {}, estado.saldo)),
       !tutorial && h('span', { class: 'status-chip' }, `Nível ${nivelAtual(estado.xp).nivel}`),
       !tutorial && h('span', { class: 'status-chip', title: 'Reputação da oficina' }, `👍 ${estado.reputacao}`),

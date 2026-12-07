@@ -32,7 +32,7 @@ export function telaInicial(app) {
         pergunta.opcoes.map((id) => h('button', { type: 'button', class: 'pergunta-opcao', onClick: () => responder(id) }, iconePeca(id, 52), h('span', {}, buscarComponente(id).nome))),
         h('button', { type: 'button', class: 'pergunta-opcao', onClick: () => responder('nao_sei') }, h('span', { class: 'melhoria-icone', 'aria-hidden': 'true' }, '🤔'), h('span', {}, 'Ainda não sei')),
       ),
-      momento === 'antes' && botao('Pular e ir para o tutorial', () => {
+      momento === 'antes' && botao('Pular e ir para o primeiro cliente', () => {
         pularInicial(estado);
         app.ir('tutorial');
         app.atualizar();

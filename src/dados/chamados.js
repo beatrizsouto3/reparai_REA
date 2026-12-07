@@ -29,8 +29,15 @@ export const ORIGENS = {
   comercio_local: 'Tem um comércio no bairro',
 };
 
+export const DICAS_PRIMEIRO_CONSERTO = {
+  testes: 'Escolha um teste na faixa de baixo e examine o computador. Leia o que você observou.',
+  diagnostico: 'Releia o que você observou. Qual equipamento pode causar esse problema?',
+  categoria: 'Toda peça é de uma família. Pense no que esta peça faz e leia o que cada família faz.',
+  solucao: 'Use as pistas para decidir: trocar uma peça ou só ajustar?',
+};
+
 export const CHAMADOS = [
-  // ---------- Tutorial (módulo C) ----------
+  // ---------- Primeiro conserto ----------
   {
     id: 'T001',
     cliente: 'Marina',
@@ -50,12 +57,7 @@ export const CHAMADOS = [
       },
     ],
     explicacao: 'O monitor é um dispositivo de SAÍDA: ele mostra imagens, textos e vídeos.',
-    dicas: {
-      testes: 'Primeiro, faça um teste. Clique em "Olhar a tela do monitor".',
-      diagnostico: 'O teste mostrou a tela rachada. Qual peça está com problema?',
-      categoria: 'O monitor mostra coisas para a gente. Ele é de qual família?',
-      solucao: 'Agora escolha a peça do estoque para trocar. Esta é por conta da casa!',
-    },
+    dicas: DICAS_PRIMEIRO_CONSERTO,
   },
 
   // ---------- Nível 1: peças visíveis, relatos diretos ----------

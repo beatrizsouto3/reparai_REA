@@ -15,6 +15,7 @@ import { CATEGORIAS } from '../dados/categorias.js';
 import { consumirPeca, pecasEmEstoque, temPeca } from './estoque.js';
 import { concederXp, concederReputacao, nivelAtual } from './progressao.js';
 import { verificarConquistas } from './conquistas.js';
+import { descobrirPecas } from './descobertas.js';
 
 export function novoAtendimento(chamadoId, guardado = null) {
   return {
@@ -203,7 +204,8 @@ export function escolherSolucao(estado, opcao) {
 // Paga o serviço. Moedas, XP e reputação só vêm uma vez por chamado.
 function concluirAtendimento(estado) {
   const { atendimento, chamado } = atendimentoAtual(estado);
-  const recompensa = { moedas: 0, xp: 0, reputacao: 0, subiuDeNivel: false, conquistas: [] };
+  const descobertas = descobrirPecas(estado, [chamado.componente, chamado.pecaSolucao ?? chamado.componente]);
+  const recompensa = { moedas: 0, xp: 0, reputacao: 0, subiuDeNivel: false, conquistas: [], descobertas };
   const primeiraVez = !estado.concluidos.includes(chamado.id);
 
   if (chamado.tutorial) {

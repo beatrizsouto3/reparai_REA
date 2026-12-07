@@ -2,7 +2,9 @@
 
 import { h } from '../ui/h.js';
 import { CONQUISTAS } from '../dados/conquistas.js';
-import { botao } from '../ui/componentes.js';
+import { botao, iconePeca } from '../ui/componentes.js';
+import { COMPONENTES } from '../dados/componentes.js';
+import { pecaDescoberta } from '../logica/descobertas.js';
 import { perguntasLiberadas, perguntaAtual } from '../logica/perguntas.js';
 import { todosConcluidos } from '../logica/chamados.js';
 import { nivelAtual } from '../logica/progressao.js';
@@ -65,6 +67,15 @@ export function telaConquistas(app) {
             dado('Tentativas que ensinaram', s.tentativasErradas),
           ),
           h('p', {}, 'Consultar e tentar de novo também faz parte de aprender.'),
+        ),
+        h('section', { class: 'papel-progresso papel-descobertas' },
+          h('h2', {}, `Peças descobertas · ${estado.descobertas.length}/${COMPONENTES.length}`),
+          h('p', {}, 'Cada conserto revela uma peça. Toque em uma peça descoberta para ler sobre ela no manual.'),
+          h('div', { class: 'descobertas-mural' },
+            COMPONENTES.map((c) => pecaDescoberta(estado, c.id)
+              ? h('button', { type: 'button', class: 'descoberta descoberta-feita', onClick: () => app.abrirManual(c.id), 'aria-label': `${c.nome}: abrir no manual` }, iconePeca(c.id, 40), h('span', {}, c.nome))
+              : h('div', { class: 'descoberta', 'aria-label': 'Peça ainda não descoberta' }, h('span', { class: 'descoberta-oculta', 'aria-hidden': 'true' }, '?'), h('span', { 'aria-hidden': 'true' }, '???'))),
+          ),
         ),
         h('section', { class: 'papel-progresso papel-conquistas' },
           h('h2', {}, `Conquistas · ${estado.conquistas.length}/${CONQUISTAS.length}`),

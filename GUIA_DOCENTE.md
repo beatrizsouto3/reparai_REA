@@ -14,8 +14,8 @@ Ao jogar, o estudante pode:
 
 | Objetivo | Onde aparece no jogo |
 | --- | --- |
-| Reconhecer as peças | Tutorial, etapa 1; perguntas finais 1 e 2 |
-| Separar as peças por família | Tutorial, etapa 2; bancada, etapa 2 |
+| Reconhecer as peças | Bancada, etapa 1; quadro Peças descobertas; perguntas finais 1 e 2 |
+| Separar as peças por família | Bancada, etapa 2 |
 | Explicar para que serve cada peça | Manual; montagem; perguntas finais 3 e 4 |
 | Usar testes para achar o problema | Bancada, etapas 1 e 3; perguntas finais 5 e 6 |
 
@@ -36,7 +36,7 @@ Uma sugestão em três momentos. Ajuste o tempo à sua turma e jogue antes de ap
 
 Pergunte: "O que faz um computador ligar, mostrar uma imagem e guardar um trabalho?". Anote as respostas para comparar no final.
 
-O jogo também faz três perguntas rápidas antes do tutorial. Elas não valem nota, têm a opção "Ainda não sei" e podem ser puladas. O jogo não diz se a resposta está certa, para não interferir na comparação.
+O jogo também faz três perguntas rápidas antes do primeiro conserto. Elas não valem nota, têm a opção "Ainda não sei" e podem ser puladas. O jogo não diz se a resposta está certa, para não interferir na comparação.
 
 | Pergunta inicial | Resposta |
 | --- | --- |
@@ -46,7 +46,7 @@ O jogo também faz três perguntas rápidas antes do tutorial. Elas não valem n
 
 ### 2. Durante o jogo
 
-- Comece pelo tutorial.
+- Comece pelo primeiro conserto. O jogo não apresenta as peças antes: a turma descobre a peça e a família pelos testes. Evite explicar as respostas antes de a turma tentar.
 - Em dupla, um estudante usa o mouse e o outro explica a escolha. Troquem a cada cliente.
 - Os testes mostram o que aconteceu, mas não dizem qual é a peça. A ordem deles muda a cada pedido.
 - Peça que digam qual teste mostrou o problema antes de responder.
@@ -80,7 +80,7 @@ Observe a explicação do estudante, não a quantidade de TechCoins.
 | Aplicação | Usa o resultado de um teste para escolher a peça |
 | Autonomia | Consulta o manual e revisa a própria escolha |
 
-O quadro **Progresso** mostra diagnósticos com testes, consultas ao manual, dicas pedidas e tentativas que ensinaram. Esses números servem para conversar com o estudante, não para dar nota.
+O quadro **Progresso** mostra as peças descobertas, os diagnósticos com testes, as consultas ao manual, as dicas pedidas e as tentativas que ensinaram. Esses números servem para conversar com o estudante, não para dar nota.
 
 ### Perguntas finais
 
@@ -100,7 +100,7 @@ A missão de montagem aparece no celular a partir do nível 4. Se a turma não c
 ## Como funcionam os erros
 
 - **Bancada:** o primeiro erro de uma etapa custa até 5 TechCoins. O segundo custa até 10 e o cliente encerra o pedido.
-- **Tutorial:** na etapa 2, os dois primeiros erros com a mesma peça seguem esses custos. Depois, o jogo mostra a função da peça.
+- **Primeiro conserto:** segue as regras da bancada. Se o cliente encerrar o pedido, outro cliente chega para o primeiro conserto.
 - **Montagem e perguntas finais:** errar não custa nada.
 
 O saldo nunca fica negativo, e sempre há um pedido que não exige comprar peça.

@@ -9,7 +9,7 @@ function comoJogar() {
   return h(
     'ol',
     { class: 'passos' },
-    h('li', {}, 'Faça o tutorial para conhecer as peças do computador.'),
+    h('li', {}, 'Atenda o primeiro cliente com a ajuda do Bit. As peças você descobre consertando.'),
     h('li', {}, 'Abra o 📱 celular e aceite o pedido de um cliente.'),
     h('li', {}, 'Na 🛠️ bancada, faça testes e descubra qual peça tem problema.'),
     h('li', {}, 'Escolha o reparo certo e receba TechCoins, XP e reputação.'),

@@ -37,11 +37,8 @@ botão na tela (telas/loja.js)
    `exemplo`, `onde` e `observar` (textos do manual), `preco` e `nivelLoja`.
 2. Desenhe o ícone em `assets/componentes/<id>.svg` (64×64, formas simples). Se usar arte de
    outra pessoa, ela precisa ter licença aberta e ser registrada no `CREDITS.md`.
-3. Pronto: a peça aparece sozinha no tutorial, manual, estoque, loja e bancada.
+3. Pronto: a peça aparece sozinha no manual, no estoque, na loja, na bancada e no quadro de peças descobertas.
 4. Se quiser que ela já comece no armário, ajuste `estoqueInicial` em `src/dados/config.js`.
-
-> O tutorial separa as peças em "mesa" e "gabinete" na lista `NA_MESA`/`NO_GABINETE`
-> de `src/telas/tutorial.js` — adicione o id lá também.
 
 ### Adicionar um chamado (pedido de cliente)
 
