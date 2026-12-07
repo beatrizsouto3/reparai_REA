@@ -50,16 +50,17 @@ export function telaEstoque(app) {
 
   const objetos = COMPONENTES.filter((componente) => OBJETOS_NA_CENA.has(componente.id)).map((componente) => {
     const qtd = quantidade(app.estado, componente.id);
+    const contagem = qtd === 0 ? 'Esgotado' : `${qtd} ${qtd === 1 ? 'unidade' : 'unidades'}`;
     return h('button', {
-      class: `estoque-objeto estoque-${componente.id}`,
+      class: `estoque-objeto estoque-${componente.id}${qtd === 0 ? ' esgotado' : ''}`,
       type: 'button',
       'data-id': componente.id,
-      'aria-label': `Conferir ${componente.nome} no estoque`,
+      'aria-label': `Conferir ${componente.nome} no estoque: ${contagem.toLowerCase()}`,
       'aria-pressed': 'false',
       onClick: () => selecionar(componente),
     },
     h('span', { class: 'estoque-objeto-etiqueta', 'aria-hidden': 'true' }, componente.nome),
-    h('span', { class: 'estoque-objeto-contagem', 'aria-hidden': 'true' }, `${qtd} ${qtd === 1 ? 'unidade' : 'unidades'}`),
+    h('span', { class: 'estoque-objeto-contagem', 'aria-hidden': 'true' }, contagem),
     );
   });
 
