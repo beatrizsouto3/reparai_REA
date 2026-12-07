@@ -73,7 +73,7 @@ Na bancada, os erros contam durante o conserto inteiro. No primeiro, o Bit dá u
 | Clientes com rosto e mensagem no fim | ✅ desenhados por código |
 | Melhorias visuais da oficina | ✅ 4 melhorias |
 | Sons com botão de ligar e desligar | ✅ |
-| Guia docente | ✅ [GUIA_DOCENTE.md](GUIA_DOCENTE.md) |
+| Guia docente | ✅ na tela inicial e em [GUIA_DOCENTE.md](GUIA_DOCENTE.md) |
 | Salvamento local no navegador | ✅ |
 | Interface com perspectiva do técnico na oficina, no celular e na bancada | ✅ primeira versão |
 
@@ -153,7 +153,7 @@ Na oficina, os pontos de trabalho aparecem como objetos sobre a bancada. As tela
 bancada narram o que o técnico está fazendo, e a oficina mostra a fila de chamados, os atendimentos
 concluídos e as peças disponíveis.
 
-É professor? Leia o [guia docente](GUIA_DOCENTE.md).
+É professor? Abra **Guia para professores** na tela inicial do jogo ou leia o [guia docente completo](GUIA_DOCENTE.md).
 
 Quer contribuir? Leia o [CONTRIBUTING.md](CONTRIBUTING.md) — tem o passo a passo para
 criar uma peça, um chamado ou uma tela nova.
@@ -165,3 +165,15 @@ Os conteúdos educacionais autorais do Reparaí (textos, manual e ilustrações)
 **Imagens das cenas:** três fotografias em uso vêm do Wikimedia Commons, com licença Creative Commons verificável: duas sob **CC BY 2.0** e uma sob **CC BY-SA 4.0**. São cópias redimensionadas, sem recriação por IA, com crédito ao fotógrafo e link para o arquivo original em [CREDITS.md](CREDITS.md). As duas imagens anteriores do estoque estão documentadas, mas não são mais carregadas. A bancada principal, as imagens das mãos com o celular e o manual, o mural de progresso e o estoque interativo usam imagens geradas para o projeto. No estoque, as peças são objetos visíveis da cena, com áreas clicáveis em HTML que consultam as quantidades reais do jogo. No manual, as páginas e os controles continuam em HTML sobre a imagem transparente do livro.
 
 Todo o código-fonte está disponível para estudo, modificação e (re)distribuição sob a [licença MIT](LICENSE), mantendo o aviso de autoria e licença. A MIT também permite uso comercial do código; isso não altera a restrição não comercial dos conteúdos autorais sob CC BY-NC-SA 4.0. As fotografias têm as licenças CC próprias indicadas acima e em [CREDITS.md](CREDITS.md).
+
+## 👤 Desenvolvedores
+
+Planejamento, conteúdo, design e desenvolvimento do jogo:
+
+- [Ana Beatriz Souto Silva](https://github.com/beatrizsouto3)
+- [Davi Otaviano Bezerra Pontes](https://github.com/DaviOts)
+- [Italo Bruno Brand Nardy](https://github.com/ItaloNardy)
+- [Judson Vital da Silva](https://github.com/vitaljudson)
+- [Kauê Rebouças de Araujo](https://github.com/kauerbcs)
+- [Maurício Costa Pires](https://github.com/murisco11)
+- Sarah Cristina Andrade Pontes

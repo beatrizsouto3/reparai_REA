@@ -1,4 +1,4 @@
-// Tela de boas-vindas: jogar, recomeçar, instruções e créditos.
+// Tela de boas-vindas: jogar, recomeçar, instruções e materiais de apoio.
 
 import { h } from '../ui/h.js';
 import { botao } from '../ui/componentes.js';
@@ -36,6 +36,7 @@ export function telaInicio(app) {
       h('div', { class: 'inicio-botoes' },
         botao(comecou ? '▶ Continuar a jogar' : '▶ Começar a jogar', jogar, { tipo: 'sucesso' }),
         botao('❓ Como jogar', () => abrirModal('Como jogar', comoJogar()), { tipo: 'secundario' }),
+        botao('👩‍🏫 Guia para professores', () => app.ir('guiaDocente'), { tipo: 'secundario' }),
         botao('📜 Créditos e licença', () => app.ir('creditos'), { tipo: 'secundario' }),
         comecou && botao('↺ Começar do zero', () => {
           app.confirmar({
