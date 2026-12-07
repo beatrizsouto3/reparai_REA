@@ -12,6 +12,10 @@ para comprar peças novas.
 - 2D simples, roda no navegador, **sem cadastro e sem coleta de dados pessoais**.
 - **Sem dependências**: só HTML, CSS e JavaScript puro.
 
+## Documentação do projeto
+
+A [visão geral do projeto em PDF](reparaí_REA.pdf) está disponível neste repositório. As guias de Pedagogia, Design e Desenvolvimento estão no documento.
+
 ## Como rodar
 
 Você precisa do [Node.js](https://nodejs.org) 18 ou mais novo (só para o servidor local e os testes).
