@@ -2,8 +2,7 @@
 // Sorteia a ordem dos casos e os clientes; não inventa diagnósticos sem pistas.
 
 import { CONFIG } from '../dados/config.js';
-import { CHAMADOS, ORIGENS } from '../dados/chamados.js';
-import { buscarComponente } from '../dados/componentes.js';
+import { CHAMADOS, ORIGENS, DICAS_PRIMEIRO_CONSERTO } from '../dados/chamados.js';
 import { nivelAtual } from './progressao.js';
 
 const NOMES = ['Ana', 'Bruno', 'Camila', 'Davi', 'Elisa', 'Felipe', 'Giovana', 'Heitor', 'Iara', 'Joana', 'Kaique', 'Lara', 'Mateus', 'Nina', 'Otávio', 'Paula', 'Ravi', 'Sofia', 'Tiago', 'Yasmin'];
@@ -59,7 +58,6 @@ export function gerarNovoChamado(estado, { tutorial = false, modeloId = null } =
 
   estado.modelosUsados.push(modelo.id);
   estado.ultimoModelo = modelo.id;
-  const componente = buscarComponente(modelo.componente);
   const chamado = {
     ...modelo,
     id: `G${estado.proximoChamado++}`,
@@ -69,12 +67,7 @@ export function gerarNovoChamado(estado, { tutorial = false, modeloId = null } =
     origem: modelo.origemFixa ? modelo.origem : sortear(ORIGENS_IDS, aleatorio),
     tutorial,
     repetivel: false,
-    dicas: tutorial ? {
-      testes: 'Faça o teste e leia o resultado com atenção.',
-      diagnostico: 'O resultado do teste aponta para qual peça?',
-      categoria: `${componente.nome}: ${componente.funcao} A qual família pertence?`,
-      solucao: 'Leia o teste de novo e escolha uma solução para este caso.',
-    } : modelo.dicas,
+    dicas: tutorial ? DICAS_PRIMEIRO_CONSERTO : modelo.dicas,
   };
   return chamado;
 }

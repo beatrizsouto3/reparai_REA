@@ -7,7 +7,7 @@ import { quantidade, consumirPeca } from '../src/logica/estoque.js';
 import { comprar } from '../src/logica/loja.js';
 import { chamadosNoCelular, aceitarChamado, adiarChamado, garantirChamadoTutorial, todosConcluidos } from '../src/logica/chamados.js';
 import { novoAtendimento, fazerTeste, testarTecla, escolherDiagnostico, escolherCategoria, escolherSolucao, cancelarAtendimento, finalizarAtendimento, clienteCitouEquipamento, tituloDaBancada, fotoMostraEquipamento, encerrarServicoTerminado } from '../src/logica/atendimento.js';
-import { CHAMADOS, buscarChamado } from '../src/dados/chamados.js';
+import { CHAMADOS, buscarChamado, DICAS_PRIMEIRO_CONSERTO } from '../src/dados/chamados.js';
 import { buscarComponente, COMPONENTES } from '../src/dados/componentes.js';
 import { ROSTOS, FALAS_FINAIS } from '../src/dados/clientes.js';
 import { tracosDoCliente, falaFinalDoCliente } from '../src/logica/clientes.js';
@@ -21,7 +21,10 @@ import { montagemDisponivel, aceitarMontagem, colocarPeca, montagemCompleta, con
 import { perguntasLiberadas, perguntaAtual, responderPergunta, resumoDasPerguntas, recomecarPerguntas } from '../src/logica/perguntas.js';
 import { MELHORIAS } from '../src/dados/melhorias.js';
 import { temMelhoria, comprarMelhoria } from '../src/logica/melhorias.js';
-import { marcarVisto, moduloAConcluido, classificar, revisarClassificacao, moduloBConcluido } from '../src/logica/tutorial.js';
+import { CONQUISTAS } from '../src/dados/conquistas.js';
+import { CATEGORIAS } from '../src/dados/categorias.js';
+import { verificarConquistas } from '../src/logica/conquistas.js';
+import { descobrirPecas, pecaDescoberta } from '../src/logica/descobertas.js';
 
 function pronto() {
   const estado = criarEstadoInicial();
@@ -64,10 +67,7 @@ test('compras respeitam saldo, nível e estoque', () => {
 
 test('cabos entram no aprendizado e pertencem ao grupo conexão', () => {
   const e = criarEstadoInicial();
-  for (const componente of COMPONENTES) marcarVisto(e, componente.id);
-  assert.ok(moduloAConcluido(e));
-  for (const componente of COMPONENTES) assert.ok(classificar(e, componente.id, componente.categoria).correto);
-  assert.ok(moduloBConcluido(e));
+  assert.ok(CHAMADOS.some((c) => c.pecaSolucao === 'cabo_usb') && CHAMADOS.some((c) => c.pecaSolucao === 'cabo_hdmi'));
   assert.equal(buscarComponente('cabo_hdmi').categoria, 'conexao');
   assert.equal(buscarComponente('cabo_usb').categoria, 'conexao');
 });
@@ -136,21 +136,17 @@ test('recusa no reparo preserva o estoque e impede XP', () => {
   assert.equal(e.xp, 0);
 });
 
-test('tutorial desconta moedas e troca de cliente após recusa', () => {
+test('primeiro conserto desconta moedas e troca de cliente após recusa', () => {
   const e = criarEstadoInicial();
-  classificar(e, 'teclado', 'saida');
-  classificar(e, 'teclado', 'armazenamento');
-  assert.equal(e.saldo, 85);
-  assert.equal(classificar(e, 'teclado', 'entrada').correto, false);
-  assert.equal(revisarClassificacao(e, 'teclado'), true);
-  assert.equal(classificar(e, 'teclado', 'entrada').correto, true);
-
   const primeiro = garantirChamadoTutorial(e);
   assert.ok(aceitarChamado(e, primeiro.id).ok);
   for (const teste of primeiro.testes) fazerTeste(e, teste.id);
   const errado = COMPONENTES.find((c) => c.id !== primeiro.componente).id;
   escolherDiagnostico(e, errado);
   assert.equal(escolherDiagnostico(e, errado).recusado, true);
+  assert.equal(e.saldo, 85);
+  assert.equal(e.tutorial.concluido, false);
+  assert.deepEqual(e.descobertas, []);
   finalizarAtendimento(e);
   const segundo = garantirChamadoTutorial(e);
   assert.notEqual(segundo.id, primeiro.id);
@@ -457,6 +453,11 @@ test('dicas do Bit acompanham a etapa e não dizem o nome da peça', () => {
     }
     escolherDiagnostico(e, chamado.componente);
     assert.equal(dicasDaEtapa(e).length, 2, modelo.id);
+    for (const dica of dicasDaEtapa(e)) {
+      for (const categoria of Object.values(CATEGORIAS)) {
+        assert.ok(!dica.includes(categoria.resumo) && !dica.includes(categoria.nome), `${modelo.id}: ${dica}`);
+      }
+    }
     escolherCategoria(e, buscarComponente(chamado.componente).categoria);
     const peca = buscarComponente(chamado.pecaSolucao ?? chamado.componente).nome;
     for (const dica of dicasDaEtapa(e)) assert.ok(!dica.includes(peca), `${modelo.id}: ${dica}`);
@@ -634,4 +635,87 @@ test('pedidos variados permitem chegar ao nível máximo sem repetir clientes', 
   }
   assert.ok(todosConcluidos(e));
   assert.equal(chamadosNoCelular(e).length, 0);
+});
+
+test('o jogo começa no primeiro cliente, sem aula sobre as peças', () => {
+  const e = criarEstadoInicial();
+  assert.deepEqual(e.tutorial, { concluido: false });
+  assert.deepEqual(e.descobertas, []);
+  assert.deepEqual(chamadosNoCelular(e), []);
+  const chamado = garantirChamadoTutorial(e);
+  assert.equal(chamado.tutorial, true);
+  assert.equal(chamado.nivelMinimo, 1);
+  resolver(e, chamado.id);
+  assert.equal(e.tutorial.concluido, true);
+  assert.ok(chamadosNoCelular(e).length > 0);
+});
+
+test('dicas do primeiro conserto ensinam onde clicar, sem dar a resposta', () => {
+  for (const modelo of CHAMADOS.filter((c) => !c.tutorial && !c.repetivel && c.nivelMinimo === 1)) {
+    const e = criarEstadoInicial();
+    const chamado = gerarNovoChamado(e, { tutorial: true, modeloId: modelo.id });
+    assert.equal(chamado.dicas, DICAS_PRIMEIRO_CONSERTO);
+    const componente = buscarComponente(chamado.componente);
+    const proibidos = [componente.nome, ...componente.sinonimos, componente.funcao, CATEGORIAS[componente.categoria].nome, CATEGORIAS[componente.categoria].resumo];
+    for (const dica of Object.values(chamado.dicas)) {
+      for (const termo of proibidos) assert.ok(!dica.toLowerCase().includes(termo.toLowerCase()), `${modelo.id}: ${dica}`);
+    }
+  }
+  assert.equal(buscarChamado('T001').dicas, DICAS_PRIMEIRO_CONSERTO);
+});
+
+test('primeiro cliente com cabo solto se resolve com ajuste, sem gastar peça', () => {
+  const e = criarEstadoInicial();
+  e.chamadoTutorial = gerarNovoChamado(e, { tutorial: true, modeloId: 'A001' });
+  const estoque = { ...e.estoque };
+  assert.ok(aceitarChamado(e, e.chamadoTutorial.id).ok);
+  for (const teste of e.chamadoTutorial.testes) fazerTeste(e, teste.id);
+  assert.ok(escolherDiagnostico(e, 'teclado').correto);
+  assert.ok(escolherCategoria(e, 'entrada').correto);
+  assert.equal(escolherSolucao(e, { tipo: 'peca', componente: 'teclado' }).correto, false);
+  assert.ok(escolherSolucao(e, { tipo: 'ajustar' }).correto);
+  assert.equal(e.tutorial.concluido, true);
+  assert.deepEqual(e.estoque, estoque);
+});
+
+test('consertar descobre a peça e o cabo usado, sem repetir', () => {
+  const e = pronto();
+  e.estoque.cabo_hdmi = 2;
+  const chamado = { ...buscarChamado('C011'), id: 'G-hdmi-descoberta' };
+  e.chamadosDisponiveis.push(chamado);
+  const recompensa = resolver(e, chamado.id);
+  assert.deepEqual(recompensa.descobertas, ['monitor', 'cabo_hdmi']);
+  assert.ok(pecaDescoberta(e, 'monitor') && pecaDescoberta(e, 'cabo_hdmi'));
+  assert.deepEqual(descobrirPecas(e, ['monitor']), []);
+  assert.deepEqual(e.descobertas, ['monitor', 'cabo_hdmi']);
+});
+
+test('Olho de Técnico vem das peças descobertas nos consertos', () => {
+  const e = pronto();
+  const olho = CONQUISTAS.find((c) => c.id === 'olho_de_tecnico');
+  descobrirPecas(e, ['teclado', 'mouse', 'monitor', 'caixas_som', 'microfone']);
+  assert.equal(olho.condicao(e), false);
+  descobrirPecas(e, ['ssd']);
+  assert.ok(verificarConquistas(e).some((c) => c.id === 'olho_de_tecnico'));
+});
+
+test('progresso antigo no meio do tutorial continua no primeiro cliente', () => {
+  const antigo = criarEstadoInicial();
+  delete antigo.descobertas;
+  antigo.tutorial = { concluido: false, etapa: 'B', vistos: ['monitor', 'teclado'], classificados: [], errosClassificacao: {}, revisaoPendente: null };
+  const carregado = mesclarComInicial(JSON.parse(JSON.stringify(antigo)));
+  assert.deepEqual(carregado.descobertas, []);
+  assert.equal(inicialPendente(carregado), false);
+  assert.ok(garantirChamadoTutorial(carregado));
+});
+
+test('progresso antigo no primeiro cliente perde as dicas que entregavam a peça', () => {
+  const antigo = criarEstadoInicial();
+  antigo.tutorial = { concluido: false, etapa: 'C', vistos: COMPONENTES.map((c) => c.id), classificados: COMPONENTES.map((c) => c.id), errosClassificacao: {}, revisaoPendente: null };
+  antigo.chamadoTutorial = { ...gerarNovoChamado(antigo, { tutorial: true, modeloId: 'C003' }), dicas: { categoria: 'Monitor: Mostra imagens, textos e vídeos. A qual família pertence?' } };
+  antigo.atendimento = novoAtendimento(antigo.chamadoTutorial.id);
+  const carregado = mesclarComInicial(JSON.parse(JSON.stringify(antigo)));
+  assert.deepEqual(carregado.chamadoTutorial.dicas, DICAS_PRIMEIRO_CONSERTO);
+  assert.deepEqual(buscarChamado(carregado.atendimento.chamadoId, carregado).dicas, DICAS_PRIMEIRO_CONSERTO);
+  assert.equal(mesclarComInicial(JSON.parse(JSON.stringify(criarEstadoInicial()))).chamadoTutorial, null);
 });

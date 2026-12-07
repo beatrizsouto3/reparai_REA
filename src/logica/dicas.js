@@ -1,6 +1,5 @@
 import { buscarChamado } from '../dados/chamados.js';
 import { buscarComponente } from '../dados/componentes.js';
-import { CATEGORIAS } from '../dados/categorias.js';
 
 function dicasDosTestes(atendimento, chamado, funcao) {
   const faltam = chamado.testes.filter((t) => !atendimento.testesFeitos.includes(t.id));
@@ -16,7 +15,7 @@ export function dicasDaEtapa(estado) {
   const componente = buscarComponente(chamado.componente);
   if (atendimento.etapa === 'testes') return dicasDosTestes(atendimento, chamado, componente.funcao);
   if (atendimento.etapa === 'categoria') {
-    return [`Lembre o que a peça faz: ${componente.funcao}`, `Procure o grupo que faz isto: ${CATEGORIAS[componente.categoria].resumo}`];
+    return [`Lembre o que a peça faz: ${componente.funcao}`, 'Agora leia a frase de cada família. Qual delas fala da mesma tarefa que esta peça faz?'];
   }
   if (atendimento.etapa !== 'solucao') return [];
   if (chamado.acao === 'ajustar') return ['Releia as pistas. Alguma delas já resolveu o problema?', 'O problema sumiu durante o teste. Será que precisa gastar uma peça?'];

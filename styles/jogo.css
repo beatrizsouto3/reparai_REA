@@ -527,6 +527,13 @@ body { background-color: #fff7e9; }
 .progresso-dado dd { margin: 0; color: #245d53; font-size: 1.4rem; font-weight: 850; }
 .papel-aprendizado p { margin-top: 1rem; color: #526259; font-size: .86rem; }
 .papel-conquistas { grid-column: 1 / -1; }
+.papel-descobertas { grid-column: 1 / -1; background: #fbf7ea; }
+.papel-descobertas > p { margin: -.4rem 0 .8rem; color: #526259; font-size: .86rem; }
+.descobertas-mural { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .55rem; }
+.descoberta { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; min-height: 88px; padding: .5rem; border: 1px dashed #bdb5a5; border-radius: 6px; background: #f0ede5; color: #7a7366; font: inherit; font-size: .78rem; font-weight: 800; text-align: center; }
+.descoberta-feita { border: 1px solid #c5a35d; background: #fff3d7; color: #2b3835; cursor: pointer; }
+.descoberta-feita:hover, .descoberta-feita:focus-visible { border-color: #8f6b22; outline: 2px solid #e2c37d; }
+.descoberta-oculta { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #ddd7ca; color: #8a8273; font-size: 1.3rem; }
 .conquistas-mural { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .65rem; }
 .conquista-mural { display: flex; gap: .65rem; min-width: 0; padding: .7rem; border: 1px solid #d8d2c6; border-radius: 4px; background: #f4f2ec; }
 .conquista-mural.conquistada { border-color: #c5a35d; background: #fff3d7; }
@@ -547,8 +554,9 @@ body { background-color: #fff7e9; }
   }
   .quadro-progresso { padding: 5rem 2.8rem 3rem; background-image: url('../assets/cenarios/mural-progresso-mobile-recorte.webp'); }
   .progresso-paineis { grid-template-columns: 1fr; }
-  .papel-nivel, .papel-conquistas { grid-column: auto; }
+  .papel-nivel, .papel-conquistas, .papel-descobertas { grid-column: auto; }
   .conquistas-mural { grid-template-columns: 1fr; }
+  .descobertas-mural { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 740px) {
@@ -644,8 +652,10 @@ body { background-color: #fff7e9; }
 .bancada-opcao small { color: #58736c; font-size: .66rem; }
 .bancada-opcao-emoji { font-size: 1.65rem; }
 .bancada-opcao-ajustar { border-color: #d6b578; background: #fff9ec; }
-.bancada-opcao-grupo { flex-direction: row; min-width: 145px; min-height: 58px; }
-.grupo-cor { width: 1rem; height: 1rem; border-radius: 50%; }
+.bancada-opcao-grupo { flex-direction: row; gap: .5rem; width: 190px; min-height: 58px; text-align: left; }
+.grupo-cor { flex: 0 0 auto; width: 1rem; height: 1rem; border-radius: 50%; }
+.grupo-texto { display: flex; flex-direction: column; gap: .1rem; }
+.grupo-texto small { font-weight: 650; line-height: 1.2; }
 .bancada-faixa-rodape { display: flex; align-items: center; gap: .6rem; margin-top: .15rem; }
 .bancada-faixa-rodape .btn { min-height: 38px; padding: .25rem .6rem; font-size: .76rem; }
 .bancada-faixa-rodape small { color: #536b6a; font-size: .68rem; }
@@ -653,6 +663,7 @@ body { background-color: #fff7e9; }
 .bancada-resultado-final h1 { margin: .1rem 0 .5rem; color: #24534e; }
 .bancada-resultado-final .btn { margin-top: .6rem; }
 .bancada-recompensa { padding: .6rem; border-radius: 8px; background: #e3f4df; color: #286349; font-weight: 850; }
+.bancada-descoberta { padding: .6rem; border-radius: 8px; background: #fff3cf; color: #6b4a12; font-weight: 800; }
 @media (max-width: 740px) {
   #tela > .tela-bancada-imersiva.cena-interna { padding-top: 8rem; min-height: 100dvh; }
   .bancada-enunciado { display: block; padding: .55rem .7rem; }

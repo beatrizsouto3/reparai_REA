@@ -2,18 +2,15 @@
 // Ele é salvo no navegador (sem nenhum dado pessoal do aluno).
 
 import { CONFIG } from '../dados/config.js';
+import { DICAS_PRIMEIRO_CONSERTO } from '../dados/chamados.js';
 
 export function criarEstadoInicial() {
   return {
     versao: 1,
     tutorial: {
       concluido: false,
-      etapa: 'A', // A = conhecer peças, B = classificar, C = atendimento guiado
-      vistos: [], // peças que o aluno já clicou no módulo A
-      classificados: [], // peças classificadas certo no módulo B
-      errosClassificacao: {},
-      revisaoPendente: null,
     },
+    descobertas: [],
     saldo: CONFIG.saldoInicial,
     xp: 0,
     reputacao: 0,
@@ -60,6 +57,7 @@ export function mesclarComInicial(salvo) {
     montagem: { ...base.montagem, ...salvo.montagem },
     perguntas: { ...base.perguntas, ...salvo.perguntas },
     inicial: { ...base.inicial, ...salvo.inicial },
+    chamadoTutorial: salvo.chamadoTutorial ? { ...salvo.chamadoTutorial, dicas: DICAS_PRIMEIRO_CONSERTO } : null,
     atendimento: salvo.atendimento ? {
       objetivos: salvo.atendimento.objetivos ?? [
         ...(['categoria', 'solucao', 'concluido'].includes(salvo.atendimento.etapa) ? ['interpretarTeste'] : []),

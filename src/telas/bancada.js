@@ -240,7 +240,7 @@ function controlesCategoria(app, chamado) {
     h('div', { class: 'bancada-opcoes-rolagem', 'data-rolagem': 'categoria' }, LISTA_CATEGORIAS.map((categoria) => h('button', {
       class: 'bancada-opcao bancada-opcao-grupo', type: 'button',
       onClick: () => responder(app, escolherCategoria(app.estado, categoria.id)),
-    }, h('span', { class: 'grupo-cor', style: { background: categoria.cor }, 'aria-hidden': 'true' }), categoria.nome))),
+    }, h('span', { class: 'grupo-cor', style: { background: categoria.cor }, 'aria-hidden': 'true' }), h('span', { class: 'grupo-texto' }, h('strong', {}, categoria.nome), h('small', {}, categoria.resumo))))),
   ];
 }
 
@@ -267,6 +267,7 @@ function resultadoFinal(app, chamado) {
     recusado && falaDoBit('Errar faz parte de aprender. No próximo pedido, compare as pistas e me peça uma dica!'),
     !recusado && !chamado.tutorial && h('p', { class: 'bancada-recompensa' }, `🪙 +${recompensa.moedas} TechCoins   ⭐ +${recompensa.xp} XP${recompensa.reputacao ? `   👍 +${recompensa.reputacao} reputação` : ''}`),
     !recusado && recompensa.subiuDeNivel && h('p', {}, `Novo nível: ${nivelAtual(estado.xp).titulo}!`),
+    !recusado && recompensa.descobertas?.length > 0 && h('p', { class: 'bancada-descoberta' }, `🔍 Peça descoberta: ${recompensa.descobertas.map((id) => buscarComponente(id).nome).join(' e ')}. Veja no quadro de progresso.`),
     !recusado && recompensa.conquistas.length > 0 && h('p', {}, `Conquista: ${recompensa.conquistas.map((c) => c.nome).join(', ')}`),
     recusado && h('p', {}, `TechCoins perdidas neste atendimento: ${estado.atendimento.moedasPerdidas ?? 0}.`),
     botao(recusado ? 'Ver novos pedidos' : chamado.tutorial ? 'Abrir sua oficina' : 'Voltar à oficina', () => {

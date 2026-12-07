@@ -1,7 +1,6 @@
 // Conquistas (seção 12.7). São só visuais: não dão moedas nem XP.
 // `condicao` recebe o estado do jogo e devolve true quando a conquista foi ganha.
 
-import { COMPONENTES } from './componentes.js';
 import { NIVEIS } from './niveis.js';
 
 function nivelDoXp(xp) {
@@ -13,8 +12,8 @@ export const CONQUISTAS = [
     id: 'olho_de_tecnico',
     nome: 'Olho de Técnico',
     icone: '👀',
-    descricao: 'Conheceu todas as peças no tutorial.',
-    condicao: (e) => e.tutorial.vistos.length >= COMPONENTES.length,
+    descricao: 'Descobriu 6 peças diferentes consertando computadores.',
+    condicao: (e) => (e.descobertas?.length ?? 0) >= 6,
   },
   {
     id: 'primeiro_conserto',
