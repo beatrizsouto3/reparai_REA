@@ -1,4 +1,4 @@
-// Tela de boas-vindas: Jogar, Como jogar, Créditos.
+// Tela de boas-vindas: jogar, recomeçar, instruções e créditos.
 
 import { h } from '../ui/h.js';
 import { botao } from '../ui/componentes.js';
@@ -14,7 +14,7 @@ function comoJogar() {
     h('li', {}, 'Na 🛠️ bancada, faça testes e descubra qual peça tem problema.'),
     h('li', {}, 'Escolha o reparo certo e receba TechCoins, XP e reputação.'),
     h('li', {}, 'Use as TechCoins na 🛒 loja para comprar peças novas.'),
-    h('li', {}, 'Ficou em dúvida? Consulte o 📖 manual. A primeira resposta incorreta custa 5 TechCoins; a segunda na mesma etapa custa mais 10 e encerra o atendimento.'),
+    h('li', {}, 'Ficou em dúvida? Consulte o 📖 manual. No primeiro erro do conserto, o Bit ajuda sem cobrar. O segundo custa até 5 TechCoins; o terceiro custa até mais 5 e encerra o atendimento.'),
   );
 }
 
@@ -36,6 +36,17 @@ export function telaInicio(app) {
       h('div', { class: 'inicio-botoes' },
         botao(comecou ? '▶ Continuar a jogar' : '▶ Começar a jogar', jogar, { tipo: 'sucesso' }),
         botao('❓ Como jogar', () => abrirModal('Como jogar', comoJogar()), { tipo: 'secundario' }),
+        botao('📜 Créditos e licença', () => app.ir('creditos'), { tipo: 'secundario' }),
+        comecou && botao('↺ Começar do zero', () => {
+          app.confirmar({
+            titulo: 'Começar do zero?',
+            mensagem: 'Todo o progresso salvo nesta oficina será apagado. Você voltará à primeira missão.',
+            confirmarTexto: 'Apagar progresso',
+            cancelarTexto: 'Continuar jogando',
+            tipo: 'perigo',
+            aoConfirmar: () => app.reiniciar(),
+          });
+        }, { tipo: 'reiniciar' }),
       ),
       h('div', { class: 'inicio-passos', 'aria-label': 'Como funciona o jogo' },
         h('span', {}, '📱 ', h('strong', {}, '1. Receba'), ' um pedido'),
@@ -45,17 +56,6 @@ export function telaInicio(app) {
     ),
     h('div', { class: 'inicio-rodape' },
       h('p', {}, 'Um jogo para aprender brincando · 5º ano'),
-      botao('Créditos e licença', () => app.ir('creditos'), { tipo: 'link' }),
-      comecou && botao('↺ Começar do zero', () => {
-        app.confirmar({
-          titulo: 'Começar do zero?',
-          mensagem: 'Todo o progresso salvo nesta oficina será apagado. Você voltará à primeira missão.',
-          confirmarTexto: 'Apagar progresso',
-          cancelarTexto: 'Continuar jogando',
-          tipo: 'perigo',
-          aoConfirmar: () => app.reiniciar(),
-        });
-      }, { tipo: 'link' }),
     ),
   );
 }

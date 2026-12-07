@@ -87,7 +87,8 @@ function responder(app, resultado) {
   app.ui.ultimaTecla = null;
   app.ui.escolhendoDiagnostico = false;
   const [primeiraDica] = resultado.correto || resultado.recusado ? [] : dicasDaEtapa(app.estado);
-  app.ui.dica = primeiraDica ? { etapa: etapaDaDica(app.estado), grau: 0, texto: primeiraDica } : null;
+  const textoDaDica = [primeiraDica, resultado.avisoBit].filter(Boolean).join(' ');
+  app.ui.dica = textoDaDica ? { etapa: etapaDaDica(app.estado), grau: 0, texto: textoDaDica } : null;
   app.atualizar();
 }
 
@@ -261,7 +262,7 @@ function resultadoFinal(app, chamado) {
   return h('div', { class: 'bancada-resultado-final', role: 'status' },
     h('h1', {}, recusado ? 'O cliente encerrou o atendimento' : chamado.tutorial ? 'Treinamento concluído!' : 'Reparo concluído!'),
     h('p', {}, recusado
-      ? `Depois de duas respostas incorretas, ${chamado.cliente} encerrou o pedido. Você pode usar as pistas no próximo serviço.`
+      ? `Depois de três respostas incorretas neste conserto, ${chamado.cliente} encerrou o pedido. Você pode usar as pistas no próximo serviço.`
       : chamado.explicacao),
     h('div', { class: 'cliente-final' }, avatarCliente(chamado.cliente, recusado ? 'triste' : 'feliz'), h('p', {}, `${chamado.cliente}: “${falaFinalDoCliente(chamado, recusado)}”`)),
     recusado && falaDoBit('Errar faz parte de aprender. No próximo pedido, compare as pistas e me peça uma dica!'),

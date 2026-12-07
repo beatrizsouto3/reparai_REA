@@ -84,7 +84,7 @@ test('fila gera clientes únicos, varia problemas e mantém pedidos após recarr
   assert.equal(chamadosNoCelular(salvo)[1].id, primeiros[0].id);
 });
 
-test('primeiro erro desconta 5, segundo desconta 10 e cliente encerra o pedido', () => {
+test('primeiro erro é gratuito, segundo custa 5 e terceiro encerra o pedido', () => {
   const e = pronto();
   e.estoque = Object.fromEntries(COMPONENTES.map((c) => [c.id, 2]));
   const chamado = chamadosNoCelular(e)[0];
@@ -93,9 +93,13 @@ test('primeiro erro desconta 5, segundo desconta 10 e cliente encerra o pedido',
   const errado1 = COMPONENTES.find((c) => c.id !== chamado.componente).id;
   const errado2 = COMPONENTES.find((c) => c.id !== chamado.componente && c.id !== errado1).id;
   const primeira = escolherDiagnostico(e, errado1);
-  assert.deepEqual([primeira.desconto, primeira.recusado, e.saldo], [5, false, 95]);
+  assert.deepEqual([primeira.desconto, primeira.recusado, e.saldo], [0, false, 100]);
+  assert.match(primeira.avisoBit, /errar mais uma vez.*5 TechCoins/);
   const segunda = escolherDiagnostico(e, errado2);
-  assert.deepEqual([segunda.desconto, segunda.recusado, e.saldo], [10, true, 85]);
+  assert.deepEqual([segunda.desconto, segunda.recusado, e.saldo], [5, false, 95]);
+  const terceira = escolherDiagnostico(e, errado1);
+  assert.deepEqual([terceira.desconto, terceira.recusado, e.saldo], [5, true, 90]);
+  assert.equal(e.atendimento.moedasPerdidas, 10);
   assert.equal(e.atendimento.etapa, 'recusado');
   assert.equal(escolherDiagnostico(e, chamado.componente).correto, false);
   assert.equal(e.xp, 0);
@@ -113,38 +117,44 @@ test('saldo não fica negativo e recusa não rende XP parcial', () => {
   for (const teste of chamado.testes) fazerTeste(e, teste.id);
   escolherDiagnostico(e, chamado.componente);
   const errada = ['entrada', 'saida', 'processamento', 'armazenamento', 'memoria'].find((id) => id !== buscarComponente(chamado.componente).categoria);
+  assert.equal(escolherCategoria(e, errada).desconto, 0);
   assert.equal(escolherCategoria(e, errada).desconto, 3);
   assert.equal(escolherCategoria(e, errada).recusado, true);
   assert.deepEqual([e.saldo, e.xp], [0, 0]);
 });
 
-test('recusa no reparo preserva o estoque e impede XP', () => {
+test('erros em etapas diferentes somam no conserto e a recusa preserva o estoque', () => {
   const e = pronto();
   e.estoque = Object.fromEntries(COMPONENTES.map((c) => [c.id, 2]));
   const chamado = chamadosNoCelular(e)[0];
   aceitarChamado(e, chamado.id);
   for (const teste of chamado.testes) fazerTeste(e, teste.id);
+  const diagnosticoErrado = COMPONENTES.find((c) => c.id !== chamado.componente).id;
+  assert.equal(escolherDiagnostico(e, diagnosticoErrado).desconto, 0);
   escolherDiagnostico(e, chamado.componente);
+  const categoriaErrada = ['entrada', 'saida', 'processamento', 'armazenamento', 'memoria'].find((id) => id !== buscarComponente(chamado.componente).categoria);
+  assert.equal(escolherCategoria(e, categoriaErrada).desconto, 5);
   escolherCategoria(e, buscarComponente(chamado.componente).categoria);
   const antes = quantidade(e, chamado.componente);
   const opcaoErrada = chamado.acao === 'ajustar'
     ? { tipo: 'peca', componente: chamado.componente }
     : { tipo: 'ajustar' };
-  escolherSolucao(e, opcaoErrada);
   assert.equal(escolherSolucao(e, opcaoErrada).recusado, true);
+  assert.equal(e.atendimento.moedasPerdidas, 10);
   assert.equal(quantidade(e, chamado.componente), antes);
   assert.equal(e.xp, 0);
 });
 
-test('primeiro conserto desconta moedas e troca de cliente após recusa', () => {
+test('primeiro conserto segue três erros e troca de cliente após recusa', () => {
   const e = criarEstadoInicial();
   const primeiro = garantirChamadoTutorial(e);
   assert.ok(aceitarChamado(e, primeiro.id).ok);
   for (const teste of primeiro.testes) fazerTeste(e, teste.id);
   const errado = COMPONENTES.find((c) => c.id !== primeiro.componente).id;
-  escolherDiagnostico(e, errado);
+  assert.equal(escolherDiagnostico(e, errado).desconto, 0);
+  assert.equal(escolherDiagnostico(e, errado).desconto, 5);
   assert.equal(escolherDiagnostico(e, errado).recusado, true);
-  assert.equal(e.saldo, 85);
+  assert.equal(e.saldo, 90);
   assert.equal(e.tutorial.concluido, false);
   assert.deepEqual(e.descobertas, []);
   finalizarAtendimento(e);
@@ -177,7 +187,9 @@ test('cancelar e aceitar de novo mantém os erros já cometidos', () => {
   const salvo = mesclarComInicial(JSON.parse(JSON.stringify(e)));
   assert.ok(aceitarChamado(salvo, chamado.id).ok);
   for (const teste of chamado.testes) fazerTeste(salvo, teste.id);
+  assert.equal(escolherDiagnostico(salvo, errado).desconto, 5);
   assert.equal(escolherDiagnostico(salvo, errado).recusado, true);
+  assert.equal(salvo.saldo, 90);
   cancelarAtendimento(salvo);
   assert.ok(!chamadosNoCelular(salvo).some((c) => c.id === chamado.id));
   assert.deepEqual(salvo.tentativasGuardadas, {});
@@ -192,6 +204,8 @@ test('serviço terminado é encerrado ao sair da bancada', () => {
   for (const teste of chamado.testes) fazerTeste(e, teste.id);
   const errado = COMPONENTES.find((c) => c.id !== chamado.componente).id;
   escolherDiagnostico(e, errado);
+  escolherDiagnostico(e, errado);
+  assert.equal(encerrarServicoTerminado(e), false);
   escolherDiagnostico(e, errado);
   assert.equal(encerrarServicoTerminado(e), true);
   assert.equal(e.atendimento, null);

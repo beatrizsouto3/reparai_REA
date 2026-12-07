@@ -99,7 +99,7 @@ A missão de montagem aparece no celular a partir do nível 4. Se a turma não c
 
 ## Como funcionam os erros
 
-- **Bancada:** o primeiro erro de uma etapa custa até 5 TechCoins. O segundo custa até 10 e o cliente encerra o pedido.
+- **Bancada:** os erros contam durante todo o conserto. No primeiro, o Bit ajuda sem descontar moedas. O segundo custa até 5 TechCoins. O terceiro custa até mais 5 e o cliente encerra o pedido.
 - **Primeiro conserto:** segue as regras da bancada. Se o cliente encerrar o pedido, outro cliente chega para o primeiro conserto.
 - **Montagem e perguntas finais:** errar não custa nada.
 

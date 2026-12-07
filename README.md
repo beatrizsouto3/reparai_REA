@@ -50,7 +50,7 @@ penalidades, recusa do cliente, salvamento e progressão até o nível máximo.
 9. **Melhorar a oficina**: use TechCoins para pôr uma placa, um cartaz das famílias, uma prateleira de peças e luzes na bancada. Não muda os consertos.
 10. **Manual**: livro virtual com páginas sobre o jogo, famílias de peças e cada componente; disponível o tempo todo, sem custo.
 
-Na bancada, a primeira resposta incorreta em uma etapa custa até 5 TechCoins e permite tentar de novo. A segunda custa até 10 TechCoins e o cliente encerra o atendimento, sem pagamento nem XP. O saldo nunca fica negativo. Outro cliente aparece com um novo pedido. Consultar o manual é gratuito. O XP de um pedido é concedido apenas quando o reparo termina com sucesso.
+Na bancada, os erros contam durante o conserto inteiro. No primeiro, o Bit dá uma dica sem descontar moedas. O segundo custa até 5 TechCoins. O terceiro custa até mais 5 TechCoins e o cliente encerra o atendimento, sem pagamento nem XP. O saldo nunca fica negativo. Outro cliente aparece com um novo pedido. Consultar o manual é gratuito. O XP de um pedido é concedido apenas quando o reparo termina com sucesso.
 
 ## O que a versão demonstrativa já tem
 
@@ -83,7 +83,7 @@ A demo gera clientes e alterna casos pedagógicos escritos pela equipe até o jo
 
 | Item | Decisão de escopo | Situação | Prioridade |
 | --- | --- | --- | --- |
-| Erros e consequência | Primeiro erro: até 5 TechCoins; segundo na mesma etapa: até 10 e cliente encerra o pedido. XP só na conclusão. | Feito na demo | — |
+| Erros e consequência | Primeiro erro: dica do Bit, sem custo; segundo: até 5 TechCoins; terceiro no mesmo conserto: até mais 5 e cliente encerra o pedido. XP só na conclusão. | Feito na demo | — |
 | Clientes e progressão | Sortear clientes e alternar casos até o nível 5; novos pedidos substituem os recusados. | Feito na demo | — |
 | Acesso | Entrar direto no navegador, sem login; salvar progresso localmente. | Feito na demo | — |
 | Tempo | Não usar cronômetro, prazo ou penalidade por demora. | Feito na demo | — |
