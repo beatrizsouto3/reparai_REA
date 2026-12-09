@@ -305,11 +305,11 @@ export function telaBancada(app) {
       !finalizado && h('div', { class: 'bancada-enunciado-acoes' },
         botao('🤖 Dica do Bit', () => mostrarDica(app), { tipo: 'secundario' }),
         botao('Manual', () => app.abrirManual(), { tipo: 'secundario' }),
-        !chamado.tutorial && botao('Cancelar serviço', () => {
+        !chamado.tutorial && botao('Cancelar pedido', () => {
           app.confirmar({
-            titulo: 'Cancelar este serviço?',
+            titulo: 'Cancelar este pedido?',
             mensagem: 'O pedido voltará para o celular. Nenhuma peça será gasta e você poderá aceitá-lo novamente. Os erros que você já cometeu nele continuam contando.',
-            confirmarTexto: 'Cancelar serviço',
+            confirmarTexto: 'Cancelar pedido',
             cancelarTexto: 'Continuar conserto',
             aoConfirmar: () => {
               cancelarAtendimento(estado);
@@ -317,7 +317,7 @@ export function telaBancada(app) {
               app.atualizar();
             },
           });
-        }, { tipo: 'link' }),
+        }, { tipo: 'cancelar' }),
       ),
     ),
     fotoDaBancada(app, chamado, teste),

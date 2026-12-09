@@ -47,6 +47,7 @@ export function falaDoBit(...texto) {
 
   if (
     mensagensExibidas.has(chaveMensagem) ||
+    document.documentElement.classList.contains('sem-animacoes') ||
     (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   ) {
     textoAnimado.textContent = mensagem;
@@ -56,6 +57,10 @@ export function falaDoBit(...texto) {
     let indice = 0;
     const digitar = () => {
       if (!textoAnimado.isConnected || indice >= letras.length) return;
+      if (document.documentElement.classList.contains('sem-animacoes')) {
+        textoAnimado.textContent = mensagem;
+        return;
+      }
       textoAnimado.textContent += letras[indice++];
       if (indice < letras.length) window.setTimeout(digitar, 15);
     };

@@ -49,7 +49,7 @@ export function desenharCabecalho(app) {
     ),
     !naBancada && h('nav', { class: 'cabecalho-acoes', 'aria-label': 'Ações do jogo' },
       !tutorial && h('button', { class: 'nav-btn', type: 'button', onClick: () => app.ir('oficina') }, '↩ Bancada'),
-      h('button', { class: 'nav-btn nav-manual', type: 'button', onClick: () => app.abrirManual(), 'aria-label': 'Abrir manual do técnico' },
+      app.tela !== 'bancada' && h('button', { class: 'nav-btn nav-manual', type: 'button', onClick: () => app.abrirManual(), 'aria-label': 'Abrir manual do técnico' },
         h('span', { class: 'livro-manual', 'aria-hidden': 'true' },
           h('span', { class: 'livro-capa' }),
           h('span', { class: 'livro-pagina livro-pagina-esquerda' }),

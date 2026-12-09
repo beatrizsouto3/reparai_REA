@@ -19,6 +19,7 @@ import { guardarPosicao, restaurarPosicao, focarTitulo } from './ui/posicao.js';
 import { fecharModal, abrirConfirmacao } from './ui/modal.js';
 import { desenharCabecalho } from './ui/cabecalho.js';
 import { abrirManual } from './telas/manual.js';
+import { iniciarAcessibilidade } from './ui/acessibilidade.js';
 
 import { telaInicio } from './telas/inicio.js';
 import { telaTutorial } from './telas/tutorial.js';
@@ -115,4 +116,5 @@ const app = {
 
 // Deixa o `app` acessível no console do navegador para depurar: window.reparai
 window.reparai = app;
+iniciarAcessibilidade();
 app.desenhar();
