@@ -1,7 +1,7 @@
 // Loja em cena: os produtos da fotografia são áreas clicáveis, como no estoque.
 
 import { h } from '../ui/h.js';
-import { botao, caixaFeedback, seloCategoria } from '../ui/componentes.js';
+import { botao, caixaFeedback, iconePeca, seloCategoria } from '../ui/componentes.js';
 import { itensDaLoja, verificarCompra, comprar } from '../logica/loja.js';
 import { quantidade } from '../logica/estoque.js';
 
@@ -81,6 +81,7 @@ export function telaLoja(app) {
             app.desenhar();
           },
         },
+        h('span', { class: 'objeto-icone-mobile', 'aria-hidden': 'true' }, iconePeca(item.id, 64)),
         h('span', { class: 'estoque-objeto-etiqueta', 'aria-hidden': 'true' }, item.nome),
         h('span', { class: 'loja-produto-preco', 'aria-hidden': 'true' }, item.liberado ? `🪙 ${item.preco}` : `🔒 Nível ${item.nivelLoja}`),
         )),
@@ -97,7 +98,7 @@ export function telaLoja(app) {
     h('header', { class: 'estoque-cabecalho loja-cabecalho' },
       h('span', { class: 'estoque-etiqueta' }, 'PEÇAS PARA SUA OFICINA'),
       h('h1', {}, 'Loja de TI'),
-      h('p', {}, 'Clique nos produtos para ver detalhes e comprar.'),
+      h('p', {}, 'Selecione um produto para ver detalhes e comprar.'),
     ),
     h('div', { class: 'loja-saldo' }, h('small', {}, 'SEU SALDO'), h('strong', {}, `🪙 ${app.estado.saldo} TechCoins`)),
     h('p', { class: 'estoque-dica-mobile loja-dica-mobile' }, '← Deslize para olhar os lados →'),

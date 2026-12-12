@@ -1,7 +1,7 @@
 // Objetos da fotografia levam às quantidades reais do inventário.
 
 import { h } from '../ui/h.js';
-import { botao, seloCategoria } from '../ui/componentes.js';
+import { botao, iconePeca, seloCategoria } from '../ui/componentes.js';
 import { COMPONENTES } from '../dados/componentes.js';
 import { quantidade } from '../logica/estoque.js';
 
@@ -59,6 +59,7 @@ export function telaEstoque(app) {
       'aria-pressed': 'false',
       onClick: () => selecionar(componente),
     },
+    h('span', { class: 'objeto-icone-mobile', 'aria-hidden': 'true' }, iconePeca(componente.id, 64)),
     h('span', { class: 'estoque-objeto-etiqueta', 'aria-hidden': 'true' }, componente.nome),
     h('span', { class: 'estoque-objeto-contagem', 'aria-hidden': 'true' }, contagem),
     );
@@ -82,7 +83,7 @@ export function telaEstoque(app) {
     h('header', { class: 'estoque-cabecalho' },
       h('span', { class: 'estoque-etiqueta' }, 'CANTINHO DE TRABALHO'),
       h('h1', {}, 'Estoque da oficina'),
-      h('p', {}, 'Clique nos objetos para conferir o que está guardado.'),
+      h('p', {}, 'Selecione uma peça para conferir o que está guardado.'),
     ),
     h('p', { class: 'estoque-dica-mobile' }, '← Deslize para olhar os lados →'),
     h('p', { class: 'estoque-total' }, `${total} ${total === 1 ? 'peça guardada' : 'peças guardadas'} no total`),

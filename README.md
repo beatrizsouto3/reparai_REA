@@ -41,6 +41,13 @@ penalidades, recusa do cliente, salvamento e progressão até o nível máximo.
 
 ## Como jogar
 
+### Acessibilidade
+
+O botão **Aa Acessibilidade** fica disponível durante todo o jogo (em telas estreitas, aparece como **Aa**). Ele permite escolher entre três tamanhos de texto, ativar alto contraste e reduzir animações. As preferências são salvas neste navegador, separadas do progresso do jogo. Também é possível usar **Tab** para percorrer controles, **Enter** ou **Espaço** para acioná-los, **Esc** para fechar janelas e o link **Ir para o conteúdo** no início da navegação por teclado. O jogo respeita a preferência de movimento reduzido do sistema.
+
+No celular, os destinos da oficina e as peças do estoque e da loja aparecem em cartões tocáveis. A conversa, os detalhes das peças e o manual têm rolagem própria; o andamento do conserto continua disponível pela rolagem vertical da página.
+
+
 1. **Perguntas iniciais**: três perguntas rápidas, sem nota, que podem ser puladas. No fim do jogo dá para responder de novo e comparar.
 2. **Primeiro conserto**: o jogo não começa com uma aula sobre as peças. O primeiro cliente chega logo, e o Bit
    mostra só onde clicar. Qual é a peça e de que família ela é, você descobre pelos testes.

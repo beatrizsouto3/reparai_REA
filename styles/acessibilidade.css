@@ -1,0 +1,117 @@
+/* Preferências de leitura: aplicadas depois dos estilos das cenas. */
+html { font-size: 18px; }
+html[data-tamanho-texto='grande'] { font-size: 20px; }
+html[data-tamanho-texto='maior'] { font-size: 23px; }
+body { font-size: 1rem; }
+#tela :is(p, li) { line-height: 1.5; }
+
+.pular-conteudo {
+  position: fixed; top: .5rem; left: .5rem; z-index: 100;
+  padding: .7rem 1rem; border: 3px solid #111;
+  border-radius: .5rem; background: #fff; color: #111;
+  font-weight: 800; transform: translateY(-180%);
+}
+.pular-conteudo:focus { transform: none; }
+
+:where(a, button, input, summary, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid #ffbf00;
+  outline-offset: 3px;
+}
+a { text-underline-offset: .16em; }
+
+.abrir-acessibilidade {
+  position: fixed; top: .8rem; right: .8rem; z-index: 35;
+  min-height: 44px; padding: .45rem .8rem;
+  border: 2px solid #132e45; border-radius: 10px;
+  background: #fff; color: #132e45;
+  box-shadow: 0 3px 12px #0007;
+  font: inherit; font-size: .9rem; font-weight: 800;
+  cursor: pointer;
+}
+.abrir-acessibilidade:hover { background: #e5f2ff; }
+.cabecalho-jogo .linha-status { max-width: calc(100vw - 12rem); }
+.cabecalho-jogo .cabecalho-acoes { top: calc(.8rem + 44px + .65rem); }
+#tela > .tela-bancada-imersiva.cena-interna { padding-top: 7.5rem; }
+
+.bancada-enunciado-acoes .btn-cancelar {
+  min-height: 44px;
+  border: 2px solid #f0bc88;
+  background: #51352f;
+  box-shadow: 0 4px 0 #241816;
+  color: #fff7ef;
+  text-decoration: none;
+}
+.bancada-enunciado-acoes .btn-cancelar:hover:not(:disabled) {
+  background: #684139;
+  box-shadow: 0 6px 0 #241816;
+}
+.bancada-enunciado-acoes .btn-cancelar:active:not(:disabled) {
+  box-shadow: 0 2px 0 #241816;
+}
+
+.modal-acessibilidade { width: min(480px, 100%); background: #fff; color: #172638; }
+.modal-acessibilidade .modal-topo h2 { margin: 0; }
+.opcoes-acessibilidade { display: grid; gap: .75rem; line-height: 1.5; }
+.opcoes-acessibilidade fieldset {
+  display: grid; gap: .35rem; margin: 0; padding: .65rem;
+  border: 2px solid #455e72; border-radius: .65rem;
+}
+.opcoes-acessibilidade legend { padding: 0 .3rem; font-weight: 800; }
+.opcao-acessibilidade {
+  display: flex; align-items: center; gap: .7rem;
+  min-height: 44px; padding: .3rem .45rem;
+  border-radius: .4rem; cursor: pointer;
+}
+.opcao-acessibilidade:has(input:focus-visible) { outline: 3px solid #aa6900; }
+.opcao-acessibilidade input { width: 1.2rem; height: 1.2rem; margin: 0; accent-color: #17446f; }
+
+/* Textos maiores precisam poder empurrar painéis e rolar. */
+.celular { height: min(790px, calc(100dvh - 7rem)); }
+html[data-tamanho-texto='grande'] .celular,
+html[data-tamanho-texto='maior'] .celular { height: min(850px, calc(100dvh - 7rem)); }
+html[data-tamanho-texto='grande'] #tela > .tela-bancada-imersiva,
+html[data-tamanho-texto='maior'] #tela > .tela-bancada-imersiva {
+  height: auto; min-height: 100dvh; grid-template-rows: auto minmax(300px, 1fr) auto;
+  overflow: visible;
+}
+html[data-tamanho-texto='grande'] .bancada-foto-viewport,
+html[data-tamanho-texto='maior'] .bancada-foto-viewport { min-height: 300px; }
+html[data-tamanho-texto='grande'] .bancada-enunciado-acoes,
+html[data-tamanho-texto='maior'] .bancada-enunciado-acoes { position: static; }
+
+/* Mantém as imagens e as cores das cenas; reforça apenas as áreas de leitura. */
+html.alto-contraste {
+  --texto: #101820;
+  --texto-apagado: #27343b;
+  --primaria: #17446f;
+  --primaria-escura: #123757;
+}
+html.alto-contraste #tela :is(.inicio-painel, .cartao, .oficina-missao, .destino-oficina, .papel-progresso, .celular, .estoque-ficha, .loja-ficha, .bancada-faixa-acoes, .bancada-resultado-final, .montagem-painel, .bit-balao, .feedback, .balao) {
+  background-color: #fff;
+  border-color: #172638;
+}
+html.alto-contraste #tela :is(.inicio-painel, .cartao, .oficina-missao, .destino-oficina, .papel-progresso, .celular, .estoque-ficha, .loja-ficha, .bancada-faixa-acoes, .bancada-resultado-final, .montagem-painel, .bit-balao, .feedback, .balao) :is(.apagado, small) {
+  color: #27343b;
+}
+html.alto-contraste :is(.btn, .nav-btn, .som-btn, .conversa-aba, .estoque-objeto, .loja-produto, .bancada-opcao, .bancada-acao-teste, .pergunta-opcao):focus-visible {
+  outline: 4px solid #ffbf00;
+  outline-offset: 3px;
+}
+
+html.sem-animacoes *, html.sem-animacoes *::before, html.sem-animacoes *::after {
+  animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+  transition-duration: .01ms !important; scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}
+
+@media (max-width: 740px) {
+  .abrir-acessibilidade { top: .4rem; right: .4rem; min-width: 44px; padding: .3rem; }
+  .abrir-acessibilidade-texto { display: none; }
+  .cabecalho-jogo .linha-status { max-width: calc(100vw - 4rem); flex-wrap: wrap; white-space: normal; }
+  .cabecalho-jogo .cabecalho-acoes { top: 5.5rem; }
+  #tela > .tela-bancada-imersiva.cena-interna { padding-top: 8rem; }
+  .celular { min-height: 0; }
+}
