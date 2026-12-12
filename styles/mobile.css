@@ -1,0 +1,311 @@
+/* No computador, as peças continuam posicionadas sobre as fotografias. */
+.objeto-icone-mobile { display: none; }
+
+@media (max-width: 900px) {
+  /* A bancada principal passa a ter destinos legíveis e tocáveis. */
+  .tela-oficina.bancada-principal { min-height: 100dvh; }
+  .bancada-cena {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    padding: var(--mobile-conteudo-topo, 9rem) .8rem 1.5rem;
+    background-image: linear-gradient(#132b2bbb, #132b2b77), url('../assets/cenarios/bancada-principal-mobile.jpg');
+    background-position: center top;
+    background-size: cover;
+  }
+  .bancada-boas-vindas {
+    position: static;
+    width: 100%;
+    max-width: 650px;
+    padding: .9rem;
+    border: 2px solid #d6c59f;
+    border-radius: 16px;
+    background: #fff8e9f2;
+    text-shadow: none;
+  }
+  .bancada-boas-vindas h1 { font-size: clamp(1.65rem, 5vw, 2.2rem); line-height: 1.15; }
+  .bancada-boas-vindas p { max-width: none; font-size: 1rem; line-height: 1.45; }
+  .bancada-objetos {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .7rem;
+    width: 100%;
+    height: auto;
+    margin-top: 1rem;
+    transform: none;
+  }
+  .objeto-bancada,
+  .objeto-progresso, .objeto-estoque, .objeto-loja, .objeto-celular, .objeto-manual {
+    position: relative;
+    top: auto;
+    left: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: auto;
+    min-height: 92px;
+    padding: .6rem;
+    border: 2px solid #8b6b42;
+    border-radius: 14px;
+    background: #fff8e9;
+    box-shadow: 0 5px 0 #382e26;
+    transform: none;
+  }
+  .objeto-bancada:hover, .objeto-bancada:focus-visible { background: #fff3cf; }
+  .objeto-legenda {
+    position: static;
+    min-width: 0;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    white-space: normal;
+    transform: none;
+  }
+  .objeto-legenda strong { font-size: 1rem; }
+  .objeto-legenda small { display: block; font-size: .875rem; }
+  .objeto-celular .objeto-notificacoes { top: -.45rem; right: -.35rem; }
+  .bancada-decoracoes, .bancada-dica { display: none; }
+  .bancada-melhorar {
+    position: static;
+    align-self: flex-start;
+    width: 100%;
+    max-width: 360px;
+    min-height: 48px;
+    margin-top: 1rem;
+  }
+}
+
+@media (max-width: 740px) {
+  :root { --mobile-conteudo-topo: 9rem; --mobile-acoes-topo: 5.5rem; }
+  html[data-tamanho-texto='grande'] { --mobile-conteudo-topo: 11rem; --mobile-acoes-topo: 7.2rem; }
+  html[data-tamanho-texto='maior'] { --mobile-conteudo-topo: 12rem; --mobile-acoes-topo: 8.6rem; }
+  html, body { max-width: 100%; }
+  body { overflow-x: clip; }
+  .cabecalho-jogo .cabecalho-acoes { top: var(--mobile-acoes-topo); }
+
+  /* A barra fixa ocupa o topo; o conteúdo começa depois dela. */
+  #tela > :is(.tela-montagem, .tela-perguntas, .tela-melhorias, .tela-inicial, .tela-progresso, .tela-creditos):not(.tela-guia-docente).cena-interna,
+  #tela > .tela-creditos:not(.tela-guia-docente) { padding-top: var(--mobile-conteudo-topo); }
+  #tela > :is(.tela-montagem, .tela-perguntas, .tela-melhorias, .tela-progresso).cena-interna { padding-top: var(--mobile-conteudo-topo); }
+  #tela > .tela-inicial.cena-interna { padding-top: 1.5rem; }
+
+  .inicio-marca { min-width: 0; }
+  .inicio-titulo { min-width: 0; font-size: clamp(2.2rem, 9vw, 3.4rem); letter-spacing: -.04em; }
+
+  .bancada-objetos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .objeto-bancada { min-height: 88px; }
+
+  /* Mensagens ocupam a largura disponível, com rolagem só na conversa. */
+  #tela > .tela-celular.cena-interna { display: block; padding: var(--mobile-conteudo-topo) .7rem 1.2rem; }
+  .celular-maos { width: min(100%, 460px); height: auto; margin: 0 auto; filter: none; }
+  .celular-maos::before { display: none; }
+  .celular-maos > .celular {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 100%;
+    height: min(720px, max(480px, calc(100dvh - 11rem)));
+    margin: 0;
+    border: 5px solid #202a2b;
+    border-radius: 24px;
+    transform: none;
+  }
+  .celular-topo { flex-wrap: wrap; }
+  .celular-topo small { white-space: normal; }
+
+  /* Na mesa de reparo, enunciado e ações crescem conforme o texto. */
+  #tela > .tela-bancada-imersiva.cena-interna {
+    height: auto;
+    min-height: 100dvh;
+    padding-top: var(--mobile-conteudo-topo);
+    grid-template-rows: auto minmax(230px, 40dvh) auto;
+    overflow: visible;
+  }
+  .bancada-enunciado { display: block; }
+  .bancada-etapa { min-height: 0; padding-right: 0; }
+  .bancada-enunciado-acoes,
+  html[data-tamanho-texto='grande'] .bancada-enunciado-acoes,
+  html[data-tamanho-texto='maior'] .bancada-enunciado-acoes {
+    position: static;
+    justify-content: flex-start;
+    margin-top: .7rem;
+  }
+  .bancada-enunciado-acoes .btn { min-height: 44px; }
+  .bancada-foto-viewport { min-height: 230px; }
+  .bancada-faixa-acoes { padding-bottom: max(.8rem, env(safe-area-inset-bottom)); }
+  .bancada-faixa-titulo { flex-wrap: wrap; }
+  .bancada-resultado-final { position: fixed; top: 50%; max-height: calc(100dvh - 2rem); overflow-y: auto; }
+
+  /* Estoque e loja viram listas de peças no lugar da cena panorâmica. */
+  #tela > :is(.tela-estoque, .tela-loja).cena-interna {
+    display: flex;
+    flex-direction: column;
+    gap: .8rem;
+    min-height: 100dvh;
+    padding: var(--mobile-conteudo-topo) .75rem 1.5rem;
+    overflow: visible;
+    background: linear-gradient(#edf3ed, #dce9e8);
+  }
+  #tela > .tela-loja.cena-interna { background: linear-gradient(#e5f5fb, #d6eaf3); }
+  .estoque-cabecalho, .loja-cabecalho {
+    position: static;
+    order: -3;
+    width: 100%;
+    max-width: none;
+    padding: .8rem;
+    transform: none;
+  }
+  .estoque-cabecalho h1, .loja-cabecalho h1 { font-size: 1.35rem; }
+  .estoque-total, .loja-saldo {
+    position: static;
+    order: -2;
+    align-self: flex-start;
+    max-width: 100%;
+    margin: 0;
+    font-size: 1rem;
+  }
+  .loja-saldo { padding: .5rem .75rem; }
+  .loja-saldo strong { font-size: 1rem; }
+  .estoque-viewport, .loja-viewport,
+  .estoque-cena, .loja-cena {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    background: transparent;
+  }
+  .estoque-objetos, .loja-produtos {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .7rem;
+    width: 100%;
+    height: auto;
+    transform: none;
+  }
+  .estoque-objetos > .estoque-objeto,
+  .loja-produtos > .loja-produto {
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .35rem;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    min-height: 142px;
+    padding: .65rem;
+    border: 2px solid #6d8c80;
+    border-radius: 13px;
+    background: #fffdf7;
+    box-shadow: 0 4px 0 #a9b8ac;
+    text-align: center;
+  }
+  .loja-produto { border-color: #7aa6b9; background: #f9fdff; box-shadow: 0 4px 0 #a4c7d5; }
+  .objeto-icone-mobile { display: grid; place-items: center; width: 64px; height: 64px; }
+  .objeto-icone-mobile img { display: block; width: 64px; height: 64px; object-fit: contain; }
+  .estoque-objeto-etiqueta, .loja-produto .estoque-objeto-etiqueta,
+  .estoque-objeto-contagem, .loja-produto-preco {
+    position: static;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    color: inherit;
+    font-size: .9rem;
+    line-height: 1.25;
+    white-space: normal;
+    transform: none;
+  }
+  .loja-produto-preco { font-weight: 750; }
+  .estoque-objeto.selecionado, .loja-produto.selecionado { border-color: #1a6581; background: #e6f5fa; }
+  .estoque-objeto.esgotado { opacity: .75; }
+  .estoque-dica-mobile, .loja-dica-mobile { display: none; }
+  .estoque-acoes, .estoque-extras, .loja-aviso, .loja-feedback {
+    position: static;
+    width: 100%;
+    max-width: none;
+    margin: .25rem 0 0;
+  }
+  .estoque-acoes { order: 2; }
+  .estoque-acoes .btn { width: 100%; min-height: 48px; }
+  .loja-aviso { display: block; order: 2; }
+  .loja-feedback { order: 3; }
+  .estoque-ficha, .loja-ficha {
+    position: fixed;
+    top: var(--mobile-conteudo-topo);
+    right: .5rem;
+    bottom: .5rem;
+    left: .5rem;
+    z-index: 40;
+    width: auto;
+    max-height: none;
+    overflow-y: auto;
+  }
+
+  /* Exercícios e compras não podem impor colunas largas à página. */
+  .montagem-painel { min-width: 0; padding: 1rem; }
+  .montagem-colunas, .melhorias-lista, .montagem-resumo { grid-template-columns: minmax(0, 1fr); }
+  .montagem-colunas > div, .melhoria > div { min-width: 0; }
+  .montagem-pecas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .montagem-vaga { min-width: 0; }
+  .montagem-vaga-texto { min-width: 0; overflow-wrap: anywhere; }
+  .melhoria { min-width: 0; flex-wrap: wrap; }
+  .melhoria .btn { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+  .pergunta-opcoes { grid-template-columns: minmax(0, 1fr); }
+  .inicial-opcoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cartaz-lista { grid-template-columns: minmax(0, 1fr); }
+  .conquista-mural > div { min-width: 0; overflow-wrap: anywhere; }
+  .tela-creditos a { overflow-wrap: anywhere; }
+  .quadro-progresso {
+    padding: 1rem .7rem 1.3rem;
+    border: 3px solid #74472c;
+    border-radius: 16px;
+    background: #f7ead3;
+  }
+  .progresso-paineis { gap: .65rem; }
+  .papel-progresso { padding: .9rem; }
+  .quadro-progresso-topo h1 { font-size: clamp(1.5rem, 6vw, 2rem); overflow-wrap: anywhere; }
+
+  /* O manual usa uma página de leitura com altura variável no celular. */
+  .modal-fundo:has(.modal-livro) { display: block; padding: .5rem; overflow-y: auto; }
+  .modal.modal-livro {
+    width: 100%;
+    max-height: none;
+    margin: 0 auto;
+    padding: .65rem;
+    border-radius: 14px;
+    background: #f6edd9;
+    box-shadow: 0 12px 30px #0009;
+  }
+  .modal-livro .modal-topo { position: sticky; top: 0; right: auto; justify-content: flex-end; background: #f6edd9; }
+  .manual-livro {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: auto;
+    background: none;
+    filter: none;
+    transform: none;
+  }
+  .manual-folhas { position: static; display: block; min-height: 0; max-height: none; overflow: visible; }
+  .manual-folha { height: auto; min-height: 0; padding: .8rem .5rem 1.5rem; overflow: visible; }
+  .manual-folha-direita { padding-right: .5rem; }
+  .manual-navegacao { position: static; right: auto; bottom: auto; left: auto; gap: .35rem; width: 100%; margin-top: .5rem; }
+  .manual-capa { min-height: 0; }
+}
+
+@media (max-width: 360px) {
+  .inicio-marca { flex-wrap: wrap; }
+  .inicio-titulo { font-size: 2.4rem; }
+  .bancada-cena { padding-inline: .6rem; }
+  .objeto-bancada { padding: .4rem; }
+  .montagem-painel { padding: .75rem; }
+}

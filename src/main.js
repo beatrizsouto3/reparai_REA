@@ -11,7 +11,8 @@
 // registre em TELAS. Depois é só chamar app.ir('minhaTela').
 
 import { criarEstadoInicial } from './logica/estado.js';
-import { salvarProgresso, carregarProgresso, apagarProgresso } from './armazenamento.js';
+import { salvarProgresso, carregarProgresso, existeProgresso, apagarProgresso } from './armazenamento.js';
+import { CONFIG } from './dados/config.js';
 import { encerrarServicoTerminado } from './logica/atendimento.js';
 import { tocarSom } from './ui/som.js';
 import { mostrarAviso, fecharAviso } from './ui/aviso.js';
@@ -104,11 +105,16 @@ const app = {
   },
 
   temProgresso() {
-    return carregarProgresso() !== null;
+    return existeProgresso();
   },
 
   reiniciar() {
-    apagarProgresso();
+    if (!apagarProgresso()) {
+      this.estado = carregarProgresso() ?? criarEstadoInicial();
+      this.ir('inicio');
+      this.avisar('O progresso mudou em outra aba. Confira o jogo antes de reiniciar.');
+      return;
+    }
     this.estado = criarEstadoInicial();
     this.ir('inicio');
   },
@@ -118,3 +124,12 @@ const app = {
 window.reparai = app;
 iniciarAcessibilidade();
 app.desenhar();
+
+window.addEventListener('storage', (evento) => {
+  if (evento.key !== CONFIG.chaveSalvamento) return;
+  app.estado = carregarProgresso() ?? criarEstadoInicial();
+  app.ui = {};
+  if (!app.estado.atendimento && app.tela === 'bancada') app.tela = 'inicio';
+  app.desenhar();
+  app.avisar('Progresso atualizado em outra aba.');
+});

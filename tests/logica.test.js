@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { criarEstadoInicial, mesclarComInicial } from '../src/logica/estado.js';
+import { destinoAoContinuar } from '../src/logica/navegacao.js';
 import { nivelAtual, concederXp } from '../src/logica/progressao.js';
 import { quantidade, consumirPeca } from '../src/logica/estoque.js';
 import { comprar } from '../src/logica/loja.js';
@@ -31,6 +32,20 @@ function pronto() {
   estado.tutorial.concluido = true;
   return estado;
 }
+
+test('Continuar retoma a atividade salva, inclusive no primeiro conserto', () => {
+  const estado = criarEstadoInicial();
+  assert.equal(destinoAoContinuar(estado), 'inicial');
+  estado.inicial.feito = true;
+  assert.equal(destinoAoContinuar(estado), 'tutorial');
+  estado.atendimento = { ...novoAtendimento('G1'), etapa: 'categoria' };
+  assert.equal(destinoAoContinuar(mesclarComInicial(JSON.parse(JSON.stringify(estado)))), 'bancada');
+  estado.atendimento = null;
+  estado.tutorial.concluido = true;
+  assert.equal(destinoAoContinuar(estado), 'oficina');
+  estado.montagem.aceita = true;
+  assert.equal(destinoAoContinuar(estado), 'montagem');
+});
 
 function resolver(estado, chamadoId) {
   const aceite = aceitarChamado(estado, chamadoId);
